@@ -38,12 +38,13 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: macos-universal-preview
+          cache-on-failure: true
       - name: Build Apple Silicon and Intel packages
         run: ./scripts/bundle-macos.sh
       - name: Verify app, architectures and signature
         run: |
           dist/Opentern.app/Contents/MacOS/opentern --version
-          lipo -verify_arch arm64 x86_64 dist/Opentern.app/Contents/MacOS/opentern
+          lipo dist/Opentern.app/Contents/MacOS/opentern -verify_arch arm64 x86_64
           codesign --verify --deep --strict --verbose=2 dist/Opentern.app
           test -s dist/Opentern.app/Contents/Resources/opentern.icns
           git rev-parse HEAD > dist/SOURCE_COMMIT.txt

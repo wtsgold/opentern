@@ -7,7 +7,8 @@
   without clearing history. Failed deliveries and background messages count too.
 - Follow the system timezone by default and allow a saved workspace timezone
   for chart timelines and alert history, including automatic daylight-saving changes.
-- Build universal macOS preview packages from development branches, with checksums.
+- Build universal macOS preview packages from development branches, with verified
+  Apple Silicon/Intel architectures, app signatures and checksums.
 - Show Telegram alert setup examples for bot tokens, chat IDs and plain-text
   messages, including script-message priority and when Webhook is unnecessary.
 - Accept Telegram tokens pasted with a leading `bot` prefix, including existing

@@ -9,6 +9,8 @@ without publishing a release. It reuses `bundle-macos.sh` on `macos-15-intel`,
 checks both binary architectures, the ad-hoc signature and bundled icon, and
 uploads DMG/ZIP packages with SHA256SUMS and the source commit for 30 days.
 These previews use thin LTO and remain ad-hoc signed, without Apple notarization.
+The architecture check passes the input binary before `-verify_arch`; its trailing
+arguments are architecture names only. Preserve the Rust cache on failed runs too.
 
 **Phase 14 (started 16 Oct 2026, the maintainer's go):** `ahaan-shah/opentern`
    on GitHub, **public since 21 Oct 2026** (v0.1.2, the maintainer's go after a

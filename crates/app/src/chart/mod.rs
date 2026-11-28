@@ -643,14 +643,7 @@ impl Chart {
     }
 
     pub fn apply_timezone(&mut self) {
-        use style::TimeZoneChoice::*;
-        self.tz = match &self.style.timezone {
-            Exchange => self.sym_tz.clone(),
-            Utc => TimeZone::UTC,
-            Local => TimeZone::system(),
-            // A zone this computer's database lacks falls back to UTC.
-            Zone(z) => TimeZone::get(z).unwrap_or(TimeZone::UTC),
-        };
+        self.tz = self.style.timezone.resolve(&self.sym_tz);
     }
 
     pub fn touch(&mut self) {

@@ -1493,6 +1493,9 @@ msgstr "Mostrar cambio del precio de giro"
 msgid "Display settings"
 msgstr "Ajustes de visualización"
 
+msgid "Display timezone"
+msgstr ""
+
 msgid "Dividend"
 msgstr "Dividendo"
 
@@ -1928,6 +1931,9 @@ msgstr "Carpetas"
 
 msgid "Follow the app theme"
 msgstr "Según el tema de la app"
+
+msgid "Follow your computer's timezone automatically, or choose a city. Chart times and alert history use this preference; daylight saving time is handled automatically."
+msgstr ""
 
 msgid "Font"
 msgstr "Fuente"
@@ -2561,9 +2567,6 @@ msgstr "Cargando {0} símbolos…"
 msgid "Loading…"
 msgstr "Cargando…"
 
-msgid "Local"
-msgstr "Local"
-
 msgid "Lock all drawings"
 msgstr "Bloquear todos los dibujos"
 
@@ -2808,6 +2811,9 @@ msgstr "Margen en uso {0}{unit} · Poder de compra {1}{unit}"
 
 msgid "Marine Day"
 msgstr "Día del Mar"
+
+msgid "Mark all read"
+msgstr ""
 
 msgid "Market"
 msgstr "Mercado"
@@ -4992,6 +4998,12 @@ msgstr "Símbolos"
 
 msgid "System ({0})"
 msgstr "Sistema ({0})"
+
+msgid "System timezone"
+msgstr ""
+
+msgid "System timezone ({name})"
+msgstr ""
 
 msgid "São Paulo"
 msgstr ""

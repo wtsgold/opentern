@@ -1493,6 +1493,9 @@ msgstr "रिवर्सल भाव बदलाव दिखाएँ"
 msgid "Display settings"
 msgstr "प्रदर्शन सेटिंग्स"
 
+msgid "Display timezone"
+msgstr ""
+
 msgid "Dividend"
 msgstr "लाभांश"
 
@@ -1928,6 +1931,9 @@ msgstr "फ़ोल्डर"
 
 msgid "Follow the app theme"
 msgstr "ऐप थीम के अनुसार"
+
+msgid "Follow your computer's timezone automatically, or choose a city. Chart times and alert history use this preference; daylight saving time is handled automatically."
+msgstr ""
 
 msgid "Font"
 msgstr "फ़ॉन्ट"
@@ -2561,9 +2567,6 @@ msgstr "{0} सिंबल लोड हो रहे हैं…"
 msgid "Loading…"
 msgstr "लोड हो रहा है…"
 
-msgid "Local"
-msgstr "स्थानीय"
-
 msgid "Lock all drawings"
 msgstr "सभी ड्रॉइंग लॉक करें"
 
@@ -2808,6 +2811,9 @@ msgstr "इस्तेमाल मार्जिन {0}{unit} · क्रय
 
 msgid "Marine Day"
 msgstr "समुद्र दिवस"
+
+msgid "Mark all read"
+msgstr ""
 
 msgid "Market"
 msgstr "मार्केट"
@@ -4992,6 +4998,12 @@ msgstr "सिंबल"
 
 msgid "System ({0})"
 msgstr "सिस्टम ({0})"
+
+msgid "System timezone"
+msgstr ""
+
+msgid "System timezone ({name})"
+msgstr ""
 
 msgid "São Paulo"
 msgstr "साओ पाउलो"

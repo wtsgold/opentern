@@ -2,9 +2,11 @@
 
 ## Unreleased
 
-- Show persistent red unread-message counts on the Alerts icon and Messages tab.
-  Reading visible messages reduces the count; filtered and off-screen messages
-  stay unread, including failed deliveries and background alerts.
+- Add persistent red unread counts at the Alerts icon and Messages tab corners,
+  distinguish unread cards, mark messages read on click, and add Mark all read
+  without clearing history. Failed deliveries and background messages count too.
+- Follow the system timezone by default and allow a saved workspace timezone
+  for chart timelines and alert history, including automatic daylight-saving changes.
 - Build universal macOS preview packages from development branches, with checksums.
 - Show Telegram alert setup examples for bot tokens, chat IDs and plain-text
   messages, including script-message priority and when Webhook is unnecessary.

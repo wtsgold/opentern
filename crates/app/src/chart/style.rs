@@ -114,7 +114,7 @@ impl SeriesKind {
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TimeZoneChoice {
-    /// The exchange's own timezone (TradingView's default).
+    /// The exchange's own timezone, when explicitly selected.
     Exchange,
     Utc,
     Local,
@@ -217,7 +217,7 @@ impl Default for ChartStyle {
             pnf_reversal: 3,
             line_break: 3,
             precision: None,
-            timezone: TimeZoneChoice::Exchange,
+            timezone: TimeZoneChoice::Local,
             show_title: true,
             show_ohlc: true,
             show_bar_change: true,

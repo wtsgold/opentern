@@ -1493,6 +1493,9 @@ msgstr "Visa vändprisets förändring"
 msgid "Display settings"
 msgstr "Visningsinställningar"
 
+msgid "Display timezone"
+msgstr ""
+
 msgid "Dividend"
 msgstr "Utdelning"
 
@@ -1928,6 +1931,9 @@ msgstr "Mappar"
 
 msgid "Follow the app theme"
 msgstr "Följ appens tema"
+
+msgid "Follow your computer's timezone automatically, or choose a city. Chart times and alert history use this preference; daylight saving time is handled automatically."
+msgstr ""
 
 msgid "Font"
 msgstr "Typsnitt"
@@ -2561,9 +2567,6 @@ msgstr "Laddar {0} symboler…"
 msgid "Loading…"
 msgstr "Laddar…"
 
-msgid "Local"
-msgstr "Lokal"
-
 msgid "Lock all drawings"
 msgstr "Lås alla ritningar"
 
@@ -2808,6 +2811,9 @@ msgstr "Använd marginal {0}{unit} · Köpkraft {1}{unit}"
 
 msgid "Marine Day"
 msgstr "Havets dag"
+
+msgid "Mark all read"
+msgstr ""
 
 msgid "Market"
 msgstr "Marknad"
@@ -4992,6 +4998,12 @@ msgstr "Symboler"
 
 msgid "System ({0})"
 msgstr "System ({0})"
+
+msgid "System timezone"
+msgstr ""
+
+msgid "System timezone ({name})"
+msgstr ""
 
 msgid "São Paulo"
 msgstr ""

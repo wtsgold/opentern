@@ -275,6 +275,27 @@ impl App {
         ui.add_space(4.0);
         self.language_settings(ui);
         ui.add_space(22.0);
+        crate::dialogs::section(ui, t, tr("Display timezone"));
+        ui.add_space(4.0);
+        let timezone = crate::widgets::secondary(ui, &crate::timezones::choice_name(&self.display_timezone));
+        egui::Popup::menu(&timezone)
+            .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+            .show(|ui| {
+                ui.set_width(280.0);
+                let mut choice = self.display_timezone.clone();
+                let exchange = self.chart.sym_tz.clone();
+                if crate::timezones::picker(
+                    ui,
+                    t,
+                    egui::Id::new("settings-display-timezone"),
+                    &mut choice,
+                    &exchange,
+                ) {
+                    self.set_display_timezone(choice);
+                }
+            });
+        ui.label(egui::RichText::new(tr("Follow your computer's timezone automatically, or choose a city. Chart times and alert history use this preference; daylight saving time is handled automatically.")).color(t.text3).size(11.5));
+        ui.add_space(22.0);
         crate::dialogs::section(ui, t, tr("Folders"));
         ui.add_space(4.0);
         self.folder_row(ui, t, Folder::Scripts);

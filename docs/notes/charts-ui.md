@@ -3,6 +3,14 @@
 Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current: update it in the same commit as the code.
 
 ## Phase 4 (done): drawings, layouts, watchlists
+- Display time defaults to the operating system's timezone. A cached workspace
+  `display_timezone` preference is available in Settings → General, the chart
+  clock and Chart settings. Selecting it updates all open charts, new/restored
+  charts and global alert history; IANA city zones handle daylight-saving rules.
+  Upgrade the former Exchange default to Local while preserving saved explicit
+  UTC/city choices. Exchange mode still resolves per symbol; global history uses
+  system time in that mode. Bar timestamps, exchange calendars and script session
+  timezone remain unchanged. No IP-location request is made.
 - Pine `location.top`/`bottom` shape captions point inward from their marker.
   Top markers also reserve the pane's title rows to avoid the legend backing.
   Label bodies and multi-line `plotchar` text use their full text height at

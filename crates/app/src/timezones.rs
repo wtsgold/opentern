@@ -2,13 +2,64 @@
 //! TradingView's list). Picked from the clock in the range bar or in Chart
 //! settings → Symbol.
 
-use crate::i18n::tr;
+use crate::i18n::{tr, trf};
 use egui::Ui;
 use jiff::tz::TimeZone;
 
 use crate::chart::style::TimeZoneChoice;
 use crate::theme::Theme;
 use crate::widgets as w;
+
+pub const KEY: &str = "display_timezone";
+
+impl TimeZoneChoice {
+    /// Display only: exchange calendars and stored UTC timestamps stay intact.
+    pub fn resolve(&self, exchange: &TimeZone) -> TimeZone {
+        match self {
+            Self::Exchange => exchange.clone(),
+            Self::Utc => TimeZone::UTC,
+            Self::Local => TimeZone::system(),
+            Self::Zone(zone) => TimeZone::get(zone).unwrap_or_else(|_| TimeZone::system()),
+        }
+    }
+}
+
+pub fn load(store: &opentern_core::Store, previous: &TimeZoneChoice) -> TimeZoneChoice {
+    store
+        .value(KEY)
+        .and_then(|j| serde_json::from_str(&j).ok())
+        .unwrap_or_else(|| {
+            // Exchange was the old default, so migrate that default to system.
+            // Preserve a deliberately saved city, UTC or Local setting.
+            if *previous == TimeZoneChoice::Exchange {
+                TimeZoneChoice::Local
+            } else {
+                previous.clone()
+            }
+        })
+}
+
+impl crate::app::App {
+    pub(crate) fn set_display_timezone(&mut self, choice: TimeZoneChoice) {
+        if let Ok(json) = serde_json::to_string(&choice)
+            && let Err(e) = self.store.set_value(KEY, &json)
+        {
+            crate::diag::crumb(format!("couldn't save the display timezone: {e}"));
+        }
+        self.display_timezone = choice.clone();
+        self.each_chart(|app| {
+            app.chart.style.timezone = choice.clone();
+            app.chart.apply_timezone();
+            app.chart.touch();
+        });
+        self.egui_ctx.request_repaint();
+    }
+
+    pub(crate) fn message_timezone(&self) -> TimeZone {
+        // History spans exchanges; Exchange mode uses the reader's system zone.
+        self.display_timezone.resolve(&TimeZone::system())
+    }
+}
 
 /// Cities offered, by IANA name. Shown sorted by their offset today.
 const CITIES: &[(&str, &str)] = &[
@@ -120,7 +171,15 @@ pub fn choice_name(c: &TimeZoneChoice) -> String {
     match c {
         TimeZoneChoice::Exchange => tr("Exchange").into(),
         TimeZoneChoice::Utc => "UTC".into(),
-        TimeZoneChoice::Local => tr("Local").into(),
+        TimeZoneChoice::Local => {
+            let zone = TimeZone::system();
+            let name = zone
+                .iana_name()
+                .map(city)
+                .map(str::to_owned)
+                .unwrap_or_else(|| offset_label(&zone));
+            trf!("System timezone ({name})")
+        }
         TimeZoneChoice::Zone(z) => city(z).to_string(),
     }
 }
@@ -159,7 +218,11 @@ pub fn picker(ui: &mut Ui, t: &Theme, id: egui::Id, current: &mut TimeZoneChoice
         let fixed = [
             (TimeZoneChoice::Exchange, tr("Exchange"), offset_label(exchange)),
             (TimeZoneChoice::Utc, "UTC", "UTC".to_string()),
-            (TimeZoneChoice::Local, tr("Local"), offset_label(&TimeZone::system())),
+            (
+                TimeZoneChoice::Local,
+                tr("System timezone"),
+                offset_label(&TimeZone::system()),
+            ),
         ];
         for (choice, label, offset) in fixed {
             if hit(label, "", &offset) {
@@ -199,6 +262,54 @@ pub fn picker(ui: &mut Ui, t: &Theme, id: egui::Id, current: &mut TimeZoneChoice
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn default_migration_keeps_explicit_zones_and_cities_follow_dst() {
+        let dir = std::env::temp_dir().join(format!("opentern-timezone-default-{}", std::process::id()));
+        let store = opentern_core::Store::open(&dir).unwrap();
+        assert_eq!(load(&store, &TimeZoneChoice::Exchange), TimeZoneChoice::Local);
+        assert_eq!(load(&store, &TimeZoneChoice::Utc), TimeZoneChoice::Utc);
+        let city = TimeZoneChoice::Zone("America/Los_Angeles".into());
+        assert_eq!(load(&store, &city), city);
+        let zone = city.resolve(&TimeZone::UTC);
+        for (time, offset) in [("2026-01-15T12:00:00Z", -8 * 3600), ("2026-07-15T12:00:00Z", -7 * 3600)] {
+            assert_eq!(zone.to_offset(time.parse().unwrap()).seconds(), offset);
+        }
+        drop(store);
+        let _ = std::fs::remove_file(dir.join("opentern.db"));
+        let _ = std::fs::remove_dir(dir);
+    }
+
+    #[test]
+    fn display_preference_applies_to_all_charts_and_history_and_survives_restart() {
+        let mut d = crate::drive::Driver::new("display-timezone");
+        let la = TimeZoneChoice::Zone("America/Los_Angeles".into());
+        let bars = d.app.chart.bars.clone();
+        let sessions = d.app.chart.sym_tz.clone();
+        d.app.set_display_timezone(la.clone());
+        assert_eq!(
+            d.app.chart.bars, bars,
+            "display changes must not shift market timestamps"
+        );
+        assert_eq!(d.app.chart.sym_tz, sessions, "exchange session zone is independent");
+        d.app.set_grid(crate::multi::Grid::TwoCols);
+        d.app.each_chart(|app| assert_eq!(app.chart.style.timezone, la));
+        assert_eq!(d.app.message_timezone().iana_name(), Some("America/Los_Angeles"));
+        let mut style = d.app.chart.style.clone();
+        let ny = TimeZoneChoice::Zone("America/New_York".into());
+        style.timezone = ny.clone();
+        d.app.set_chart_style(style);
+        d.app.each_chart(|app| assert_eq!(app.chart.style.timezone, ny));
+        d.app.save_layout_now();
+        let dir = d.dir.clone();
+        drop(d);
+        let mut reopened = crate::drive::Driver::open(dir);
+        assert_eq!(reopened.app.display_timezone, ny);
+        reopened
+            .app
+            .each_chart(|app| assert_eq!(app.chart.tz.iana_name(), Some("America/New_York")));
+        assert_eq!(reopened.app.message_timezone().iana_name(), Some("America/New_York"));
+    }
 
     #[test]
     fn every_city_is_a_known_zone() {

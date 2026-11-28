@@ -1493,6 +1493,9 @@ msgstr "Mostrar variação do preço de reversão"
 msgid "Display settings"
 msgstr "Configurações de exibição"
 
+msgid "Display timezone"
+msgstr ""
+
 msgid "Dividend"
 msgstr "Dividendo"
 
@@ -1928,6 +1931,9 @@ msgstr "Pastas"
 
 msgid "Follow the app theme"
 msgstr "Seguir o tema do app"
+
+msgid "Follow your computer's timezone automatically, or choose a city. Chart times and alert history use this preference; daylight saving time is handled automatically."
+msgstr ""
 
 msgid "Font"
 msgstr "Fonte"
@@ -2561,9 +2567,6 @@ msgstr "Carregando {0} símbolos…"
 msgid "Loading…"
 msgstr "Carregando…"
 
-msgid "Local"
-msgstr "Local"
-
 msgid "Lock all drawings"
 msgstr "Bloquear todos os desenhos"
 
@@ -2808,6 +2811,9 @@ msgstr "Margem em uso {0}{unit} · Poder de compra {1}{unit}"
 
 msgid "Marine Day"
 msgstr "Dia do Mar"
+
+msgid "Mark all read"
+msgstr ""
 
 msgid "Market"
 msgstr "Mercado"
@@ -4992,6 +4998,12 @@ msgstr "Símbolos"
 
 msgid "System ({0})"
 msgstr "Sistema ({0})"
+
+msgid "System timezone"
+msgstr ""
+
+msgid "System timezone ({name})"
+msgstr ""
 
 msgid "São Paulo"
 msgstr ""

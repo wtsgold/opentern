@@ -7,9 +7,13 @@ Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current:
   from delivery status. Pre-upgrade history starts read; new records, including
   failures and daemon events, start unread. UI caches the retained 2,000 records
   and unread IDs. Red counts appear on the Alerts rail icon and Messages tab;
-  only visible card previews in a focused, unobscured window become read.
-  Search-filtered and off-screen rows stay unread; receipt updates do not reset
-  reading. Clear/prune removes the corresponding unread state too.
+  counts attach to the tab/icon corners. Unread cards have an accent tint,
+  border and stripe; a card becomes read only when clicked. Opening, scrolling
+  or searching the list does not mark messages read. Mark all read covers
+  all retained occurrences, including filtered/off-screen rows, without deleting
+  history. Receipt updates do not reset reading. Clear/prune removes read state.
+  History timestamps use the workspace display timezone, independent of which
+  symbol is active (Exchange display mode uses system time for global history).
 - Message history is also beside the Alerts list in the right widget. Search
   includes symbol, timeframe, message, status and channel errors. Each occurrence
   snapshots its timeframe and records per-channel delivery receipts, completion

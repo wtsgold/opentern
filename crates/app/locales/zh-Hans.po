@@ -1493,6 +1493,9 @@ msgstr "显示反转价格变化"
 msgid "Display settings"
 msgstr "显示设置"
 
+msgid "Display timezone"
+msgstr "显示时区"
+
 msgid "Dividend"
 msgstr "股息"
 
@@ -1928,6 +1931,9 @@ msgstr "文件夹"
 
 msgid "Follow the app theme"
 msgstr "跟随应用主题"
+
+msgid "Follow your computer's timezone automatically, or choose a city. Chart times and alert history use this preference; daylight saving time is handled automatically."
+msgstr "自动跟随电脑的系统时区，也可按城市手动选择。图表时间和警报记录使用此设置，并自动适应夏令时。"
 
 msgid "Font"
 msgstr "字体"
@@ -2561,9 +2567,6 @@ msgstr "正在加载 {0} 个品种…"
 msgid "Loading…"
 msgstr "加载中…"
 
-msgid "Local"
-msgstr "本地"
-
 msgid "Lock all drawings"
 msgstr "锁定所有绘图"
 
@@ -2808,6 +2811,9 @@ msgstr "已用保证金 {0}{unit} · 购买力 {1}{unit}"
 
 msgid "Marine Day"
 msgstr "海之日"
+
+msgid "Mark all read"
+msgstr "全部已读"
 
 msgid "Market"
 msgstr "市价"
@@ -4992,6 +4998,12 @@ msgstr "品种"
 
 msgid "System ({0})"
 msgstr "系统 ({0})"
+
+msgid "System timezone"
+msgstr "跟随系统时区"
+
+msgid "System timezone ({name})"
+msgstr "跟随系统时区（{name}）"
 
 msgid "São Paulo"
 msgstr "圣保罗"

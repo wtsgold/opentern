@@ -960,7 +960,13 @@ impl App {
                 }
                 if wd == Widget::Alerts {
                     let unread = self.alerts.unread_count();
-                    w::unread_badge(ui, t, resp.rect.right_top(), unread);
+                    w::unread_badge(
+                        ui,
+                        t,
+                        resp.rect.right_top() + vec2(2.0, -3.0),
+                        Align2::RIGHT_TOP,
+                        unread,
+                    );
                 }
                 if resp.clicked() {
                     self.layout.widget = if active { None } else { Some(wd) };

@@ -1493,6 +1493,9 @@ msgstr "反転価格の変化を表示"
 msgid "Display settings"
 msgstr "表示設定"
 
+msgid "Display timezone"
+msgstr ""
+
 msgid "Dividend"
 msgstr "配当"
 
@@ -1928,6 +1931,9 @@ msgstr "フォルダー"
 
 msgid "Follow the app theme"
 msgstr "アプリのテーマに合わせる"
+
+msgid "Follow your computer's timezone automatically, or choose a city. Chart times and alert history use this preference; daylight saving time is handled automatically."
+msgstr ""
 
 msgid "Font"
 msgstr "フォント"
@@ -2561,9 +2567,6 @@ msgstr "{0}銘柄を読み込み中…"
 msgid "Loading…"
 msgstr "読み込み中…"
 
-msgid "Local"
-msgstr "ローカル"
-
 msgid "Lock all drawings"
 msgstr "すべての描画をロック"
 
@@ -2808,6 +2811,9 @@ msgstr "使用証拠金 {0}{unit} · 買付余力 {1}{unit}"
 
 msgid "Marine Day"
 msgstr "海の日"
+
+msgid "Mark all read"
+msgstr ""
 
 msgid "Market"
 msgstr "成行"
@@ -4992,6 +4998,12 @@ msgstr "銘柄"
 
 msgid "System ({0})"
 msgstr "システム ({0})"
+
+msgid "System timezone"
+msgstr ""
+
+msgid "System timezone ({name})"
+msgstr ""
 
 msgid "São Paulo"
 msgstr "サンパウロ"

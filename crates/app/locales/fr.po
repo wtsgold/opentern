@@ -1493,6 +1493,9 @@ msgstr "Afficher la variation au retournement"
 msgid "Display settings"
 msgstr "Paramètres d'affichage"
 
+msgid "Display timezone"
+msgstr ""
+
 msgid "Dividend"
 msgstr "Dividende"
 
@@ -1928,6 +1931,9 @@ msgstr "Dossiers"
 
 msgid "Follow the app theme"
 msgstr "Suivre le thème de l'application"
+
+msgid "Follow your computer's timezone automatically, or choose a city. Chart times and alert history use this preference; daylight saving time is handled automatically."
+msgstr ""
 
 msgid "Font"
 msgstr "Police"
@@ -2561,9 +2567,6 @@ msgstr "Chargement de {0} symboles…"
 msgid "Loading…"
 msgstr "Chargement…"
 
-msgid "Local"
-msgstr "Local"
-
 msgid "Lock all drawings"
 msgstr "Verrouiller tous les dessins"
 
@@ -2808,6 +2811,9 @@ msgstr "Marge utilisée {0}{unit} · Pouvoir d'achat {1}{unit}"
 
 msgid "Marine Day"
 msgstr "Jour de la mer"
+
+msgid "Mark all read"
+msgstr ""
 
 msgid "Market"
 msgstr "Marché"
@@ -4992,6 +4998,12 @@ msgstr "Symboles"
 
 msgid "System ({0})"
 msgstr "Système ({0})"
+
+msgid "System timezone"
+msgstr ""
+
+msgid "System timezone ({name})"
+msgstr ""
 
 msgid "São Paulo"
 msgstr ""

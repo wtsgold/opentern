@@ -9,14 +9,14 @@ use crate::theme::{self, Theme};
 use egui::{Align2, Color32, CornerRadius, Rect, Response, Sense, Stroke, Ui, vec2};
 
 /// Red numeric notification count, independent of market gain/loss colours.
-pub fn unread_badge(ui: &Ui, t: &Theme, top_right: egui::Pos2, count: usize) {
+pub fn unread_badge(ui: &Ui, t: &Theme, anchor: egui::Pos2, align: Align2, count: usize) -> Rect {
     if count == 0 {
-        return;
+        return Rect::NOTHING;
     }
     let text = if count > 999 { "999+".into() } else { count.to_string() };
     let galley = ui.painter().layout_no_wrap(text, theme::semibold(10.0), Color32::WHITE);
     let size = vec2((galley.size().x + 8.0).max(16.0), 16.0);
-    let rect = Rect::from_min_size(top_right - vec2(size.x, 0.0), size);
+    let rect = align.anchor_size(anchor, size);
     ui.painter().rect(
         rect,
         CornerRadius::same(8),
@@ -26,6 +26,7 @@ pub fn unread_badge(ui: &Ui, t: &Theme, top_right: egui::Pos2, count: usize) {
     );
     ui.painter()
         .galley(rect.center() - galley.size() / 2.0, galley, Color32::WHITE);
+    rect
 }
 
 /// A square icon button, as in the drawing toolbar and the widget rail.

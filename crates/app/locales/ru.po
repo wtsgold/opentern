@@ -1493,6 +1493,9 @@ msgstr "Показывать изменение цены разворота"
 msgid "Display settings"
 msgstr "Настройки отображения"
 
+msgid "Display timezone"
+msgstr ""
+
 msgid "Dividend"
 msgstr "Дивиденд"
 
@@ -1928,6 +1931,9 @@ msgstr "Папки"
 
 msgid "Follow the app theme"
 msgstr "Как тема приложения"
+
+msgid "Follow your computer's timezone automatically, or choose a city. Chart times and alert history use this preference; daylight saving time is handled automatically."
+msgstr ""
 
 msgid "Font"
 msgstr "Шрифт"
@@ -2561,9 +2567,6 @@ msgstr "Загрузка символов: {0}…"
 msgid "Loading…"
 msgstr "Загрузка…"
 
-msgid "Local"
-msgstr "Местное"
-
 msgid "Lock all drawings"
 msgstr "Закрепить все рисунки"
 
@@ -2808,6 +2811,9 @@ msgstr "Используемая маржа {0}{unit} · Покупательн�
 
 msgid "Marine Day"
 msgstr "День моря"
+
+msgid "Mark all read"
+msgstr ""
 
 msgid "Market"
 msgstr "Рыночная"
@@ -4992,6 +4998,12 @@ msgstr "Символы"
 
 msgid "System ({0})"
 msgstr "Система ({0})"
+
+msgid "System timezone"
+msgstr ""
+
+msgid "System timezone ({name})"
+msgstr ""
 
 msgid "São Paulo"
 msgstr "Сан-Паулу"

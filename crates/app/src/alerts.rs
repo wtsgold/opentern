@@ -985,14 +985,27 @@ impl App {
             if small_button(ui, t, tr("Alerts"), !self.alerts.history_open).clicked() {
                 self.alerts.history_open = false;
             }
-            if small_button(ui, t, tr("Messages"), self.alerts.history_open).clicked() {
+            let messages = small_button(ui, t, tr("Messages"), self.alerts.history_open);
+            if messages.clicked() {
                 self.alerts.history_open = true;
             }
             let unread = self.alerts.unread_count();
             if unread > 0 {
-                let (rect, resp) = ui.allocate_exact_size(vec2(30.0, 18.0), Sense::hover());
-                crate::widgets::unread_badge(ui, t, rect.right_top(), unread);
-                resp.on_hover_text(trf!("{} unread messages", unread));
+                let rect = crate::widgets::unread_badge(
+                    ui,
+                    t,
+                    messages.rect.right_top() + vec2(-6.0, -4.0),
+                    Align2::LEFT_TOP,
+                    unread,
+                );
+                ui.add_space((rect.width() - 6.0).max(0.0));
+                if ui
+                    .interact(rect, messages.id.with("unread"), Sense::click())
+                    .on_hover_text(trf!("{} unread messages", unread))
+                    .clicked()
+                {
+                    self.alerts.history_open = true;
+                }
             }
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 if crate::widgets::tool_button(ui, t, crate::icons::ph::PLUS, tr("Create alert (Alt+A)"), false, 26.0)
@@ -1129,21 +1142,29 @@ impl App {
 
     /// Shared history in the right-hand widget and the bottom panel.
     pub(crate) fn alert_log_tab(&mut self, ui: &mut Ui, t: &Theme) {
-        ui.horizontal(|ui| {
+        ui.horizontal_wrapped(|ui| {
             ui.label(egui::RichText::new(trf!("{} records", self.alerts.log.len())).color(t.text2));
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                if !self.alerts.log.is_empty() && small_button(ui, t, tr("Clear log"), false).clicked() {
-                    match self.store.clear_alert_log() {
-                        Ok(()) => {
-                            self.alerts.log.clear();
-                            self.alerts.pending.clear();
-                            self.alerts.handoff_pending.clear();
-                            self.alerts.unread.clear();
-                        }
-                        Err(e) => crate::diag::crumb(format!("couldn't clear the alert log: {e}")),
+            let unread = self.alerts.unread_count();
+            if ui
+                .add_enabled_ui(unread > 0, |ui| small_button(ui, t, tr("Mark all read"), false))
+                .inner
+                .clicked()
+            {
+                let ids: Vec<_> = self.alerts.unread.iter().copied().collect();
+                self.alerts.mark_read(&mut self.store, &ids);
+                ui.ctx().request_repaint();
+            }
+            if !self.alerts.log.is_empty() && small_button(ui, t, tr("Clear log"), false).clicked() {
+                match self.store.clear_alert_log() {
+                    Ok(()) => {
+                        self.alerts.log.clear();
+                        self.alerts.pending.clear();
+                        self.alerts.handoff_pending.clear();
+                        self.alerts.unread.clear();
                     }
+                    Err(e) => crate::diag::crumb(format!("couldn't clear the alert log: {e}")),
                 }
-            });
+            }
         });
         ui.add(
             crate::widgets::field(&mut self.alerts.history_filter)
@@ -1184,7 +1205,7 @@ impl App {
             );
             return;
         }
-        let tz = self.chart.tz.clone();
+        let tz = self.message_timezone();
         let can_read = ui
             .ctx()
             .input(|i| i.focused && !i.viewport().minimized.unwrap_or(false))
@@ -1196,6 +1217,7 @@ impl App {
             .auto_shrink([false; 2])
             .show(ui, |ui| {
                 for f in rows {
+                    let unread = self.alerts.unread.contains(&f.id);
                     let status = f.status();
                     let color = match status {
                         DeliveryStatus::Success => t.pos,
@@ -1204,7 +1226,19 @@ impl App {
                         _ => t.text3,
                     };
                     let card = egui::Frame::new()
-                        .fill(t.card)
+                        .fill(if unread {
+                            crate::motion::lerp_color(t.card, t.accent, 0.12)
+                        } else {
+                            t.card
+                        })
+                        .stroke(Stroke::new(
+                            1.0,
+                            if unread {
+                                t.accent.gamma_multiply(0.45)
+                            } else {
+                                t.border
+                            },
+                        ))
                         .corner_radius(6)
                         .inner_margin(egui::Margin::same(10))
                         .show(ui, |ui| {
@@ -1229,21 +1263,30 @@ impl App {
                             } else {
                                 shown(&f.symbol, &f.message)
                             };
-                            ui.label(egui::RichText::new(message).color(t.text).size(12.5));
+                            ui.label(
+                                egui::RichText::new(message)
+                                    .color(if unread { t.text } else { t.text2 })
+                                    .size(12.5),
+                            );
                             if !f.results.is_empty() {
                                 ui.label(egui::RichText::new(f.detail()).color(t.text2).size(11.5));
                             }
                         });
-                    // Inspect the clipped viewport, not just whether the list
-                    // was opened. Filtered/off-screen rows remain unread.
-                    let preview = egui::Rect::from_min_size(
-                        card.response.rect.min,
-                        vec2(card.response.rect.width(), card.response.rect.height().min(80.0)),
-                    );
-                    if can_read
-                        && self.alerts.unread.contains(&f.id)
-                        && ui.clip_rect().expand(0.5).contains_rect(preview)
-                    {
+                    if unread {
+                        let stripe = egui::Rect::from_min_size(
+                            card.response.rect.min + vec2(1.0, 6.0),
+                            vec2(3.0, (card.response.rect.height() - 12.0).max(0.0)),
+                        );
+                        ui.painter().rect_filled(stripe, CornerRadius::same(2), t.accent);
+                    }
+                    let response = ui
+                        .interact(
+                            card.response.rect,
+                            ui.id().with(("alert-message", f.id)),
+                            Sense::click(),
+                        )
+                        .on_hover_cursor(egui::CursorIcon::PointingHand);
+                    if can_read && unread && response.clicked() {
                         read.push(f.id);
                     }
                     ui.add_space(5.0);
@@ -1287,7 +1330,7 @@ mod tests {
     }
 
     #[test]
-    fn unread_history_only_marks_visible_focused_matching_messages_read() {
+    fn unread_history_requires_click_and_mark_all_read_keeps_history() {
         let mut d = crate::drive::Driver::new("alert-unread-history");
         for k in 0..40 {
             let mut f = occurrence();
@@ -1297,6 +1340,15 @@ mod tests {
         }
         d.app.layout.widget = Some(crate::shell::Widget::Alerts);
         d.frame(vec![]);
+        let painted = d.labelled_rects();
+        let tab = painted.iter().find(|(text, _, _)| text == tr("Messages")).unwrap().1;
+        let badge = painted
+            .iter()
+            .find(|(text, rect, _)| {
+                text == "40" && rect.left() >= tab.right() - 2.0 && rect.left() < tab.right() + 15.0
+            })
+            .expect("count attached to Messages");
+        assert!(badge.1.top() < tab.top() && badge.2.contains_rect(badge.1));
         assert_eq!(
             d.app.alerts.unread_count(),
             40,
@@ -1321,13 +1373,26 @@ mod tests {
             "an unfocused window does not read messages"
         );
         d.frame(vec![]);
+        assert_eq!(
+            d.app.alerts.unread_count(),
+            40,
+            "visible messages stay unread until clicked"
+        );
+        let row = d.text_rect("message 0!").unwrap();
+        d.click(row.center());
         assert_eq!(d.app.alerts.unread_count(), 39);
         let restored = Alerts::load(&d.app.store, d.app.scripts_dir());
         assert_eq!(restored.unread_count(), 39, "reading survives restart");
-        d.app.alerts.history_filter.clear();
-        d.frame(vec![]);
-        let left = d.app.alerts.unread_count();
-        assert!(left > 0 && left < 39, "off-screen rows must remain unread: {left}");
+        let all = d.text_rect(tr("Mark all read")).unwrap();
+        d.click(all.center());
+        assert_eq!(
+            d.app.alerts.unread_count(),
+            0,
+            "mark all includes filtered-out messages"
+        );
+        assert_eq!(d.app.alerts.log.len(), 40, "reading never deletes history");
+        let restored = Alerts::load(&d.app.store, d.app.scripts_dir());
+        assert_eq!(restored.unread_count(), 0);
         assert_eq!(d.app.panics, 0);
     }
 

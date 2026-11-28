@@ -1493,6 +1493,9 @@ msgstr ""
 msgid "Display settings"
 msgstr ""
 
+msgid "Display timezone"
+msgstr ""
+
 msgid "Dividend"
 msgstr ""
 
@@ -1927,6 +1930,9 @@ msgid "Folders"
 msgstr ""
 
 msgid "Follow the app theme"
+msgstr ""
+
+msgid "Follow your computer's timezone automatically, or choose a city. Chart times and alert history use this preference; daylight saving time is handled automatically."
 msgstr ""
 
 msgid "Font"
@@ -2561,9 +2567,6 @@ msgstr ""
 msgid "Loading…"
 msgstr ""
 
-msgid "Local"
-msgstr ""
-
 msgid "Lock all drawings"
 msgstr ""
 
@@ -2807,6 +2810,9 @@ msgid "Margin in use {0}{unit} · Buying power {1}{unit}"
 msgstr ""
 
 msgid "Marine Day"
+msgstr ""
+
+msgid "Mark all read"
 msgstr ""
 
 msgid "Market"
@@ -4991,6 +4997,12 @@ msgid "Symbols"
 msgstr ""
 
 msgid "System ({0})"
+msgstr ""
+
+msgid "System timezone"
+msgstr ""
+
+msgid "System timezone ({name})"
 msgstr ""
 
 msgid "São Paulo"

@@ -57,6 +57,7 @@ pub struct App {
     pub(crate) app_lock: Option<std::fs::File>,
     pub hub: Hub,
     pub chart: Chart,
+    pub(crate) display_timezone: crate::chart::style::TimeZoneChoice,
     pub chart_ui: ChartUi,
     pub modal: Option<Modal>,
     /// The named layout being worked on (autosaved).
@@ -207,6 +208,15 @@ impl App {
             }
             c
         };
+        let previous_timezone = saved
+            .as_ref()
+            .and_then(|l| l.charts.get(l.active.min(l.charts.len().saturating_sub(1))))
+            .map(|c| &c.style.timezone)
+            .unwrap_or(&chart.style.timezone);
+        let display_timezone = crate::timezones::load(&store, previous_timezone);
+        if let Ok(json) = serde_json::to_string(&display_timezone) {
+            let _ = store.set_value(crate::timezones::KEY, &json);
+        }
         let (watchlists, active_list) = App::load_watchlists(&store);
         let paper = crate::paper::Paper::load(&store);
         let alerts = crate::alerts::Alerts::load(
@@ -237,6 +247,7 @@ impl App {
             hub,
             saved: u64::MAX,
             chart,
+            display_timezone,
             chart_ui: ChartUi::default(),
             modal: None,
             layout_id,
@@ -656,6 +667,8 @@ impl App {
     /// (Re)opens the chart's data. Each opening gets a new session id, so
     /// late events from the previous symbol or interval are ignored.
     fn open_chart(&mut self) {
+        self.chart.style.timezone = self.display_timezone.clone();
+        self.chart.apply_timezone();
         self.chart.extended = self.extended.get(&self.chart.symbol.id).copied();
         let sym = &self.chart.symbol;
         if crate::watchlists::has_extended_hours(sym) {
@@ -973,6 +986,9 @@ impl App {
     }
 
     pub fn set_chart_style(&mut self, style: ChartStyle) {
+        if style.timezone != self.display_timezone {
+            self.set_display_timezone(style.timezone.clone());
+        }
         if self.chart.style != style {
             self.chart.style = style;
             self.chart.apply_timezone();

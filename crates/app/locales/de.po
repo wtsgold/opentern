@@ -1493,6 +1493,9 @@ msgstr "Änderung des Umkehrpreises anzeigen"
 msgid "Display settings"
 msgstr "Anzeigeeinstellungen"
 
+msgid "Display timezone"
+msgstr ""
+
 msgid "Dividend"
 msgstr "Dividende"
 
@@ -1928,6 +1931,9 @@ msgstr "Ordner"
 
 msgid "Follow the app theme"
 msgstr "Wie das App-Design"
+
+msgid "Follow your computer's timezone automatically, or choose a city. Chart times and alert history use this preference; daylight saving time is handled automatically."
+msgstr ""
 
 msgid "Font"
 msgstr "Schriftart"
@@ -2561,9 +2567,6 @@ msgstr "{0} Symbole werden geladen…"
 msgid "Loading…"
 msgstr "Wird geladen…"
 
-msgid "Local"
-msgstr "Lokal"
-
 msgid "Lock all drawings"
 msgstr "Alle Zeichnungen sperren"
 
@@ -2808,6 +2811,9 @@ msgstr "Genutzte Margin {0}{unit} · Kaufkraft {1}{unit}"
 
 msgid "Marine Day"
 msgstr "Tag des Meeres"
+
+msgid "Mark all read"
+msgstr ""
 
 msgid "Market"
 msgstr "Market"
@@ -4992,6 +4998,12 @@ msgstr "Symbole"
 
 msgid "System ({0})"
 msgstr "System ({0})"
+
+msgid "System timezone"
+msgstr ""
+
+msgid "System timezone ({name})"
+msgstr ""
 
 msgid "São Paulo"
 msgstr ""

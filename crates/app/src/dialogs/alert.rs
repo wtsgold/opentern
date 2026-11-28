@@ -8,7 +8,7 @@ use crate::app::App;
 use crate::i18n::{msg, nt, tr, trl, trm};
 use crate::theme::Theme;
 use egui::{Ui, vec2};
-use opentern_engine::alerts::{Alert, Condition, Freq, Op};
+use opentern_engine::alerts::{Alert, Condition, Freq, Op, StudySpec};
 use opentern_series::study::PlotStyle;
 
 /// Something an alert can watch.
@@ -17,6 +17,9 @@ struct Source {
     label: String,
     /// The condition with a placeholder operator/value.
     cond: Condition,
+    symbol: String,
+    tf: String,
+    spec: Option<StudySpec>,
 }
 
 pub struct AlertForm {
@@ -55,9 +58,16 @@ impl App {
                 op: Op::Crossing,
                 value: price,
             },
+            symbol: self.chart.symbol.id.clone(),
+            tf: self.chart.tf.label(),
+            spec: None,
         }];
         for s in &self.chart.studies {
             let m = s.meta();
+            let spec = Some(StudySpec {
+                id: m.id.to_string(),
+                inputs: serde_json::to_value(&s.inst.inputs).unwrap_or_default(),
+            });
             for (k, p) in m.plots.iter().enumerate() {
                 if matches!(p.style, PlotStyle::Hidden | PlotStyle::Shape) {
                     continue;
@@ -72,6 +82,9 @@ impl App {
                         op: Op::Crossing,
                         value: None,
                     },
+                    symbol: self.chart.symbol.id.clone(),
+                    tf: self.chart.tf.label(),
+                    spec: spec.clone(),
                 });
             }
             let run = self.scripts.iter().find(|r| r.uid == Some(s.uid));
@@ -84,6 +97,9 @@ impl App {
                             study: m.short.to_string(),
                             title: Some(title),
                         },
+                        symbol: self.chart.symbol.id.clone(),
+                        tf: self.chart.tf.label(),
+                        spec: spec.clone(),
                     });
                 }
                 sources.push(Source {
@@ -93,6 +109,9 @@ impl App {
                         study: m.short.to_string(),
                         title: None,
                     },
+                    symbol: self.chart.symbol.id.clone(),
+                    tf: self.chart.tf.label(),
+                    spec: spec.clone(),
                 });
             } else if run.is_some_and(|r| r.lang.in_process()) {
                 // Luau and JavaScript have alert() but no alertcondition.
@@ -103,6 +122,9 @@ impl App {
                         study: m.short.to_string(),
                         title: None,
                     },
+                    symbol: self.chart.symbol.id.clone(),
+                    tf: self.chart.tf.label(),
+                    spec: spec.clone(),
                 });
             }
         }
@@ -111,6 +133,9 @@ impl App {
                 sources.push(Source {
                     label: msg!("Drawing: {} #{}", d.tool.name(), d.id),
                     cond,
+                    symbol: self.chart.symbol.id.clone(),
+                    tf: self.chart.tf.label(),
+                    spec: None,
                 });
             }
         }
@@ -153,13 +178,21 @@ impl App {
         };
         if let Some(a) = edit {
             // Find the matching source, or add the alert's own.
-            let k = form.sources.iter().position(|s| same_source(&s.cond, &a.condition));
+            let k = form.sources.iter().position(|s| {
+                s.symbol == a.symbol
+                    && s.tf == a.tf
+                    && same_source(&s.cond, &a.condition)
+                    && a.study_spec.as_ref().is_none_or(|saved| s.spec.as_ref() == Some(saved))
+            });
             form.sel = match k {
                 Some(k) => k,
                 None => {
                     form.sources.push(Source {
                         label: a.condition.summary(),
                         cond: a.condition.clone(),
+                        symbol: a.symbol.clone(),
+                        tf: a.tf.clone(),
+                        spec: a.study_spec.clone(),
                     });
                     form.sources.len() - 1
                 }
@@ -323,11 +356,23 @@ impl AlertForm {
             stacked(ui, t, tr("Message"), full, |ui| {
                 ui.add(
                     crate::widgets::area(&mut self.alert.message)
-                        .hint_text(tr("e.g. {{ticker}} crossed at {{close}}"))
+                        .hint_text(tr("e.g. {{ticker}} {{interval}} signal at {{close}} ({{time}})"))
                         .desired_rows(2)
                         .desired_width(full),
                 );
             });
+            if self.alert.telegram {
+                let help = if matches!(src, Condition::Script { .. }) {
+                    tr(
+                        "A message supplied by the script takes precedence over this field. For plain Telegram text, turn off the script's Telegram Webhook JSON mode if available.",
+                    )
+                } else {
+                    tr(
+                        "Write plain text. Placeholders: {{ticker}}, {{exchange}}, {{interval}}, {{close}}, {{time}}, {{timenow}}.",
+                    )
+                };
+                ui.label(egui::RichText::new(help).color(t.text3).size(11.5));
+            }
             crate::widgets::form_rule(ui, t);
             crate::widgets::field_label(ui, t, tr("Notify me"));
             let webhook_on = self.webhook_on.get_or_insert(!self.alert.webhook.trim().is_empty());
@@ -365,6 +410,11 @@ impl AlertForm {
                             .hint_text(hint)
                             .desired_width(full),
                     );
+                    ui.label(
+                        egui::RichText::new(tr("Paste the complete token from @BotFather, e.g. 123456789:ABC_example. The bot prefix is optional. Do not paste an API URL."))
+                            .color(t.text3)
+                            .size(11.5),
+                    );
                 });
                 stacked(ui, t, tr("Telegram chat id"), full, |ui| {
                     ui.add(
@@ -372,7 +422,24 @@ impl AlertForm {
                             .hint_text(tr("Your chat id (e.g. from @userinfobot)"))
                             .desired_width(full),
                     );
+                    ui.label(
+                        egui::RichText::new(tr(
+                            "Private chat: numeric ID. Group: negative ID, e.g. -1001234567890. Keep the minus sign.",
+                        ))
+                        .color(t.text3)
+                        .size(11.5),
+                    );
                 });
+                for help in [
+                    tr(
+                        "First open your bot in Telegram and press Start. For a group, add the bot and allow it to send messages.",
+                    ),
+                    tr(
+                        "Telegram sends directly from Opentern. Leave Webhook off unless you also need a separate HTTP notification. No Telegram JSON is required.",
+                    ),
+                ] {
+                    ui.label(egui::RichText::new(help).color(t.text3).size(11.5));
+                }
             }
             if self.alert.email {
                 let hints = [
@@ -453,7 +520,7 @@ impl AlertForm {
 
     fn buttons(&mut self, ui: &mut Ui, app: &mut App, editing: bool, done: &mut Done) {
         let t = app.t();
-        let src = self.sources[self.sel].cond.clone();
+        let src = self.sources[self.sel].clone();
         {
             if !self.error.is_empty() {
                 ui.add_space(4.0);
@@ -498,8 +565,9 @@ impl AlertForm {
         }
     }
 
-    fn build(&self, src: &Condition) -> Result<Alert, String> {
+    fn build(&self, source: &Source) -> Result<Alert, String> {
         let mut a = self.alert.clone();
+        let src = &source.cond;
         a.condition = match src.clone() {
             Condition::Price { .. } => {
                 if !(self.value.is_finite()) {
@@ -543,6 +611,12 @@ impl AlertForm {
             },
             s @ Condition::Script { .. } => s,
         };
+        if source.symbol != a.symbol {
+            a.sym = None;
+        }
+        a.symbol = source.symbol.clone();
+        a.tf = source.tf.clone();
+        a.study_spec = source.spec.clone();
         a.expires = self.expire.then(|| now_ms() + self.expire_days as i64 * 86_400_000);
         if !a.webhook.trim().is_empty() && !a.webhook.trim().starts_with("http") {
             return Err(nt!("The webhook URL should start with https://").into());
@@ -586,6 +660,7 @@ impl AlertForm {
     fn save_telegram(&mut self, app: &mut App) -> Result<(), String> {
         let token = self.token.trim();
         if !token.is_empty() {
+            let token = crate::alerts::normalize_telegram_token(token)?;
             opentern_core::secrets::set(TELEGRAM_TOKEN, token)
                 .map_err(|e| msg!("Couldn't save the token in your keychain: {e}"))?;
             self.has_token = true;
@@ -599,5 +674,66 @@ impl AlertForm {
         app.store
             .set_value(TELEGRAM_CHAT, self.chat.trim())
             .map_err(|e| msg!("Couldn't save the chat id: {e}"))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn editing_a_message_preserves_the_source_snapshot_until_another_source_is_selected() {
+        let mut d = crate::drive::Driver::new("alert-source-snapshot");
+        let meta = opentern_series::builtins::by_id("sma").unwrap();
+        let uid = d.app.chart.add_study(
+            meta,
+            &meta.default_inputs(),
+            crate::chart::StudyLook::defaults(meta),
+            None,
+        );
+        let mut original = Alert {
+            id: 7,
+            symbol: d.app.chart.symbol.id.clone(),
+            tf: d.app.chart.tf.label(),
+            condition: Condition::Plot {
+                uid,
+                study: "SMA".into(),
+                plot: 0,
+                title: "SMA".into(),
+                op: Op::Crossing,
+                value: Some(10.0),
+            },
+            ..Alert::default()
+        };
+        d.app.fill_alert_context(&mut original);
+        let study = d.app.chart.studies.iter_mut().find(|s| s.uid == uid).unwrap();
+        study
+            .inst
+            .inputs
+            .values
+            .insert("length".into(), opentern_series::study::Value::Int(21));
+        // Refreshing context, even on the same symbol/interval/study uid,
+        // cannot change the alert's indicator inputs behind the user's back.
+        let saved = original.study_spec.clone();
+        d.app.fill_alert_context(&mut original);
+        assert_eq!(original.study_spec, saved);
+        d.app.open_alert_dialog(Some(original.clone()));
+        let Some(super::super::Modal::Alert(mut form)) = d.app.modal.take() else {
+            panic!("alert dialog missing")
+        };
+        form.alert.message = "changed message".into();
+        let selected = form.sources[form.sel].clone();
+        let edited = form.build(&selected).unwrap();
+        assert_eq!(edited.study_spec, saved);
+        assert_eq!(edited.symbol, original.symbol);
+        assert_eq!(edited.tf, original.tf);
+        let different = form
+            .sources
+            .iter()
+            .find(|source| source.spec.as_ref().is_some_and(|spec| spec.id == "sma") && source.spec != saved)
+            .expect("the current chart's different inputs are an explicit source choice");
+        let changed = form.build(different).unwrap();
+        assert_ne!(changed.study_spec, saved);
+        assert_eq!(changed.study_spec, different.spec);
     }
 }

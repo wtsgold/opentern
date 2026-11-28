@@ -365,7 +365,7 @@ impl App {
     }
 
     /// A picked folder arriving from the system's picker.
-    fn poll_folder_pick(&mut self) {
+    pub(crate) fn poll_folder_pick(&mut self) {
         let Some((f, rx)) = &self.folders.picking else { return };
         let f = *f;
         match rx.try_recv() {
@@ -374,7 +374,18 @@ impl App {
                 self.set_folder(f, Some(dir));
             }
             Ok(None) | Err(crossbeam_channel::TryRecvError::Disconnected) => self.folders.picking = None,
-            Err(crossbeam_channel::TryRecvError::Empty) => {}
+            Err(crossbeam_channel::TryRecvError::Empty) => self
+                .egui_ctx
+                .request_repaint_after(std::time::Duration::from_millis(100)),
+        }
+    }
+
+    pub(crate) fn choose_scripts_folder(&mut self) {
+        if self.folders.picking.is_none() && !crate::app::headless() {
+            self.folders.picking = Some((
+                Folder::Scripts,
+                pick_folder(tr("Choose a scripts folder"), &self.scripts_dir()),
+            ));
         }
     }
 

@@ -322,7 +322,67 @@ pub fn scan_scripts(root: &std::path::Path) -> (Vec<String>, Vec<String>) {
     (files, dirs)
 }
 
+/// Include scripts still waiting for their first output in persisted snapshots.
+pub(crate) fn saved_chart_studies(chart: &crate::chart::Chart, scripts: &[ScriptRun]) -> Vec<SavedStudy> {
+    let mut studies = chart.saved_studies();
+    studies.extend(chart.pending_scripts.iter().cloned());
+    for run in scripts.iter().filter(|r| r.uid.is_none()) {
+        studies.push(run.restore.clone().unwrap_or_else(|| SavedStudy {
+            id: format!(
+                "{}:{}",
+                if run.lang == Lang::Python {
+                    "py"
+                } else {
+                    &run.lang.ext()[1..]
+                },
+                run.file
+            ),
+            inputs: Inputs::default(),
+            look: StudyLook {
+                plots: Vec::new(),
+                hlines: Vec::new(),
+                fills: Vec::new(),
+                labels_on_scale: true,
+                precision: None,
+                intervals: [true; 6],
+            },
+            visible: true,
+            pane: 0,
+        }));
+    }
+    studies
+}
+
 impl App {
+    /// A symbol's studies are independent of the symbol previously in this tab.
+    pub(crate) fn save_symbol_indicators(&mut self) {
+        let template = crate::chart::StudyTemplate {
+            version: 1,
+            studies: saved_chart_studies(&self.chart, &self.scripts),
+            panes: self.chart.panes.clone(),
+        };
+        if let Ok(json) = serde_json::to_string(&template) {
+            let _ = self
+                .store
+                .set_value(&format!("symbol_indicators:{}", self.chart.symbol.id), &json);
+        }
+    }
+
+    pub(crate) fn restore_symbol_indicators(&mut self) {
+        let template = self
+            .store
+            .value(&format!("symbol_indicators:{}", self.chart.symbol.id))
+            .and_then(|json| serde_json::from_str::<crate::chart::StudyTemplate>(&json).ok())
+            .unwrap_or(crate::chart::StudyTemplate {
+                version: 1,
+                studies: Vec::new(),
+                panes: Vec::new(),
+            });
+        self.scripts.clear();
+        self.chart.apply_study_template(&template);
+        self.sync_scripts();
+    }
+
     /// The scripts folder: the one picked in Settings → General, else
     /// `scripts` in the workspace.
     pub fn scripts_dir(&self) -> PathBuf {
@@ -448,6 +508,7 @@ impl App {
             checked: None,
             out_seq: 0,
         });
+        self.chart.touch();
         if lang.in_process() {
             let i = self.scripts.len() - 1;
             self.compile_pine(i);

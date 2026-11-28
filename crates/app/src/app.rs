@@ -743,10 +743,15 @@ impl App {
     }
 
     pub fn open_symbol(&mut self, symbol: Symbol) {
+        if self.chart.symbol.id == symbol.id {
+            return;
+        }
+        self.save_symbol_indicators();
         crate::diag::crumb(format!("symbol {}", symbol.id));
         self.save_drawings(true);
         let tf = self.chart.tf;
         self.chart.reset_series(symbol, tf);
+        self.restore_symbol_indicators();
         self.chart_ui.draw = Default::default();
         self.load_drawings();
         self.open_chart();
@@ -1319,6 +1324,7 @@ impl App {
         if !force && self.last_save.elapsed() < Duration::from_secs(2) {
             return;
         }
+        self.save_symbol_indicators();
         if let Ok(j) = serde_json::to_string(&self.layout_state())
             && let Err(e) = self.store.save_layout(self.layout_id, &self.layout_name, &j)
         {
@@ -1500,6 +1506,7 @@ impl App {
         }
         self.updater.launch_check(&ctx, self.store.settings().check_updates);
         self.poll_data();
+        self.poll_folder_pick();
         self.poll_scripts();
         self.python_notice();
         self.refresh_strategies();

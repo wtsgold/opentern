@@ -4,6 +4,12 @@ Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current:
 
 ## Phase 14: repo, CI, packages, screenshots
 
+`macos-preview.yml` builds development branch pushes (`dev/**`) or manual runs
+without publishing a release. It reuses `bundle-macos.sh` on `macos-15-intel`,
+checks both binary architectures, the ad-hoc signature and bundled icon, and
+uploads DMG/ZIP packages with SHA256SUMS and the source commit for 30 days.
+These previews use thin LTO and remain ad-hoc signed, without Apple notarization.
+
 **Phase 14 (started 16 Oct 2026, the maintainer's go):** `ahaan-shah/opentern`
    on GitHub, **public since 21 Oct 2026** (v0.1.2, the maintainer's go after a
    full history scan for secrets and personal data: clean). CI runs leaks, `cargo audit`, fmt, clippy

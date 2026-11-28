@@ -3,6 +3,20 @@
 Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current: update it in the same commit as the code.
 
 ## Phase 5 (done): scripting + Python
+- Indicators → My indicators lists existing script files recursively and toggles
+  them on the active chart; its folder picker shares `scripts_dir` with Settings
+  and the editor. The library refreshes once a second, including outside edits.
+  The editor's explorer menu also offers the folder picker. Picking a folder uses
+  its files directly; it does not copy or create scripts.
+- Symbol changes save and restore a `StudyTemplate` in settings under
+  `symbol_indicators:<exchange:ticker>`, including inputs, styles, visibility and
+  panes. A symbol with no saved profile starts without indicators. Tabs remain
+  independent; switching away saves the outgoing tab's profile, and a new tab
+  restores the target symbol's profile. Interval changes keep the current studies.
+  Pending Python studies are included even before their first result.
+- Python workers launch with `-X utf8`: Chinese JSON inputs, paths, names and
+  printed output use UTF-8 on Windows as well as other platforms. A round-trip
+  test covers a Chinese script path, SDK path, indicator and plot names and input.
 - `python/opentern`: `indicator()`, `strategy()` (+ `strategy.entry/order/exit/close/
   close_all` with per-bar `when` series), `input.int/float/bool/string/source`,
   `plot`, `hline`, `Bars` (`.close`, `["hl2"]`, `.df()` with pandas), and `ta.*` in pure
@@ -149,6 +163,18 @@ Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current:
   finishing a bar late). Chart symbol's market comes from `Env` prefix + kind.
 
 ## Pine bug hunt (Nov 2026)
+- `drive::tests::profile_indicator_workload` is an ignored, manual application
+  benchmark. Set `OPENTERN_PROFILE_SCRIPT` to a local Pine file, then run
+  `cargo test -p opentern profile_indicator_workload -- --ignored --nocapture --test-threads=1`.
+  It copies the fixture into a temporary demo workspace and measures loading,
+  idle frames, changed-bar computation and frames over 5,000 synthetic bars.
+  Compare identical fixtures and build profiles; this is CPU timing, not network
+  latency or a GPU frame-rate measurement. Do not commit private fixtures.
+- For local interactive builds, optimize the workspace as well as dependencies:
+  use `cargo run --profile fast`, or `CARGO_PROFILE_DEV_OPT_LEVEL=2` for a dev
+  build. `[profile.dev.package."*"]` optimizes external dependencies only;
+  optimizing the app with `cargo rustc` alone leaves the Pine/series workspace
+  libraries unoptimized. Keep numerical behavior unchanged when tuning builds.
 - `crates/pine/src/hunt.rs` holds a test per bug, the manual's reference formulas
   against the built-ins (v5 and v6), and runs `tests/scripts/` from history and
   live (`PINE_DIR` for another folder). Add a test there for every Pine bug.

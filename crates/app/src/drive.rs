@@ -430,6 +430,197 @@ mod tests {
     }
 
     #[test]
+    fn chart_tabs_maximize_and_keep_hidden_symbols_across_restart() {
+        use crate::multi::Grid;
+        let mut d = Driver::new("multi-tabs-preserve");
+        d.app.set_grid(Grid::Four);
+        let symbols = opentern_core::starter_watchlist();
+        for (i, symbol) in symbols.iter().take(4).enumerate() {
+            d.app.with_slot(i, |a| {
+                a.open_symbol(symbol.clone());
+                a.set_interval(opentern_core::Timeframe::parse(&format!("{}m", i + 1)).unwrap());
+            });
+        }
+        d.wait(|a| !a.chart.bars.is_empty() && a.slots.iter().flatten().all(|s| !s.chart.bars.is_empty()));
+        d.app.activate(3);
+        d.frame(vec![]);
+        let small_width = d.app.chart_ui.main_rect.width();
+        d.app.toggle_chart_maximized();
+        d.frame(vec![]);
+        assert!(d.app.chart_ui.main_rect.width() > small_width * 1.5);
+        let ticker = symbols[1].id.rsplit(':').next().unwrap();
+        let label = format!("2  {ticker} · 2m");
+        let tab = d.text_rect(&label).expect("stock and timeframe tab is visible");
+        d.click(tab.center());
+        assert_eq!(d.app.active, 1);
+        assert!(d.app.multi.maximized);
+        assert_eq!(d.app.chart_count(), 4);
+        d.app.toggle_chart_maximized();
+        d.app.set_grid(Grid::One);
+        assert_eq!(d.app.chart_count(), 4, "single-chart view must retain all tabs");
+        d.app.add_chart(symbols[4].clone());
+        assert_eq!(d.app.chart_count(), 5);
+        assert_eq!(d.app.active, 4);
+        for (i, symbol) in symbols.iter().take(5).enumerate() {
+            assert_eq!(d.app.with_slot(i, |a| a.chart.symbol.id.clone()).unwrap(), symbol.id);
+        }
+        d.app.set_grid(Grid::TwoCols);
+        d.app.multi.splits.x = vec![0.65];
+        d.app.toggle_chart_maximized();
+        let dir = d.dir.clone();
+        d.app.on_exit_for_tests();
+        std::mem::forget(d);
+        let mut again = Driver::open(dir);
+        assert_eq!(again.app.chart_count(), 5);
+        assert_eq!(again.app.active, 4);
+        assert_eq!(again.app.multi.grid, Grid::TwoCols);
+        assert!(again.app.multi.maximized);
+        assert_eq!(again.app.multi.splits.x, vec![0.65]);
+        again.app.toggle_chart_maximized();
+        again.frame(vec![]);
+        assert_eq!(again.app.chart_count(), 5);
+        for (i, symbol) in symbols.iter().take(5).enumerate() {
+            assert_eq!(
+                again.app.with_slot(i, |a| a.chart.symbol.id.clone()).unwrap(),
+                symbol.id
+            );
+        }
+        assert_eq!(again.app.panics, 0);
+    }
+
+    #[test]
+    fn chart_dividers_resize_without_drawing_or_switching_the_active_chart() {
+        use crate::multi::Grid;
+        let mut d = Driver::new("multi-divider");
+        d.app.set_grid(Grid::Four);
+        d.wait(|a| a.slots.iter().flatten().all(|s| !s.chart.bars.is_empty()));
+        d.app.activate(3);
+        d.pick(Tool::TrendLine);
+        let area = d.app.grid_rect;
+        let from = pos2(area.center().x, area.top() + area.height() * 0.25);
+        let to = pos2(area.left() + area.width() * 0.65, from.y);
+        d.drag(from, to);
+        assert_eq!(d.app.active, 3, "a divider drag must not activate the chart under it");
+        assert!((d.app.multi.splits.x[0] - 0.65).abs() < 0.01);
+        for i in 0..4 {
+            assert_eq!(d.app.with_slot(i, |a| a.chart.drawings.len()).unwrap(), 0);
+        }
+        let from = pos2(area.left() + area.width() * 0.2, area.center().y);
+        let to = pos2(from.x, area.top() + area.height() * 0.6);
+        d.drag(from, to);
+        assert!((d.app.multi.splits.y[0] - 0.6).abs() < 0.01);
+        assert_eq!(d.app.active, 3);
+        assert_eq!(d.app.panics, 0);
+    }
+
+    #[test]
+    fn closing_tabs_keeps_chart_identity_and_empty_layouts_leave_them_open() {
+        use crate::multi::Grid;
+        let mut d = Driver::new("multi-close");
+        d.app.set_grid(Grid::Four);
+        let ids: Vec<u64> = (0..4).map(|i| d.app.with_slot(i, |a| a.chart.id).unwrap()).collect();
+        d.app.activate(3);
+        d.app.close_chart(1);
+        assert_eq!(d.app.chart_count(), 3);
+        assert_eq!(d.app.active, 2);
+        assert_eq!(d.app.chart.id, ids[3]);
+        assert_eq!(d.app.multi.grid, Grid::ThreeCols);
+        d.app.close_chart(2);
+        assert_eq!(d.app.chart_count(), 2);
+        assert_eq!(d.app.chart.id, ids[0]);
+        assert_eq!(d.app.with_slot(1, |a| a.chart.id).unwrap(), ids[2]);
+        let mut invalid = d.app.layout_state();
+        invalid.charts.clear();
+        d.app.install_layout(invalid);
+        assert_eq!(d.app.chart_count(), 2);
+        assert_eq!(d.app.chart.id, ids[0]);
+        d.app.close_chart(0);
+        assert_eq!(d.app.chart_count(), 1);
+        assert_eq!(d.app.active, 0);
+        assert_eq!(d.app.chart.id, ids[2]);
+        d.app.close_chart(0);
+        assert_eq!(d.app.chart_count(), 1);
+        d.frame(vec![]);
+        assert_eq!(d.app.panics, 0);
+    }
+
+    #[test]
+    fn alert_context_cannot_be_replaced_by_a_local_study_uid_on_another_chart() {
+        use crate::chart::StudyLook;
+        use crate::multi::Grid;
+        use opentern_engine::alerts::{Alert, Condition, Op};
+        use opentern_series::study::Value;
+        let mut d = Driver::new("multi-alert-context");
+        d.app.set_grid(Grid::Four);
+        let symbol = d.app.chart.symbol.clone();
+        let tf = d.app.chart.tf.label();
+        let other = opentern_core::starter_watchlist().remove(1);
+        let sma = opentern_series::builtins::by_id("sma").unwrap();
+        let ema = opentern_series::builtins::by_id("ema").unwrap();
+        let uid = d
+            .app
+            .chart
+            .add_study(sma, &sma.default_inputs(), StudyLook::defaults(sma), None);
+        d.app.with_slot(1, |a| {
+            a.open_symbol(other);
+            assert_eq!(
+                a.chart
+                    .add_study(ema, &ema.default_inputs(), StudyLook::defaults(ema), None),
+                uid
+            );
+        });
+        d.app.with_slot(2, |a| {
+            a.set_interval(opentern_core::Timeframe::parse("7m").unwrap());
+            let mut inputs = sma.default_inputs();
+            inputs.values.insert("length".into(), Value::Int(17));
+            assert_eq!(a.chart.add_study(sma, &inputs, StudyLook::defaults(sma), None), uid);
+        });
+        d.app.with_slot(3, |a| {
+            assert_eq!(
+                a.chart
+                    .add_study(ema, &ema.default_inputs(), StudyLook::defaults(ema), None),
+                uid
+            );
+        });
+        let mut alert = Alert {
+            symbol: symbol.id,
+            tf,
+            condition: Condition::Plot {
+                uid,
+                study: "SMA".into(),
+                plot: 0,
+                title: "SMA".into(),
+                op: Op::Crossing,
+                value: Some(0.0),
+            },
+            ..Alert::default()
+        };
+        d.app.fill_alert_context(&mut alert);
+        assert_eq!(alert.study_spec.as_ref().unwrap().id, "sma");
+        let original = alert.study_spec.clone();
+        d.app.activate(1);
+        d.app.fill_alert_context(&mut alert);
+        assert_eq!(
+            alert.study_spec, original,
+            "another stock with the same uid cannot replace the source"
+        );
+        d.app.with_slot(0, |a| a.chart.studies.retain(|s| s.uid != uid));
+        d.app.fill_alert_context(&mut alert);
+        assert_eq!(
+            alert.study_spec, original,
+            "wrong intervals and wrong study ids cannot replace a saved source"
+        );
+        d.app.activate(3);
+        alert.study_spec = None;
+        d.app.fill_alert_context(&mut alert);
+        assert_eq!(
+            alert.study_spec.unwrap().id,
+            "ema",
+            "a newly armed alert prefers the matching active chart"
+        );
+    }
+
+    #[test]
     fn one_price_per_symbol_across_map_and_hotlist() {
         use opentern_data::feeds::HotRow;
         use opentern_data::overview::{Market, Period};
@@ -851,6 +1042,113 @@ mod tests {
         assert_eq!(d.app.panics, 0);
     }
 
+    #[test]
+    #[ignore = "manual profiling with OPENTERN_PROFILE_SCRIPT and synthetic market data"]
+    fn profile_indicator_workload() {
+        use std::time::Instant;
+        let path = std::env::var_os("OPENTERN_PROFILE_SCRIPT").expect("set OPENTERN_PROFILE_SCRIPT");
+        let source = std::fs::read(path).expect("read local profiling fixture");
+        let mut d = Driver::new("profile-indicator");
+        let folder = d.app.scripts_dir();
+        std::fs::create_dir_all(&folder).unwrap();
+        std::fs::write(folder.join("profile.pine"), source).unwrap();
+        let started = Instant::now();
+        d.app.add_script("profile.pine");
+        d.wait(|a| a.chart.studies.iter().any(|s| s.meta().id == "pine:profile.pine"));
+        assert!(
+            d.app.scripts.iter().all(|r| r.error.is_none()),
+            "profiling fixture must compile"
+        );
+        println!(
+            "PROFILE bars={} startup_ms={:.2}",
+            d.app.chart.bars.len(),
+            started.elapsed().as_secs_f64() * 1000.0
+        );
+        let percentile = |values: &mut [f64], p: usize| {
+            values.sort_by(f64::total_cmp);
+            values[(values.len() - 1) * p / 100]
+        };
+        for round in 1..=2 {
+            for _ in 0..10 {
+                d.frame(vec![]);
+            }
+            let mut idle = Vec::new();
+            for _ in 0..60 {
+                let started = Instant::now();
+                d.frame(vec![]);
+                idle.push(started.elapsed().as_secs_f64() * 1000.0);
+            }
+            let mut ticks = Vec::new();
+            let mut paint = Vec::new();
+            for i in 0..30 {
+                let mut bar = *d.app.chart.bars.last().unwrap();
+                bar.close += if i % 2 == 0 { 0.01 } else { -0.01 };
+                bar.high = bar.high.max(bar.close);
+                bar.low = bar.low.min(bar.close);
+                let started = Instant::now();
+                d.app.chart.apply(opentern_data::hub::Event::Tick {
+                    chart: d.app.chart.id,
+                    bar,
+                });
+                ticks.push(started.elapsed().as_secs_f64() * 1000.0);
+                let started = Instant::now();
+                d.frame(vec![]);
+                paint.push(started.elapsed().as_secs_f64() * 1000.0);
+            }
+            println!(
+                "PROFILE round={round} idle_median_ms={:.3} idle_p95_ms={:.3} tick_median_ms={:.3} tick_p95_ms={:.3} frame_median_ms={:.3} frame_p95_ms={:.3}",
+                percentile(&mut idle, 50),
+                percentile(&mut idle, 95),
+                percentile(&mut ticks, 50),
+                percentile(&mut ticks, 95),
+                percentile(&mut paint, 50),
+                percentile(&mut paint, 95)
+            );
+        }
+        assert_eq!(d.app.panics, 0);
+    }
+
+    #[test]
+    fn pine_top_and_bottom_marker_text_stays_inside_its_pane() {
+        let mut d = Driver::new("pine-edge-text");
+        let folder = d.app.scripts_dir();
+        std::fs::create_dir_all(&folder).unwrap();
+        let source = r#"//@version=6
+indicator("Edge text")
+plot(close)
+plotshape(barstate.islast, style=shape.diamond, location=location.top, text="顶", size=size.tiny, offset=-2)
+plotshape(barstate.islast, style=shape.diamond, location=location.bottom, text="底", size=size.tiny, offset=-3)
+plotshape(barstate.islast, style=shape.labeldown, location=location.top, text="顶部标签", size=size.tiny, offset=-4)
+plotshape(barstate.islast, style=shape.labelup, location=location.bottom, text="底部标签", size=size.tiny, offset=-5)
+plotchar(barstate.islast, char="顶", text="字符", location=location.top, size=size.tiny, offset=-6)
+plotchar(barstate.islast, char="底", text="字符", location=location.bottom, size=size.tiny, offset=-7)
+"#;
+        std::fs::write(folder.join("edge-text.pine"), source).unwrap();
+        d.app.add_script("edge-text.pine");
+        d.wait(|a| a.chart.studies.iter().any(|s| s.meta().id == "pine:edge-text.pine"));
+        let painted = d.labelled_rects();
+        let title_bottom = painted
+            .iter()
+            .find(|(t, _, _)| t == "Edge text")
+            .expect("indicator title")
+            .1
+            .bottom();
+        for text in ["顶", "底", "顶部标签", "底部标签", "顶\n字符", "底\n字符"] {
+            let (_, rect, clip) = painted
+                .iter()
+                .find(|(t, _, _)| t == text)
+                .unwrap_or_else(|| panic!("{text} wasn't painted"));
+            assert!(
+                clip.expand(0.5).contains_rect(*rect),
+                "{text}: text {rect:?} escapes pane {clip:?}"
+            );
+            if text.starts_with('顶') {
+                assert!(rect.top() > title_bottom, "{text} overlaps the indicator title");
+            }
+        }
+        assert_eq!(d.app.panics, 0);
+    }
+
     /// A script with so many inputs that its legend title is wider than
     /// the chart (side panel open): the title is cut short and its buttons
     /// still work.
@@ -1180,6 +1478,7 @@ mod tests {
         d.app.save_alert(Alert {
             name: "Above".into(),
             symbol: sym.clone(),
+            tf: d.app.chart.tf.label(),
             condition: Condition::Price {
                 op: Op::GreaterThan,
                 value: last * 0.5,
@@ -1191,6 +1490,7 @@ mod tests {
         d.app.save_alert(Alert {
             name: "Far".into(),
             symbol: sym.clone(),
+            tf: d.app.chart.tf.label(),
             condition: Condition::Price {
                 op: Op::LessThan,
                 value: last * 0.1,
@@ -1203,6 +1503,7 @@ mod tests {
         }
         assert_eq!(d.app.alerts.log.len(), 1);
         assert_eq!(d.app.alerts.log[0].name, "Above");
+        assert_eq!(d.app.alerts.log[0].tf, d.app.chart.tf.label());
         assert!(!d.app.alerts.list[0].0.active, "only once: off after firing");
         assert!(d.app.alerts.list[1].0.active);
         assert_eq!(d.app.alerts.toasts.len(), 1);
@@ -1249,6 +1550,7 @@ mod tests {
             .uid;
         d.app.save_alert(Alert {
             symbol: d.app.chart.symbol.id.clone(),
+            tf: d.app.chart.tf.label(),
             condition: Condition::Script {
                 uid,
                 study: "Ping".into(),

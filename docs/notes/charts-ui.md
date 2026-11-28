@@ -3,6 +3,12 @@
 Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current: update it in the same commit as the code.
 
 ## Phase 4 (done): drawings, layouts, watchlists
+- Pine `location.top`/`bottom` shape captions point inward from their marker.
+  Top markers also reserve the pane's title rows to avoid the legend backing.
+  Label bodies and multi-line `plotchar` text use their full text height at
+  those edges; centering them on a tiny shape used to clip Chinese labels such
+  as "顶" / "底" and leave only the diamond visible. The headless Pine test
+  checks the rendered text bounds against the pane's actual clip rectangle.
 - 27 tools in TradingView's groups (lines, Fib/Gann, patterns, forecasting/measure,
   shapes, text, icons) with flyouts that remember the last tool; anchored by time and
   price (`draw::TimeMap` interpolates between bars and extrapolates past the ends).
@@ -35,6 +41,23 @@ Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current:
   Session ids come from `chart::new_session_id()` (global). Drawings saved on one
   chart reload on other charts with the same symbol. Alerts still evaluate against
   the active chart's studies only.
+  - Chart tabs show each symbol and interval; their close buttons keep at least
+    one chart open. `+` opens symbol search and creates
+    an independent chart only after a symbol is picked (at most eight); changing
+    the active chart's symbol still follows the existing sync settings.
+  - Maximize/restore (also double-click a tab) changes presentation only: every
+    slot, script and data subscription stays open. Reducing the visible grid
+    also preserves all chart tabs; an active hidden tab occupies the final cell.
+    `poll_other_charts` and the data hub continue to update every retained slot.
+  - Drag actual cell boundaries to resize the layout. T-junctions only have a
+    handle on their real segment; handles block chart gestures and enforce
+    useful neighbouring cell sizes. Narrow windows temporarily move proportions
+    towards the preset to keep cells usable, retaining the saved ratios for a
+    larger window. Grid changes reset the proportions.
+  - Layout JSON v3 adds defaulted `maximized` and `splits` fields and saves every
+    open chart, including hidden tabs. v2 and old single-chart layouts still
+    load; invalid proportions use the preset's defaults. Empty imports are
+    rejected without closing the current charts.
 - **Compare/overlay** (`Chart::compares`): Compare puts the scale in percent and
   scales each symbol from the first visible bar; Overlay draws on its own fitted
   scale. As-of join on time. Legend rows with hide/remove. Saved in the layout.

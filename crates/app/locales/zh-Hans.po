@@ -16,10 +16,6 @@ msgstr " 有什么可以帮你？"
 msgid " · opens {0}"
 msgstr " · {0} 开市"
 
-#, message
-msgid "\"{0}\" isn't an email address."
-msgstr "“{0}”不是有效的邮箱地址。"
-
 msgid "% of equity"
 msgstr "权益百分比"
 
@@ -150,6 +146,9 @@ msgstr "全面检查了 Pine 引擎和其他语言，修复了许多错误，并
 msgid "A market order has no price to move."
 msgstr "市价单没有可移动的价格。"
 
+msgid "A message supplied by the script takes precedence over this field. For plain Telegram text, turn off the script's Telegram Webhook JSON mode if available."
+msgstr "脚本自带的消息会优先于此处填写的内容。直接向 Telegram 发送普通文字时，如指标提供“Telegram Webhook JSON 模式”，请关闭该模式。"
+
 msgid "A new agent panel"
 msgstr "全新的智能体面板"
 
@@ -256,6 +255,9 @@ msgstr "启用"
 msgid "Add a strategy to the chart first. A strategy is a script that starts with strategy(…)."
 msgstr "请先向图表添加策略。策略是以 strategy(…) 开头的脚本。"
 
+msgid "Add chart"
+msgstr "新增图表"
+
 msgid "Add filter"
 msgstr "添加筛选"
 
@@ -321,6 +323,10 @@ msgstr "代理面板"
 msgid "Alert"
 msgstr "警报"
 
+#, message
+msgid "Alert evaluation failed"
+msgstr "警报条件评估失败"
+
 msgid "Alerts"
 msgstr "警报"
 
@@ -345,6 +351,9 @@ msgstr "追思亡者日"
 
 msgid "All caught up"
 msgstr "全部已读"
+
+msgid "All exchanges"
+msgstr "全部交易所"
 
 msgid "All sectors (Esc)"
 msgstr "所有板块 (Esc)"
@@ -1008,6 +1017,9 @@ msgstr "关闭"
 msgid "Close ({0})"
 msgstr "关闭 ({0})"
 
+msgid "Close chart"
+msgstr "关闭图表"
+
 msgid "Closed"
 msgstr "休市"
 
@@ -1134,6 +1146,10 @@ msgstr "基督圣体节"
 msgid "Costs"
 msgstr "成本"
 
+#, message
+msgid "Could not connect to SMTP. Check the server address, port and network."
+msgstr "无法连接 SMTP，请检查服务器地址、端口和网络。"
+
 msgid "Couldn't check for updates right now. Try again later."
 msgstr "暂时无法检查更新，请稍后再试。"
 
@@ -1198,10 +1214,6 @@ msgstr "无法连接 Yahoo。"
 #, message
 msgid "Couldn't reach the data service."
 msgstr "无法连接数据服务。"
-
-#, message
-msgid "Couldn't reach {0}: {err}"
-msgstr "无法连接 {0}：{err}"
 
 #, message
 msgid "Couldn't read {0}: {e}"
@@ -1438,6 +1450,13 @@ msgstr "已删除 {0}。"
 msgid "Deleted {f}."
 msgstr "已删除 {f}。"
 
+#, message
+msgid "Delivery is disabled in this session."
+msgstr "当前会话已禁用消息发送。"
+
+msgid "Demo data"
+msgstr "模拟数据"
+
 msgid "Deny"
 msgstr "拒绝"
 
@@ -1446,6 +1465,9 @@ msgstr "深度"
 
 msgid "Depth of market"
 msgstr "市场深度"
+
+msgid "Desktop notification"
+msgstr "桌面通知"
 
 msgid "Detrended Price Oscillator"
 msgstr "去趋势价格震荡指标"
@@ -1658,7 +1680,11 @@ msgid "Ellipse"
 msgstr "椭圆"
 
 msgid "Email"
-msgstr "邮件"
+msgstr "电子邮件"
+
+#, message
+msgid "Email server, login or recipient is missing."
+msgstr "缺少邮件服务器、登录账号或收件人配置。"
 
 msgid "Emperor Naruhito's Birthday"
 msgstr "天皇诞辰"
@@ -1729,6 +1755,9 @@ msgstr ""
 
 msgid "Europe"
 msgstr "欧洲"
+
+msgid "Evaluation"
+msgstr "条件评估"
 
 msgid "Even trades"
 msgstr "持平交易"
@@ -1818,6 +1847,9 @@ msgstr "超高"
 msgid "Factor"
 msgstr "系数"
 
+msgid "Failed"
+msgstr "失败"
+
 msgid "Family Day"
 msgstr "家庭日"
 
@@ -1875,6 +1907,9 @@ msgstr "筛选"
 #, message
 msgid "Find files: {0}"
 msgstr "查找文件：{0}"
+
+msgid "First open your bot in Telegram and press Start. For a group, add the bot and allow it to send messages."
+msgstr "先在 Telegram 打开你的机器人，点击“开始 / Start”。发送到群组时，需先将机器人加入群组，并允许它发送消息。"
 
 msgid "Fisher"
 msgstr "费雪"
@@ -2180,6 +2215,9 @@ msgstr "在下方独立窗格中"
 msgid "In your agent's own colours, with usage limits a click away and a slider for how hard it thinks."
 msgstr "采用智能体自己的配色，一键查看使用限额，并可用滑块调节思考深度。"
 
+msgid "In-app message"
+msgstr "应用内消息"
+
 msgid "In-sample P&L"
 msgstr "样本内盈亏"
 
@@ -2248,6 +2286,9 @@ msgstr ""
 
 msgid "Interval"
 msgstr "周期"
+
+msgid "Invalid Telegram bot token. Paste the token from @BotFather."
+msgstr "Telegram 机器人 token 格式不正确，请粘贴 @BotFather 提供的 token。"
 
 #, message
 msgid "It ended with code {n}."
@@ -2383,6 +2424,9 @@ msgstr "最新价"
 #, message
 msgid "Last rebalanced {0}."
 msgstr "上次再平衡：{0}。"
+
+msgid "Layout"
+msgstr "布局"
 
 msgid "Layout {n}"
 msgstr "布局 {n}"
@@ -2825,6 +2869,9 @@ msgstr "最大值"
 msgid "Maximize"
 msgstr "最大化目标"
 
+msgid "Maximize chart"
+msgstr "最大化当前图表"
+
 msgid "Maximize panel"
 msgstr "最大化面板"
 
@@ -2869,6 +2916,9 @@ msgstr "合并"
 
 msgid "Message"
 msgstr "消息"
+
+msgid "Messages"
+msgstr "消息记录"
 
 msgid "Method"
 msgstr "方法"
@@ -3010,6 +3060,9 @@ msgstr "乘数 3"
 msgid "Municipal Corporation Elections (Maharashtra)"
 msgstr "市政选举（马哈拉施特拉）"
 
+msgid "My indicators"
+msgstr "我的指标"
+
 msgid "My plan includes SIP"
 msgstr "我的套餐包含 SIP"
 
@@ -3129,6 +3182,17 @@ msgstr "下次再平衡 {0}（4 月 1 日和 10 月 1 日）。"
 msgid "Nine languages besides English. It follows your system's; pick another in Settings → General → Language."
 msgstr "除英语外新增九种语言。默认跟随系统语言，可在设置 → 常规 → 语言中更改。"
 
+#, message
+msgid "No Telegram bot token is saved in the keychain."
+msgstr "系统钥匙串中没有 Telegram 机器人令牌。"
+
+#, message
+msgid "No Telegram chat ID is configured."
+msgstr "尚未配置 Telegram 聊天 ID。"
+
+msgid "No alert messages yet"
+msgstr "暂无警报消息"
+
 msgid "No alerts yet"
 msgstr "暂无警报"
 
@@ -3155,6 +3219,10 @@ msgstr "此市场没有公司基本面数据。"
 msgid "No daily history for this symbol."
 msgstr "此品种没有日线历史。"
 
+#, message
+msgid "No email password is saved in the keychain."
+msgstr "系统钥匙串中没有邮件密码。"
+
 msgid "No favorites yet"
 msgstr "暂无收藏"
 
@@ -3171,6 +3239,9 @@ msgstr "目前没有新闻。"
 msgid "No holidays in the next four months."
 msgstr "未来四个月没有假日。"
 
+msgid "No indicator files"
+msgstr "暂无指标文件"
+
 msgid "No indices yet"
 msgstr "暂无指数"
 
@@ -3179,6 +3250,9 @@ msgstr "没有匹配的列表"
 
 msgid "No matches"
 msgstr "没有匹配项"
+
+msgid "No matching messages"
+msgstr "没有匹配的消息"
 
 msgid "No monthly history"
 msgstr "没有月线历史"
@@ -3264,6 +3338,12 @@ msgstr "购买力不足，无法下单。"
 msgid "Not installed"
 msgstr "未安装"
 
+msgid "Not recorded"
+msgstr "未记录"
+
+msgid "Not sent"
+msgstr "未发送"
+
 msgid "Not yet tried with a real account. Compare its prices with another source before relying on them."
 msgstr "尚未用真实账户验证。使用前请与其他数据源核对价格。"
 
@@ -3272,9 +3352,6 @@ msgstr "尚无定义。"
 
 msgid "Nothing found"
 msgstr "未找到"
-
-msgid "Nothing has fired yet"
-msgstr "尚未触发"
 
 msgid "Nothing matches"
 msgstr "没有匹配项"
@@ -3601,6 +3678,9 @@ msgstr "平行通道"
 msgid "Paris"
 msgstr "巴黎"
 
+msgid "Partially failed"
+msgstr "部分失败"
+
 msgid "Password"
 msgstr "密码"
 
@@ -3609,6 +3689,9 @@ msgstr "粘贴图片"
 
 msgid "Paste it anywhere."
 msgstr "可粘贴到任何地方。"
+
+msgid "Paste the complete token from @BotFather, e.g. 123456789:ABC_example. The bot prefix is optional. Do not paste an API URL."
+msgstr "粘贴 @BotFather 提供的完整令牌，格式示例：123456789:ABC_example。开头带不带 bot 都可以；不要填写 API 网址。"
 
 msgid "Paste the email password (an app password), or turn email off."
 msgstr "请粘贴邮箱密码（应用专用密码），或关闭邮件。"
@@ -3812,6 +3895,9 @@ msgstr "价格"
 
 msgid "Prices since {0}"
 msgstr "{0} 起的价格"
+
+msgid "Private chat: numeric ID. Group: negative ID, e.g. -1001234567890. Keep the minus sign."
+msgstr "私聊填写数字聊天 ID；群组填写负数 ID，例如 -1001234567890，注意保留开头的负号。"
 
 msgid "Profit"
 msgstr "盈利"
@@ -4124,6 +4210,9 @@ msgstr "敬老日"
 msgid "Restart Opentern"
 msgstr "重启 Opentern"
 
+msgid "Restore chart layout"
+msgstr "恢复分屏布局"
+
 msgid "Restore factory defaults"
 msgstr "恢复出厂默认值"
 
@@ -4259,6 +4348,14 @@ msgstr "基于 SMI 的 EMA"
 msgid "SMMA (RMA)"
 msgstr ""
 
+#, message
+msgid "SMTP TLS negotiation failed. Check the certificate and port."
+msgstr "SMTP TLS 协商失败，请检查证书和端口。"
+
+#, message
+msgid "SMTP authentication was rejected ({code}). Check the login and password."
+msgstr "SMTP 身份验证被拒绝（{code}），请检查账号和密码。"
+
 msgid "SMTP server"
 msgstr "SMTP 服务器"
 
@@ -4354,6 +4451,9 @@ msgstr "滚动到最新 K 线"
 msgid "Search"
 msgstr "搜索"
 
+msgid "Search alert messages"
+msgstr "搜索警报消息"
+
 msgid "Search chats"
 msgstr "搜索对话"
 
@@ -4425,6 +4525,9 @@ msgstr "发送到"
 
 msgid "Send to another device"
 msgstr "发送到另一台设备"
+
+msgid "Sending"
+msgstr "发送中"
 
 msgid "Sending to {peer}"
 msgstr "正在发送到 {peer}"
@@ -4819,6 +4922,12 @@ msgstr "策略设置：资金、订单规模、手续费、滑点和保证金"
 msgid "Style"
 msgstr "样式"
 
+msgid "Success"
+msgstr "成功"
+
+msgid "Success means the operating system or server accepted the message."
+msgstr "成功表示操作系统或服务器已接受消息，不代表用户已阅读。"
+
 msgid "Summer Bank Holiday"
 msgstr "夏季银行假日"
 
@@ -4890,6 +4999,10 @@ msgstr "圣保罗"
 msgid "THIS LAYOUT"
 msgstr "此布局"
 
+#, message
+msgid "TLS verification failed. Check the server certificate."
+msgstr "TLS 验证失败，请检查服务器证书。"
+
 msgid "TRIX"
 msgstr ""
 
@@ -4942,13 +5055,44 @@ msgid "Teeth Offset"
 msgstr "齿线偏移"
 
 msgid "Telegram"
-msgstr ""
+msgstr "Telegram"
 
 msgid "Telegram bot token"
 msgstr "Telegram 机器人令牌"
 
 msgid "Telegram chat id"
 msgstr "Telegram 聊天 ID"
+
+#, message
+msgid "Telegram could not find the bot (404). Check the bot token."
+msgstr "Telegram 找不到该机器人（404），请检查机器人 token。"
+
+#, message
+msgid "Telegram did not accept the message."
+msgstr "Telegram 未接受此消息。"
+
+#, message
+msgid "Telegram rate limit reached (429)."
+msgstr "已达到 Telegram 发送频率限制（429）。"
+
+#, message
+msgid "Telegram rejected the bot token (401)."
+msgstr "Telegram 拒绝了机器人令牌（401）。"
+
+#, message
+msgid "Telegram rejected the chat ID or message format (400)."
+msgstr "Telegram 拒绝了聊天 ID 或消息格式（400）。"
+
+#, message
+msgid "Telegram returned an invalid response."
+msgstr "Telegram 返回的响应格式无效。"
+
+#, message
+msgid "Telegram returned error {code}."
+msgstr "Telegram 返回错误 {code}。"
+
+msgid "Telegram sends directly from Opentern. Leave Webhook off unless you also need a separate HTTP notification. No Telegram JSON is required."
+msgstr "勾选 Telegram 后，Opentern 会直接发送消息，无需填写 Telegram JSON。仅发送 Telegram 通知时，不用勾选 Webhook；它用于额外的 HTTP 通知。"
 
 msgid "Template  {0}"
 msgstr "模板  {0}"
@@ -4995,8 +5139,24 @@ msgstr "每个窗口有 {0} 种组合，超过网格上限 {1}。请缩小范围
 msgid "That's {combos} combinations, more than the grid's {MAX_GRID}. Narrow the ranges or use Random or Bayesian."
 msgstr "共有 {combos} 种组合，超过网格上限 {MAX_GRID}。请缩小范围，或使用随机或贝叶斯。"
 
+#, message
+msgid "The SMTP request timed out."
+msgstr "SMTP 请求超时。"
+
+#, message
+msgid "The SMTP server rejected the message ({code}). Check the recipient and server policy."
+msgstr "SMTP 服务器拒绝此邮件（{code}），请检查收件人和服务器策略。"
+
 msgid "The account was reset."
 msgstr "账户已重置。"
+
+#, message
+msgid "The app closed before a delivery result was recorded."
+msgstr "应用关闭前未能记录发送结果，无法确认是否发送成功。"
+
+#, message
+msgid "The bot cannot send to this chat (403)."
+msgstr "机器人没有向此聊天发送消息的权限（403）。"
 
 msgid "The chart reloads when you save there"
 msgstr "在那里保存后图表会重新加载"
@@ -5011,6 +5171,10 @@ msgid "The connection dropped. Try again."
 msgstr "连接中断，请重试。"
 
 #, message
+msgid "The connection failed. Check the address, network and TLS certificate."
+msgstr "连接失败，请检查服务器地址、网络及 TLS 证书。"
+
+#, message
 msgid "The data service answered with an error ({c})."
 msgstr "数据服务返回错误 ({c})。"
 
@@ -5018,8 +5182,20 @@ msgstr "数据服务返回错误 ({c})。"
 msgid "The data service refused the key. Check it in Settings → Data providers."
 msgstr "数据服务拒绝了密钥。请在 设置 → 数据提供商 中检查。"
 
+#, message
+msgid "The delivery worker could not finish this request."
+msgstr "消息发送进程未能完成此请求。"
+
+#, message
+msgid "The delivery worker stopped."
+msgstr "消息发送进程已停止。"
+
 msgid "The download came through damaged. Try again."
 msgstr "下载的文件已损坏。请重试。"
+
+#, message
+msgid "The email message format is invalid."
+msgstr "邮件消息格式无效。"
 
 msgid "The gateway URL should look like https://localhost:5000"
 msgstr "网关 URL 应类似 https://localhost:5000"
@@ -5027,11 +5203,23 @@ msgstr "网关 URL 应类似 https://localhost:5000"
 msgid "The install command tries again when a connection drops, and downloads somewhere else when the temporary folder is full."
 msgstr "连接中断时，安装命令会自动重试；临时文件夹已满时，会改为下载到其他位置。"
 
+#, message
+msgid "The operating system could not show the notification. Check notification permissions."
+msgstr "操作系统无法显示通知，请检查通知权限。"
+
 msgid "The other device runs a different version of Opentern. Update both, then try again."
 msgstr "另一台设备的 Opentern 版本不同。请更新两台设备后重试。"
 
 msgid "The port should be a number, usually 587 or 465."
 msgstr "端口应为数字，通常是 587 或 465。"
+
+#, message
+msgid "The recipient isn't an email address."
+msgstr "收件人地址格式无效。"
+
+#, message
+msgid "The request timed out."
+msgstr "请求超时。"
 
 msgid "The same, and it also starts when you log in to your computer, so alerts keep working after a restart."
 msgstr "同上，并且在你登录电脑时也会启动，重启后警报仍会继续。"
@@ -5045,6 +5233,30 @@ msgstr "脚本在此品种上失败。"
 #, message
 msgid "The scripts folder is too big to export."
 msgstr "脚本文件夹太大，无法导出。"
+
+#, message
+msgid "The sender isn't an email address."
+msgstr "发件人地址格式无效。"
+
+#, message
+msgid "The server URL or request is invalid."
+msgstr "服务器地址或请求格式无效。"
+
+#, message
+msgid "The server name could not be resolved."
+msgstr "无法解析服务器域名。"
+
+#, message
+msgid "The server redirected the request. Use the final webhook address."
+msgstr "服务器要求重定向，请使用最终的 Webhook 地址。"
+
+#, message
+msgid "The server refused the connection."
+msgstr "服务器拒绝连接。"
+
+#, message
+msgid "The server returned HTTP {code}."
+msgstr "服务器返回 HTTP {code}。"
 
 #, message
 msgid "The stop-loss has to be {0} the entry price."
@@ -5656,6 +5868,9 @@ msgstr "伍迪 CCI"
 msgid "Working"
 msgstr "工作中"
 
+msgid "Write plain text. Placeholders: {{ticker}}, {{exchange}}, {{interval}}, {{close}}, {{time}}, {{timenow}}."
+msgstr "填写普通文字即可。可用变量：{{ticker}} 品种、{{exchange}} 交易所、{{interval}} 周期、{{close}} 价格、{{time}} / {{timenow}} 触发时间。"
+
 #, message
 msgid "Wrote {0}"
 msgstr "已写入 {0}"
@@ -5811,8 +6026,8 @@ msgstr "如 Nifty Auto"
 msgid "e.g. Swing setup"
 msgstr "如 波段配置"
 
-msgid "e.g. {{ticker}} crossed at {{close}}"
-msgstr "如 {{ticker}} 在 {{close}} 穿越"
+msgid "e.g. {{ticker}} {{interval}} signal at {{close}} ({{time}})"
+msgstr "例如：{{ticker}} {{interval}} 出现信号，价格 {{close}}，时间 {{time}}"
 
 msgid "from"
 msgstr "从"
@@ -5923,9 +6138,6 @@ msgstr "{0} ({1})\n{bars} 根 K 线，{time}"
 msgid "{0} MB of prices on this computer"
 msgstr "这台电脑上有 {0} MB 价格数据"
 
-msgid "{0} alerts fired"
-msgstr "{0} 个警报已触发"
-
 #, message
 msgid "{0} bars aren't available for this symbol."
 msgstr "此品种没有 {0} K 线。"
@@ -5970,6 +6182,9 @@ msgstr "每张合约 {0}"
 msgid "{0} per order"
 msgstr "每笔订单 {0}"
 
+msgid "{0} records"
+msgstr "{0} 条记录"
+
 #, message
 msgid "{0} runs in {took}."
 msgstr "{took} 内运行 {0} 次。"
@@ -5987,6 +6202,9 @@ msgstr "{took} 内 {0} 个品种。"
 #, message
 msgid "{0} symbols in {took}; {1} couldn't run."
 msgstr "{took} 内 {0} 个品种，{1} 个无法运行。"
+
+msgid "{0} unread messages"
+msgstr "{0} 条未读消息"
 
 #, message
 msgid "{0} windows in {took}."

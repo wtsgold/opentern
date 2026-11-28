@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased
+
+- Show persistent red unread-message counts on the Alerts icon and Messages tab.
+  Reading visible messages reduces the count; filtered and off-screen messages
+  stay unread, including failed deliveries and background alerts.
+- Build universal macOS preview packages from development branches, with checksums.
+- Show Telegram alert setup examples for bot tokens, chat IDs and plain-text
+  messages, including script-message priority and when Webhook is unnecessary.
+- Accept Telegram tokens pasted with a leading `bot` prefix, including existing
+  keychain values. Validate token formatting and explain Telegram 404 failures.
+- Keep Pine shape captions, labels and multi-line characters inside their pane
+  at top/bottom anchors, so Chinese indicator text is no longer clipped away.
+- Add a My indicators library with a folder picker and reusable script files,
+  including subfolders. Remember indicator inputs and appearance per symbol.
+- Browse crypto pairs by exchange without the 60-result cap. Load exchange
+  catalogues independently and refresh open search results as each arrives.
+- Add searchable alert message history beside the Alerts list, with saved chart
+  intervals, per-channel delivery results and safe failure reasons. Record script
+  evaluation failures, preserve old history, and persist receipts from background alerts.
+- Render Chinese user text, script comments and news with complete CJK font
+  coverage; explicitly use UTF-8 for Python script communication on Windows.
+- Add chart tabs, add/close chart controls, maximize/restore, and adjustable saved
+  split positions. Keep opened charts when switching to a smaller layout.
+
 ## 0.3.7 (2026-11-26)
 
 A favorite drawings toolbar, keyboard shortcuts you can change, and drawing tools that stay picked.

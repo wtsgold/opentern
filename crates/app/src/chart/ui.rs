@@ -879,7 +879,19 @@ pub fn show(
                 hi: vmax.max(1e-12),
                 log: false,
             };
-            draw_study(&p, &chart.bars, s, &bottom_y, &x, first, last, n, ppp, g.rect);
+            draw_study(
+                &p,
+                &chart.bars,
+                s,
+                &bottom_y,
+                &x,
+                first,
+                last,
+                n,
+                ppp,
+                g.rect,
+                study_marker_rect(chart, 0, g.rect),
+            );
         }
         for s in chart.studies.iter().filter(|s| s.pane == 0 && s.shown(chart.tf)) {
             draw_bg(&p, s, &x, first, last, g.rect);
@@ -895,7 +907,19 @@ pub fn show(
             .iter()
             .filter(|s| s.pane == 0 && s.shown(chart.tf) && s.meta().placement == Placement::Overlay)
         {
-            draw_study(&p, &chart.bars, s, &g.y, &x, first, last, n, ppp, g.rect);
+            draw_study(
+                &p,
+                &chart.bars,
+                s,
+                &g.y,
+                &x,
+                first,
+                last,
+                n,
+                ppp,
+                g.rect,
+                study_marker_rect(chart, 0, g.rect),
+            );
         }
         if let Some(m) = &chart.marks {
             draw_trades(&p, m, &chart.bars, &g.y, &x, first, last, g.rect);
@@ -927,7 +951,19 @@ pub fn show(
                 super::profile::paint_seasonality(&p, years, &g.y, g.rect, pal.text2);
                 continue;
             }
-            draw_study(&p, &chart.bars, s, &g.y, &x, first, last, n, ppp, g.rect);
+            draw_study(
+                &p,
+                &chart.bars,
+                s,
+                &g.y,
+                &x,
+                first,
+                last,
+                n,
+                ppp,
+                g.rect,
+                study_marker_rect(chart, pane_id, g.rect),
+            );
         }
         // Divider line above the pane.
         painter.hline(
@@ -1965,6 +2001,22 @@ fn draw_series(p: &Painter, chart: &Chart, y: &YMap, x: &XMap, first: usize, las
     }
 }
 
+/// Edge markers use the area below the pane's title rows. Legend backings
+/// are painted later and would otherwise obscure their captions.
+fn study_marker_rect(chart: &Chart, pane: u64, mut rect: Rect) -> Rect {
+    let rows =
+        chart.studies.iter().filter(|s| s.pane == pane).count() + if pane == 0 { chart.compares.len() } else { 0 };
+    let title = if pane == 0 && chart.style.show_title {
+        LEGEND_ROW + 2.0
+    } else {
+        0.0
+    };
+    rect.min.y = (rect.top() + 8.0 + title + rows as f32 * LEGEND_ROW)
+        .min(rect.bottom() - 40.0)
+        .max(rect.top());
+    rect
+}
+
 #[allow(clippy::too_many_arguments)]
 fn draw_study(
     p: &Painter,
@@ -1977,6 +2029,7 @@ fn draw_study(
     n: usize,
     ppp: f32,
     rect: Rect,
+    marker_rect: Rect,
 ) {
     let meta = s.meta();
     // Levels and their fills first, under the plots.
@@ -2215,7 +2268,7 @@ fn draw_study(
                     let Some(b) = (src >= 0).then(|| bars.get(src as usize)).flatten() else {
                         continue;
                     };
-                    draw_shape(p, spec, pos2(x.x(j as f64), 0.0), v, b, y, rect, color(ci));
+                    draw_shape(p, spec, pos2(x.x(j as f64), 0.0), v, b, y, marker_rect, color(ci));
                 }
             }
         }
@@ -2626,25 +2679,39 @@ fn draw_shape(
         ShapeKind::LabelUp | ShapeKind::LabelDown => {
             let text = if spec.text.is_empty() { " " } else { spec.text };
             let g = p.layout_no_wrap(text.to_string(), theme::medium(11.0), paint::text_on(c));
-            let r = Rect::from_center_size(c0, g.size() + vec2(10.0, 6.0));
+            let body = g.size() + vec2(10.0, 6.0);
+            let center = match spec.location {
+                Location::Top => pos2(c0.x, rect.top() + gap + body.y / 2.0),
+                Location::Bottom => pos2(c0.x, rect.bottom() - gap - body.y / 2.0),
+                _ => c0,
+            };
+            let r = Rect::from_center_size(center, body);
             p.rect_filled(r, CornerRadius::same(3), c);
             p.galley(r.min + vec2(5.0, 3.0), g, paint::text_on(c));
             return;
         }
         ShapeKind::Char => {
-            p.text(c0, Align2::CENTER_CENTER, spec.text, theme::medium(sz), c);
+            let (at, anchor) = match spec.location {
+                Location::Top => (pos2(c0.x, rect.top() + gap), Align2::CENTER_TOP),
+                Location::Bottom => (pos2(c0.x, rect.bottom() - gap), Align2::CENTER_BOTTOM),
+                _ => (c0, Align2::CENTER_CENTER),
+            };
+            p.text(at, anchor, spec.text, theme::medium(sz), c);
             return;
         }
     }
     if !spec.text.is_empty() {
-        let ty = if below { c0.y + h + 8.0 } else { c0.y - h - 8.0 };
-        p.text(
-            pos2(c0.x, ty),
-            Align2::CENTER_CENTER,
-            spec.text,
-            theme::regular(11.0),
-            c,
-        );
+        // Edge captions extend into their pane. Centering them outside
+        // the marker clips the text and leaves only the shape visible.
+        let (ty, anchor) = match spec.location {
+            Location::Top => (c0.y + h + 3.0, Align2::CENTER_TOP),
+            Location::Bottom => (c0.y - h - 3.0, Align2::CENTER_BOTTOM),
+            _ => (
+                if below { c0.y + h + 8.0 } else { c0.y - h - 8.0 },
+                Align2::CENTER_CENTER,
+            ),
+        };
+        p.text(pos2(c0.x, ty), anchor, spec.text, theme::regular(11.0), c);
     }
 }
 

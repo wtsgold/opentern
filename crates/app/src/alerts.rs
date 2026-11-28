@@ -10,13 +10,18 @@ use crate::chart::draw::Tool;
 use crate::i18n::{msg, nt, tr, trf, trm};
 use crate::shell::small_button;
 use crate::theme::{self, Theme};
-use crossbeam_channel::{Sender, unbounded};
-use egui::{Align, Align2, Color32, CornerRadius, Layout, Sense, Stroke, Ui, pos2, vec2};
+use crossbeam_channel::{Receiver, Sender};
+use egui::{Align, Align2, CornerRadius, Layout, Sense, Stroke, Ui, pos2, vec2};
 use opentern_core::Timeframe;
 use opentern_engine::alerts::{Alert, Condition, Freq, Watch};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::time::Instant;
+
+#[path = "alert_delivery.rs"]
+mod delivery;
+pub(crate) use delivery::normalize_telegram_token;
+use delivery::{Delivery, DeliveryResult, deliverer};
 
 pub const TELEGRAM_TOKEN: &str = "telegram-bot-token";
 pub const TELEGRAM_CHAT: &str = "telegram_chat_id";
@@ -42,51 +47,140 @@ pub fn send_email(e: &EmailTo, password: &str, subject: &str, body: &str) -> Res
     use lettre::message::header::ContentType;
     use lettre::transport::smtp::authentication::Credentials;
     use lettre::{Message, SmtpTransport, Transport};
-    let from = e
-        .user
-        .parse()
-        .map_err(|_| msg!("\"{}\" isn't an email address.", e.user))?;
-    let to = e.to.parse().map_err(|_| msg!("\"{}\" isn't an email address.", e.to))?;
+    let from = e.user.parse().map_err(|_| msg!("The sender isn't an email address."))?;
+    let to =
+        e.to.parse()
+            .map_err(|_| msg!("The recipient isn't an email address."))?;
     let msg = Message::builder()
         .from(from)
         .to(to)
         .subject(subject)
         .header(ContentType::TEXT_PLAIN)
         .body(body.to_string())
-        .map_err(|err| err.to_string())?;
+        .map_err(|_| msg!("The email message format is invalid."))?;
     let builder = if e.port == 465 {
         SmtpTransport::relay(&e.host)
     } else {
         SmtpTransport::starttls_relay(&e.host)
     }
-    .map_err(|err| msg!("Couldn't reach {}: {err}", e.host))?;
+    .map_err(smtp_error)?;
     let mailer = builder
         .port(e.port)
         .credentials(Credentials::new(e.user.clone(), password.to_string()))
         .timeout(Some(std::time::Duration::from_secs(20)))
         .build();
-    mailer.send(&msg).map(|_| ()).map_err(|err| err.to_string())
+    mailer.send(&msg).map(|_| ()).map_err(smtp_error)
+}
+
+fn smtp_error(e: lettre::transport::smtp::Error) -> String {
+    if e.is_timeout() {
+        return msg!("The SMTP request timed out.");
+    }
+    if e.is_tls() {
+        return msg!("SMTP TLS negotiation failed. Check the certificate and port.");
+    }
+    if let Some(status) = e.status() {
+        let code = status.to_string();
+        return if code == "535" || code == "534" {
+            msg!("SMTP authentication was rejected ({code}). Check the login and password.")
+        } else {
+            msg!("The SMTP server rejected the message ({code}). Check the recipient and server policy.")
+        };
+    }
+    msg!("Could not connect to SMTP. Check the server address, port and network.")
 }
 
 /// One fired alert, as kept in the log.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Fired {
+    #[serde(skip)]
+    pub id: i64,
     pub alert_id: i64,
     pub name: String,
     pub symbol: String,
     pub time: i64,
     pub message: String,
+    /// Snapshot: later edits to an alert must not rewrite its history.
+    #[serde(default)]
+    pub tf: String,
+    #[serde(default)]
+    pub results: Vec<DeliveryResult>,
+    #[serde(default)]
+    pub completed: Option<i64>,
 }
 
-/// What the delivery thread sends.
-pub struct Delivery {
-    pub title: String,
-    pub body: String,
-    pub notify: bool,
-    pub sound: bool,
-    pub webhook: String,
-    pub telegram_chat: Option<String>,
-    pub email: Option<EmailTo>,
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum DeliveryStatus {
+    #[default]
+    Unknown,
+    Pending,
+    Success,
+    Failed,
+    Partial,
+    Skipped,
+}
+
+impl DeliveryStatus {
+    fn label(self) -> &'static str {
+        match self {
+            Self::Unknown => nt!("Not recorded"),
+            Self::Pending => nt!("Sending"),
+            Self::Success => nt!("Success"),
+            Self::Failed => nt!("Failed"),
+            Self::Partial => nt!("Partially failed"),
+            Self::Skipped => nt!("Not sent"),
+        }
+    }
+}
+
+impl Fired {
+    pub fn status(&self) -> DeliveryStatus {
+        if self.results.is_empty() {
+            return DeliveryStatus::Unknown;
+        }
+        if self.results.iter().any(|r| r.status == DeliveryStatus::Pending) {
+            return DeliveryStatus::Pending;
+        }
+        if self.results.iter().any(|r| r.status == DeliveryStatus::Unknown) {
+            return DeliveryStatus::Unknown;
+        }
+        let failed = self
+            .results
+            .iter()
+            .filter(|r| r.status == DeliveryStatus::Failed)
+            .count();
+        let sent = self
+            .results
+            .iter()
+            .filter(|r| r.status == DeliveryStatus::Success)
+            .count();
+        if failed > 0 {
+            if sent > 0 {
+                DeliveryStatus::Partial
+            } else {
+                DeliveryStatus::Failed
+            }
+        } else if sent > 0 {
+            DeliveryStatus::Success
+        } else {
+            DeliveryStatus::Skipped
+        }
+    }
+
+    fn detail(&self) -> String {
+        self.results
+            .iter()
+            .map(|r| {
+                let channel = tr(&r.channel);
+                let status = tr(r.status.label());
+                match &r.reason {
+                    Some(reason) => format!("{channel}: {status} — {}", trm(reason)),
+                    None => format!("{channel}: {status}"),
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("\n")
+    }
 }
 
 pub struct Alerts {
@@ -98,85 +192,20 @@ pub struct Alerts {
     /// Script alerts already seen, per alert: (bar time, message).
     seen: HashMap<i64, HashSet<(i64, String)>>,
     tx: Option<Sender<Delivery>>,
+    receipts: Receiver<(i64, Vec<DeliveryResult>)>,
     delivery: Option<std::thread::JoinHandle<()>>,
+    pub history_open: bool,
+    pub history_filter: String,
+    unread: HashSet<i64>,
+    errors_seen: HashMap<i64, String>,
+    pending: HashMap<i64, Fired>,
+    handoff_pending: HashSet<i64>,
     /// Alerts whose symbol or study isn't on the chart.
     pub watcher: crate::watcher::Watcher,
 }
 
 pub fn now_ms() -> i64 {
     jiff::Timestamp::now().as_millisecond()
-}
-
-/// Starts the delivery thread (nothing is sent in headless runs).
-fn deliverer() -> Option<(Sender<Delivery>, std::thread::JoinHandle<()>)> {
-    if std::env::var_os("OPENTERN_HEADLESS").is_some() {
-        return None;
-    }
-    let (tx, rx) = unbounded::<Delivery>();
-    let handle = std::thread::Builder::new()
-        .name("alert-delivery".into())
-        .spawn(move || {
-            for d in rx {
-                deliver(&d);
-            }
-        })
-        .ok()?;
-    Some((tx, handle))
-}
-
-fn deliver(d: &Delivery) {
-    if d.notify {
-        let mut n = notify_rust::Notification::new();
-        n.summary(&d.title).body(&d.body).appname("Opentern");
-        if d.sound {
-            n.sound_name("message-new-instant");
-        }
-        if let Err(e) = n.show() {
-            crate::diag::crumb(format!("desktop notification failed: {e}"));
-        }
-    }
-    if !d.webhook.trim().is_empty() {
-        let json = serde_json::from_str::<serde_json::Value>(&d.body).is_ok();
-        let r = ureq::post(d.webhook.trim())
-            .header(
-                "Content-Type",
-                if json {
-                    "application/json"
-                } else {
-                    "text/plain; charset=utf-8"
-                },
-            )
-            .send(&d.body);
-        // The URL may hold a secret: say which host failed, not the URL.
-        if let Err(e) = r {
-            let host = d.webhook.split('/').nth(2).unwrap_or("webhook");
-            crate::diag::crumb(format!("webhook to {host} failed: {e}"));
-        }
-    }
-    if let Some(chat) = &d.telegram_chat {
-        match opentern_core::secrets::get(TELEGRAM_TOKEN).ok_or(()) {
-            Ok(token) => {
-                let url = format!("https://api.telegram.org/bot{token}/sendMessage");
-                let text = format!("{}\n{}", d.title, d.body);
-                if let Err(e) = ureq::post(&url).send_form([("chat_id", chat.as_str()), ("text", text.as_str())]) {
-                    // Never log the URL (it holds the token).
-                    let msg = e.to_string().replace(&token, "…");
-                    crate::diag::crumb(format!("telegram failed: {msg}"));
-                }
-            }
-            Err(_) => crate::diag::crumb("telegram: no bot token in the keychain"),
-        }
-    }
-    if let Some(e) = &d.email {
-        match opentern_core::secrets::get(EMAIL_PASSWORD) {
-            Some(pw) => {
-                if let Err(err) = send_email(e, &pw, &d.title, &d.body) {
-                    crate::diag::crumb(format!("email to {} failed: {}", e.host, err.replace(&pw, "…")));
-                }
-            }
-            None => crate::diag::crumb("email: no password in the keychain"),
-        }
-    }
 }
 
 impl Alerts {
@@ -190,12 +219,35 @@ impl Alerts {
                 Some((a, Watch::default()))
             })
             .collect();
-        let log = store
-            .alert_log(500)
+        let mut handoff_pending = HashSet::new();
+        let background_running = crate::daemon::is_running(store.dir());
+        let log: Vec<Fired> = store
+            .alert_log_entries(2000)
             .into_iter()
-            .filter_map(|(_, _, json)| serde_json::from_str(&json).ok())
+            .filter_map(|(id, json)| {
+                let mut f: Fired = serde_json::from_str(&json).ok()?;
+                f.id = id;
+                // A process that ended before its receipt arrived cannot
+                // claim delivery succeeded or remain "sending" forever.
+                for r in &mut f.results {
+                    if r.status == DeliveryStatus::Pending {
+                        handoff_pending.insert(id);
+                        if !background_running {
+                            r.status = DeliveryStatus::Unknown;
+                            r.reason = Some(msg!("The app closed before a delivery result was recorded."));
+                        }
+                    }
+                }
+                Some(f)
+            })
             .collect();
-        let (tx, delivery) = deliverer().unzip();
+        let present: HashSet<_> = log.iter().map(|f| f.id).collect();
+        let unread = store
+            .unread_alert_log_ids()
+            .into_iter()
+            .filter(|id| present.contains(id))
+            .collect();
+        let (tx, receipts, delivery) = deliverer();
         Alerts {
             list,
             log,
@@ -203,17 +255,109 @@ impl Alerts {
             fed: HashMap::new(),
             seen: HashMap::new(),
             tx,
+            receipts,
             delivery,
+            history_open: false,
+            history_filter: String::new(),
+            unread,
+            errors_seen: HashMap::new(),
+            pending: HashMap::new(),
+            handoff_pending,
             watcher: crate::watcher::Watcher::new(scripts),
         }
     }
 
     /// Waits for messages still being sent (the background process,
     /// before it exits).
-    pub fn flush(&mut self) {
+    pub fn flush(&mut self, store: &mut opentern_core::Store) {
         self.tx = None;
         if let Some(h) = self.delivery.take() {
             let _ = h.join();
+        }
+        self.poll_delivery(store);
+    }
+
+    pub fn poll_delivery(&mut self, store: &mut opentern_core::Store) {
+        while let Ok((id, results)) = self.receipts.try_recv() {
+            let Some(mut f) = self.pending.remove(&id) else {
+                continue;
+            };
+            f.results = results;
+            f.completed = Some(now_ms());
+            if let Ok(json) = serde_json::to_string(&f)
+                && let Err(e) = store.update_alert_log(id, &json)
+            {
+                crate::diag::crumb(format!("couldn't update alert delivery: {e}"));
+            }
+            if let Some(row) = self.log.iter_mut().find(|row| row.id == id) {
+                *row = f;
+            }
+        }
+        // A daemon may still be finishing a bounded network request when
+        // the UI takes over. Refresh those rows until its lock is released;
+        // never freeze their initial snapshot as Unknown or Sending.
+        if !self.handoff_pending.is_empty() {
+            let running = crate::daemon::is_running(store.dir());
+            let rows: HashMap<_, _> = store.alert_log_entries(2000).into_iter().collect();
+            let ids: Vec<_> = self.handoff_pending.iter().copied().collect();
+            for id in ids {
+                let Some(mut f) = rows.get(&id).and_then(|j| serde_json::from_str::<Fired>(j).ok()) else {
+                    self.handoff_pending.remove(&id);
+                    continue;
+                };
+                let sending = f.results.iter().any(|r| r.status == DeliveryStatus::Pending);
+                if sending && running {
+                    continue;
+                }
+                if sending {
+                    for r in &mut f.results {
+                        if r.status == DeliveryStatus::Pending {
+                            r.status = DeliveryStatus::Unknown;
+                            r.reason = Some(msg!("The app closed before a delivery result was recorded."));
+                        }
+                    }
+                    if let Ok(json) = serde_json::to_string(&f) {
+                        let _ = store.update_alert_log(id, &json);
+                    }
+                }
+                f.id = id;
+                if let Some(row) = self.log.iter_mut().find(|row| row.id == id) {
+                    *row = f;
+                }
+                self.handoff_pending.remove(&id);
+            }
+        }
+    }
+
+    fn record(&mut self, store: &mut opentern_core::Store, mut f: Fired) -> Fired {
+        match serde_json::to_string(&f)
+            .map_err(|e| e.to_string())
+            .and_then(|j| store.log_alert(f.alert_id, f.time, &j).map_err(|e| e.to_string()))
+        {
+            Ok(id) => f.id = id,
+            Err(e) => crate::diag::crumb(format!("couldn't log an alert: {e}")),
+        }
+        self.log.insert(0, f.clone());
+        self.log.truncate(2000);
+        if f.id > 0 {
+            self.unread.insert(f.id);
+        }
+        let present: HashSet<_> = self.log.iter().map(|f| f.id).collect();
+        self.unread.retain(|id| present.contains(id));
+        f
+    }
+
+    pub fn unread_count(&self) -> usize {
+        self.unread.len()
+    }
+
+    fn mark_read(&mut self, store: &mut opentern_core::Store, ids: &[i64]) {
+        if ids.is_empty() {
+            return;
+        }
+        match store.mark_alert_log_read(ids) {
+            Ok(()) => self.unread.retain(|id| !ids.contains(id)),
+            Err(e) => crate::diag::crumb(format!("couldn't mark alert messages read: {e}")),
         }
     }
 
@@ -252,9 +396,11 @@ impl Alerts {
         mut probe: impl FnMut(&Alert, &mut crate::watcher::Watcher, i64) -> crate::watcher::Probe,
     ) -> Vec<(usize, String)> {
         use crate::watcher::Probe;
+        self.poll_delivery(store);
         let now = now_ms();
         let mut fire: Vec<(usize, String)> = Vec::new();
         let mut expired = Vec::new();
+        let mut errors = Vec::new();
         for i in 0..self.list.len() {
             let a = &self.list[i].0;
             if !a.active {
@@ -265,8 +411,34 @@ impl Alerts {
                 continue;
             }
             match probe(a, &mut self.watcher, now) {
+                Probe::Failed(reason) => {
+                    if self.errors_seen.get(&a.id) != Some(&reason) {
+                        self.errors_seen.insert(a.id, reason.clone());
+                        errors.push((a.clone(), reason));
+                    }
+                }
                 Probe::Nothing => {}
+                Probe::ScriptReset(raised, forming) => {
+                    // Recompiled scripts include their complete backfill.
+                    // Seed it as already seen even if the message changed.
+                    self.errors_seen.remove(&a.id);
+                    let Condition::Script { title, .. } = &a.condition else {
+                        continue;
+                    };
+                    let close_only = a.freq == Freq::OncePerBarClose;
+                    let baseline = raised
+                        .into_iter()
+                        .filter_map(|(time, message, alert_title)| {
+                            let wanted = title
+                                .as_ref()
+                                .map_or(alert_title.is_empty(), |title| *title == alert_title);
+                            (wanted && (!close_only || time < forming)).then_some((time, message))
+                        })
+                        .collect();
+                    self.seen.insert(a.id, baseline);
+                }
                 Probe::Script(raised, forming) => {
+                    self.errors_seen.remove(&a.id);
                     let Condition::Script { title, .. } = &a.condition else {
                         continue;
                     };
@@ -290,6 +462,7 @@ impl Alerts {
                     }
                 }
                 Probe::Values(v, l, b) => {
+                    self.errors_seen.remove(&a.id);
                     let id = a.id;
                     if self.fed.get(&id) == Some(&(v, l, b)) {
                         continue;
@@ -306,6 +479,22 @@ impl Alerts {
             let mut a = self.list[i].0.clone();
             a.active = false;
             self.save(store, a);
+        }
+        for (a, reason) in errors {
+            self.record(
+                store,
+                Fired {
+                    id: 0,
+                    alert_id: a.id,
+                    name: a.name,
+                    symbol: a.symbol,
+                    time: now,
+                    tf: a.tf,
+                    message: msg!("Alert evaluation failed"),
+                    results: vec![DeliveryResult::failed(nt!("Evaluation"), reason)],
+                    completed: Some(now),
+                },
+            );
         }
         fire
     }
@@ -344,39 +533,75 @@ impl Alerts {
         } else {
             a.name.clone()
         };
+        let d = Delivery {
+            id: 0,
+            title: format!("Opentern: {name}"),
+            body,
+            notify: a.notify,
+            sound: a.sound,
+            webhook: a.webhook.clone(),
+            telegram: a.telegram,
+            telegram_chat: store.value(TELEGRAM_CHAT).filter(|c| !c.trim().is_empty()),
+            email_requested: a.email,
+            email: email_to(store),
+        };
+        let mut results = d.pending_results();
+        if self.tx.is_none() {
+            for r in &mut results {
+                if r.status == DeliveryStatus::Pending {
+                    if std::env::var_os("OPENTERN_HEADLESS").is_some() {
+                        r.status = DeliveryStatus::Skipped;
+                        r.reason = Some(msg!("Delivery is disabled in this session."));
+                    } else {
+                        r.status = DeliveryStatus::Failed;
+                        r.reason = Some(msg!("The delivery worker stopped."));
+                    }
+                }
+            }
+        }
         let f = Fired {
+            id: 0,
             alert_id: a.id,
             name: name.clone(),
             symbol: a.symbol.clone(),
             time: now,
             message: message.clone(),
+            tf: a.tf.clone(),
+            completed: (!results.iter().any(|r| r.status == DeliveryStatus::Pending)).then_some(now),
+            results,
         };
-        if let Ok(j) = serde_json::to_string(&f)
-            && let Err(e) = store.log_alert(a.id, now, &j)
-        {
-            crate::diag::crumb(format!("couldn't log an alert: {e}"));
-        }
-        self.log.insert(0, f.clone());
-        self.log.truncate(500);
+        let mut f = self.record(store, f);
         crate::diag::crumb(format!("alert {} fired", a.id));
-        if let Some(tx) = &self.tx {
-            let chat = a
-                .telegram
-                .then(|| store.value(TELEGRAM_CHAT))
-                .flatten()
-                .filter(|c| !c.trim().is_empty());
-            let email = a.email.then(|| email_to(store)).flatten();
-            let _ = tx.send(Delivery {
-                title: format!("Opentern: {name}"),
-                body,
-                notify: a.notify,
-                sound: a.sound,
-                webhook: a.webhook.clone(),
-                telegram_chat: chat,
-                email,
-            });
+        if let Some(tx) = &self.tx
+            && f.completed.is_none()
+        {
+            self.pending.insert(f.id, f.clone());
+            if tx.send(Delivery { id: f.id, ..d }).is_err() {
+                for r in &mut f.results {
+                    if r.status == DeliveryStatus::Pending {
+                        r.status = DeliveryStatus::Failed;
+                        r.reason = Some(msg!("The delivery worker stopped."));
+                    }
+                }
+                f.completed = Some(now_ms());
+                self.pending.remove(&f.id);
+                if let Some(row) = self.log.iter_mut().find(|row| row.id == f.id) {
+                    *row = f.clone();
+                }
+                if let Ok(json) = serde_json::to_string(&f) {
+                    let _ = store.update_alert_log(f.id, &json);
+                }
+            }
         }
-        self.save(store, a);
+        // Counter persistence is not a user edit/re-arm. Preserve the
+        // evaluator and script baseline so the next tick cannot replay
+        // this occurrence or skip the next bar by reseeding history.
+        if let Ok(json) = serde_json::to_string(&a)
+            && let Err(e) = store.save_alert(a.id, &json)
+        {
+            crate::diag::crumb(format!("couldn't save alert counters: {e}"));
+        }
+        self.list[i].0 = a;
         f
     }
 }
@@ -402,6 +627,33 @@ pub(crate) fn condition(c: &Condition) -> String {
 fn num(v: f64) -> String {
     let s = format!("{v:.8}");
     s.trim_end_matches('0').trim_end_matches('.').to_string()
+}
+
+pub(crate) fn interval_label(tf: &str) -> String {
+    use opentern_core::Unit;
+    let Some(tf) = Timeframe::parse(tf) else {
+        return tr("Not recorded").to_string();
+    };
+    let n = tf.count;
+    if n == 1 {
+        return match tf.unit {
+            Unit::Second => tr("1 second"),
+            Unit::Minute => tr("1 minute"),
+            Unit::Hour => tr("1 hour"),
+            Unit::Day => tr("1 day"),
+            Unit::Week => tr("1 week"),
+            Unit::Month => tr("1 month"),
+        }
+        .to_string();
+    }
+    match tf.unit {
+        Unit::Second => trf!("{n} seconds"),
+        Unit::Minute => trf!("{n} minutes"),
+        Unit::Hour => trf!("{n} hours"),
+        Unit::Day => trf!("{n} days"),
+        Unit::Week => trf!("{n} weeks"),
+        Unit::Month => trf!("{n} months"),
+    }
 }
 
 /// A fired alert's message as people read it: the default one ("BTCUSDT —
@@ -447,18 +699,25 @@ impl App {
     pub(crate) fn fill_alert_context(&self, a: &mut Alert) {
         let slots = self.slots.iter().flatten().map(|s| &s.chart);
         for c in std::iter::once(&self.chart).chain(slots) {
-            if c.symbol.id == a.symbol {
-                a.sym = Some(c.symbol.clone());
+            if c.symbol.id != a.symbol {
+                continue;
+            }
+            a.sym = Some(c.symbol.clone());
+            if c.tf.label() != a.tf || a.study_spec.is_some() {
+                continue;
             }
             let uid = match &a.condition {
                 Condition::Plot { uid, .. } | Condition::Script { uid, .. } => *uid,
                 _ => continue,
             };
+            // Existing specs are the alert's creation-time snapshot. Local
+            // uids cannot identify which of two same-symbol charts owns it.
             if let Some(s) = c.studies.iter().find(|s| s.uid == uid) {
                 a.study_spec = Some(opentern_engine::alerts::StudySpec {
                     id: s.meta().id.to_string(),
                     inputs: serde_json::to_value(&s.inst.inputs).unwrap_or_default(),
                 });
+                break;
             }
         }
         if a.sym.is_none() {
@@ -492,13 +751,17 @@ impl App {
     /// Whether the active chart can answer for this alert itself: its
     /// symbol, and (plot and script alerts) its study.
     fn on_chart(&self, a: &Alert) -> bool {
-        if a.symbol != self.chart.symbol.id {
+        if a.symbol != self.chart.symbol.id || a.tf != self.chart.tf.label() {
             return false;
         }
         match &a.condition {
-            Condition::Plot { uid, .. } | Condition::Script { uid, .. } => {
-                self.chart.studies.iter().any(|s| s.uid == *uid)
-            }
+            Condition::Plot { uid, .. } | Condition::Script { uid, .. } => self.chart.studies.iter().any(|s| {
+                s.uid == *uid
+                    && a.study_spec.as_ref().is_none_or(|spec| {
+                        spec.id == s.meta().id
+                            && serde_json::to_value(&s.inst.inputs).ok().as_ref() == Some(&spec.inputs)
+                    })
+            }),
             _ => true,
         }
     }
@@ -507,6 +770,17 @@ impl App {
     /// the bar.
     fn chart_probe(&self, a: &Alert, now: i64) -> crate::watcher::Probe {
         use crate::watcher::Probe;
+        if let Condition::Plot { uid, .. } | Condition::Script { uid, .. } = &a.condition
+            && let Some(error) = self.chart.study_errors.get(uid).cloned().or_else(|| {
+                self.chart
+                    .studies
+                    .iter()
+                    .find(|s| s.uid == *uid)
+                    .and_then(|s| crate::watcher::study_error(&s.inst))
+            })
+        {
+            return Probe::Failed(error);
+        }
         let Some(price) = self.chart.bars.last().map(|b| b.close) else {
             return Probe::Nothing;
         };
@@ -573,6 +847,15 @@ impl App {
         self.alerts.watcher.sync(off.iter(), &|r| {
             let _ = hub.send(r);
         });
+        if off.iter().any(|a| {
+            a.study_spec
+                .as_ref()
+                .is_some_and(|s| opentern_series::builtins::by_id(&s.id).is_none())
+        }) {
+            // Off-chart scripts must recover after an edit even when the
+            // market is closed and no new price requests a frame.
+            self.egui_ctx.request_repaint_after(std::time::Duration::from_secs(2));
+        }
         let now = now_ms();
         let mut probes: HashMap<i64, crate::watcher::Probe> = self
             .alerts
@@ -591,7 +874,8 @@ impl App {
             self.fire_alert(i, msg);
         }
         self.alerts.toasts.retain(|(_, t)| t.elapsed().as_secs_f32() < 8.0);
-        if !self.alerts.toasts.is_empty() {
+        if !self.alerts.toasts.is_empty() || !self.alerts.pending.is_empty() || !self.alerts.handoff_pending.is_empty()
+        {
             self.egui_ctx
                 .request_repaint_after(std::time::Duration::from_millis(500));
         }
@@ -630,6 +914,7 @@ impl App {
     /// if that's on and any is active.
     pub(crate) fn alerts_on_exit(&mut self) {
         self.refresh_alert_context();
+        self.alerts.flush(&mut self.store);
         let Some(lock) = self.app_lock.take() else { return };
         drop(lock);
         let active = self.alerts.list.iter().any(|(a, _)| a.active);
@@ -697,7 +982,18 @@ impl App {
     /// The Alerts widget: every alert, its state, and what it does.
     pub(crate) fn alerts_widget(&mut self, ui: &mut Ui, t: &Theme) {
         ui.horizontal(|ui| {
-            ui.label(egui::RichText::new(tr("Alerts")).font(theme::semibold(14.0)));
+            if small_button(ui, t, tr("Alerts"), !self.alerts.history_open).clicked() {
+                self.alerts.history_open = false;
+            }
+            if small_button(ui, t, tr("Messages"), self.alerts.history_open).clicked() {
+                self.alerts.history_open = true;
+            }
+            let unread = self.alerts.unread_count();
+            if unread > 0 {
+                let (rect, resp) = ui.allocate_exact_size(vec2(30.0, 18.0), Sense::hover());
+                crate::widgets::unread_badge(ui, t, rect.right_top(), unread);
+                resp.on_hover_text(trf!("{} unread messages", unread));
+            }
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 if crate::widgets::tool_button(ui, t, crate::icons::ph::PLUS, tr("Create alert (Alt+A)"), false, 26.0)
                     .clicked()
@@ -707,6 +1003,10 @@ impl App {
             });
         });
         ui.add_space(6.0);
+        if self.alerts.history_open {
+            self.alert_log_tab(ui, t);
+            return;
+        }
         if self.alerts.list.is_empty() {
             crate::widgets::empty_state(ui, t, crate::icons::ph::ALARM, tr("No alerts yet"));
             return;
@@ -752,7 +1052,7 @@ impl App {
                 p.text(
                     pos2(r.left() + 22.0, r.top() + 33.0),
                     Align2::LEFT_CENTER,
-                    condition(&a.condition),
+                    format!("{} · {}", interval_label(&a.tf), condition(&a.condition)),
                     theme::regular(12.0),
                     t.text2,
                 );
@@ -827,93 +1127,134 @@ impl App {
         }
     }
 
-    /// The Alerts log tab.
+    /// Shared history in the right-hand widget and the bottom panel.
     pub(crate) fn alert_log_tab(&mut self, ui: &mut Ui, t: &Theme) {
         ui.horizontal(|ui| {
-            ui.label(egui::RichText::new(trf!("{} alerts fired", self.alerts.log.len())).color(t.text2));
+            ui.label(egui::RichText::new(trf!("{} records", self.alerts.log.len())).color(t.text2));
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 if !self.alerts.log.is_empty() && small_button(ui, t, tr("Clear log"), false).clicked() {
-                    if let Err(e) = self.store.clear_alert_log() {
-                        crate::diag::crumb(format!("couldn't clear the alert log: {e}"));
+                    match self.store.clear_alert_log() {
+                        Ok(()) => {
+                            self.alerts.log.clear();
+                            self.alerts.pending.clear();
+                            self.alerts.handoff_pending.clear();
+                            self.alerts.unread.clear();
+                        }
+                        Err(e) => crate::diag::crumb(format!("couldn't clear the alert log: {e}")),
                     }
-                    self.alerts.log.clear();
                 }
             });
         });
+        ui.add(
+            crate::widgets::field(&mut self.alerts.history_filter)
+                .hint_text(tr("Search alert messages"))
+                .desired_width(f32::INFINITY),
+        );
         ui.add_space(6.0);
-        if self.alerts.log.is_empty() {
+        let query = self.alerts.history_filter.trim().to_lowercase();
+        let rows: Vec<_> = self
+            .alerts
+            .log
+            .iter()
+            .filter(|f| {
+                query.is_empty()
+                    || format!(
+                        "{} {} {} {} {} {}",
+                        f.name,
+                        f.symbol,
+                        interval_label(&f.tf),
+                        f.message,
+                        tr(f.status().label()),
+                        f.detail()
+                    )
+                    .to_lowercase()
+                    .contains(&query)
+            })
+            .collect();
+        if rows.is_empty() {
             crate::widgets::empty_state(
                 ui,
                 t,
                 crate::icons::ph::CLOCK_COUNTER_CLOCKWISE,
-                tr("Nothing has fired yet"),
+                if query.is_empty() {
+                    tr("No alert messages yet")
+                } else {
+                    tr("No matching messages")
+                },
             );
             return;
         }
-        let cols = [
-            (tr("Time"), 150.0),
-            (tr("Alert"), 160.0),
-            (tr("Symbol"), 120.0),
-            (tr("Message"), 480.0),
-        ];
-        let w: f32 = cols.iter().map(|c| c.1).sum();
-        // As wide as its columns; scrolls sideways in a narrow panel.
-        egui::ScrollArea::horizontal().id_salt("alert-log-h").show(ui, |ui| {
-            let (hr, _) = ui.allocate_exact_size(vec2(w, 24.0), Sense::hover());
-            let mut x = hr.left();
-            for (name, cw) in cols {
-                ui.painter().text(
-                    pos2(x + 8.0, hr.center().y),
-                    Align2::LEFT_CENTER,
-                    name,
-                    theme::medium(12.0),
-                    t.text3,
-                );
-                x += cw;
-            }
-            ui.painter()
-                .hline(hr.x_range(), hr.bottom(), Stroke::new(1.0, t.border));
-            let tz = self.chart.tz.clone();
-            let n = self.alerts.log.len();
-            egui::ScrollArea::vertical()
-                .id_salt("alert-log")
-                .auto_shrink([false; 2])
-                .show_rows(ui, 24.0, n, |ui, range| {
-                    for k in range {
-                        let f = &self.alerts.log[k];
-                        let (r, resp) = ui.allocate_exact_size(vec2(w, 24.0), Sense::hover());
-                        ui.painter().rect_filled(
-                            r,
-                            CornerRadius::same(4),
-                            crate::motion::with_alpha(t.hover_wash(), crate::motion::hover(&resp)),
-                        );
-                        let time = jiff::Timestamp::from_millisecond(f.time)
-                            .map(|ts| ts.to_zoned(tz.clone()).strftime("%Y-%m-%d %H:%M:%S").to_string())
-                            .unwrap_or_default();
-                        let sym = f.symbol.rsplit(':').next().unwrap_or(&f.symbol).to_string();
-                        let cells: [(String, Color32); 4] = [
-                            (time, t.text2),
-                            (f.name.clone(), t.text),
-                            (sym, t.text),
-                            (shown(&f.symbol, &f.message), t.text2),
-                        ];
-                        let mut x = r.left();
-                        for ((_, cw), (text, c)) in cols.iter().zip(cells) {
-                            let cell = egui::Rect::from_min_size(pos2(x, r.top()), vec2(cw - 8.0, 24.0));
-                            ui.painter_at(cell).text(
-                                pos2(x + 8.0, r.center().y),
-                                Align2::LEFT_CENTER,
-                                text,
-                                theme::regular(12.5),
-                                c,
+        let tz = self.chart.tz.clone();
+        let can_read = ui
+            .ctx()
+            .input(|i| i.focused && !i.viewport().minimized.unwrap_or(false))
+            && self.modal.is_none()
+            && !egui::Popup::is_any_open(ui.ctx());
+        let mut read = Vec::new();
+        egui::ScrollArea::vertical()
+            .id_salt(ui.id().with("alert-message-history"))
+            .auto_shrink([false; 2])
+            .show(ui, |ui| {
+                for f in rows {
+                    let status = f.status();
+                    let color = match status {
+                        DeliveryStatus::Success => t.pos,
+                        DeliveryStatus::Failed | DeliveryStatus::Partial => t.neg,
+                        DeliveryStatus::Pending => t.warn,
+                        _ => t.text3,
+                    };
+                    let card = egui::Frame::new()
+                        .fill(t.card)
+                        .corner_radius(6)
+                        .inner_margin(egui::Margin::same(10))
+                        .show(ui, |ui| {
+                            ui.set_width((ui.available_width()).max(0.0));
+                            ui.horizontal_wrapped(|ui| {
+                                ui.label(egui::RichText::new(&f.name).font(theme::semibold(13.0)));
+                                ui.label(egui::RichText::new(tr(status.label())).color(color).size(12.0))
+                                    .on_hover_text(tr(
+                                        "Success means the operating system or server accepted the message.",
+                                    ));
+                            });
+                            let time = jiff::Timestamp::from_millisecond(f.time)
+                                .map(|ts| ts.to_zoned(tz.clone()).strftime("%Y-%m-%d %H:%M:%S").to_string())
+                                .unwrap_or_default();
+                            ui.label(
+                                egui::RichText::new(format!("{time} · {} · {}", f.symbol, interval_label(&f.tf)))
+                                    .color(t.text3)
+                                    .size(11.0),
                             );
-                            x += cw;
-                        }
-                        ui.painter()
-                            .hline(r.x_range(), r.bottom(), Stroke::new(1.0, t.border.gamma_multiply(0.5)));
+                            let message = if f.results.iter().any(|r| r.channel == "Evaluation") {
+                                trm(&f.message).into_owned()
+                            } else {
+                                shown(&f.symbol, &f.message)
+                            };
+                            ui.label(egui::RichText::new(message).color(t.text).size(12.5));
+                            if !f.results.is_empty() {
+                                ui.label(egui::RichText::new(f.detail()).color(t.text2).size(11.5));
+                            }
+                        });
+                    // Inspect the clipped viewport, not just whether the list
+                    // was opened. Filtered/off-screen rows remain unread.
+                    let preview = egui::Rect::from_min_size(
+                        card.response.rect.min,
+                        vec2(card.response.rect.width(), card.response.rect.height().min(80.0)),
+                    );
+                    if can_read
+                        && self.alerts.unread.contains(&f.id)
+                        && ui.clip_rect().expand(0.5).contains_rect(preview)
+                    {
+                        read.push(f.id);
                     }
-                });
-        });
+                    ui.add_space(5.0);
+                }
+            });
+        if !ui.ctx().will_discard() {
+            self.alerts.mark_read(&mut self.store, &read);
+            if !read.is_empty() {
+                ui.ctx().request_repaint();
+            }
+        }
     }
 }
 
@@ -939,6 +1280,228 @@ pub fn line_condition(d: &crate::chart::draw::Drawing, op: opentern_engine::aler
 
 #[cfg(test)]
 mod tests {
+    use crossbeam_channel::unbounded;
+
+    fn occurrence() -> Fired {
+        serde_json::from_str(r#"{"alert_id":1,"name":"测试","symbol":"TEST","time":123,"message":"中文消息"}"#).unwrap()
+    }
+
+    #[test]
+    fn unread_history_only_marks_visible_focused_matching_messages_read() {
+        let mut d = crate::drive::Driver::new("alert-unread-history");
+        for k in 0..40 {
+            let mut f = occurrence();
+            f.message = format!("message {k}!");
+            f.results = vec![DeliveryResult::failed("Telegram", "HTTP 500".into())];
+            d.app.alerts.record(&mut d.app.store, f);
+        }
+        d.app.layout.widget = Some(crate::shell::Widget::Alerts);
+        d.frame(vec![]);
+        assert_eq!(
+            d.app.alerts.unread_count(),
+            40,
+            "opening Alerts is not reading Messages"
+        );
+        d.app.alerts.history_open = true;
+        d.app.alerts.history_filter = "no match".into();
+        d.frame(vec![]);
+        assert_eq!(d.app.alerts.unread_count(), 40, "filtered-out messages stay unread");
+        d.app.alerts.history_filter = "message 0!".into();
+        let app = &mut d.app;
+        let raw = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(egui::Pos2::ZERO, d.screen)),
+            focused: false,
+            ..Default::default()
+        };
+        let mut out = d.ctx.run_ui(raw, |ui| app.frame(ui));
+        out.textures_delta.clear();
+        assert_eq!(
+            d.app.alerts.unread_count(),
+            40,
+            "an unfocused window does not read messages"
+        );
+        d.frame(vec![]);
+        assert_eq!(d.app.alerts.unread_count(), 39);
+        let restored = Alerts::load(&d.app.store, d.app.scripts_dir());
+        assert_eq!(restored.unread_count(), 39, "reading survives restart");
+        d.app.alerts.history_filter.clear();
+        d.frame(vec![]);
+        let left = d.app.alerts.unread_count();
+        assert!(left > 0 && left < 39, "off-screen rows must remain unread: {left}");
+        assert_eq!(d.app.panics, 0);
+    }
+
+    #[test]
+    fn old_history_does_not_claim_success_or_invent_an_interval() {
+        crate::i18n::set(crate::i18n::Lang::English);
+        let f = occurrence();
+        assert_eq!(f.status(), DeliveryStatus::Unknown);
+        assert_eq!(f.tf, "");
+        assert_eq!(interval_label("5m"), "5 minutes");
+        assert_eq!(interval_label("1M"), "1 month");
+    }
+
+    #[test]
+    fn partial_delivery_and_unknown_receipts_are_not_success() {
+        let mut f = occurrence();
+        f.results = vec![
+            DeliveryResult {
+                channel: "Webhook".into(),
+                status: DeliveryStatus::Success,
+                reason: None,
+            },
+            DeliveryResult::failed("Email", "SMTP refused".into()),
+        ];
+        assert_eq!(f.status(), DeliveryStatus::Partial);
+        f.results[1].status = DeliveryStatus::Unknown;
+        assert_eq!(f.status(), DeliveryStatus::Unknown);
+        f.results[1].status = DeliveryStatus::Pending;
+        assert_eq!(f.status(), DeliveryStatus::Pending);
+    }
+
+    #[test]
+    fn a_daemon_receipt_refreshes_after_the_ui_takes_over() {
+        let dir = std::env::temp_dir().join(format!("opentern-handoff-receipt-{}", std::process::id()));
+        let mut store = opentern_core::Store::open(&dir).unwrap();
+        store.clear_alert_log().unwrap();
+        let mut f = occurrence();
+        f.results = vec![DeliveryResult {
+            channel: "Webhook".into(),
+            status: DeliveryStatus::Pending,
+            reason: None,
+        }];
+        let id = store.log_alert(1, f.time, &serde_json::to_string(&f).unwrap()).unwrap();
+        let lock = std::fs::OpenOptions::new()
+            .create(true)
+            .truncate(false)
+            .write(true)
+            .open(dir.join("alerts.lock"))
+            .unwrap();
+        lock.try_lock().unwrap();
+        let mut ui = Alerts::load(&store, dir.join("scripts"));
+        assert_eq!(ui.log[0].status(), DeliveryStatus::Pending);
+        f.results[0].status = DeliveryStatus::Success;
+        f.completed = Some(now_ms());
+        store.update_alert_log(id, &serde_json::to_string(&f).unwrap()).unwrap();
+        ui.poll_delivery(&mut store);
+        assert_eq!(ui.log[0].status(), DeliveryStatus::Success);
+        assert!(ui.handoff_pending.is_empty());
+        lock.unlock().unwrap();
+        ui.flush(&mut store);
+    }
+
+    #[test]
+    fn saving_fire_counters_does_not_rearm_once_per_bar_alerts() {
+        let mut d = crate::drive::Driver::new("once-per-bar-receipts");
+        d.app.alerts.save(
+            &mut d.app.store,
+            Alert {
+                symbol: "TEST".into(),
+                tf: "1m".into(),
+                notify: false,
+                condition: Condition::Price {
+                    op: opentern_engine::alerts::Op::GreaterThan,
+                    value: 10.0,
+                },
+                freq: Freq::OncePerBar,
+                ..Alert::default()
+            },
+        );
+        let fire = d
+            .app
+            .alerts
+            .evaluate(&mut d.app.store, |_, _, _| crate::watcher::Probe::Values(11.0, 10.0, 0));
+        assert_eq!(fire.len(), 1);
+        d.app.alerts.fire(&mut d.app.store, 0, 11.0, String::new());
+        assert!(
+            d.app
+                .alerts
+                .evaluate(&mut d.app.store, |_, _, _| crate::watcher::Probe::Values(12.0, 10.0, 0))
+                .is_empty()
+        );
+        assert_eq!(
+            d.app
+                .alerts
+                .evaluate(&mut d.app.store, |_, _, _| crate::watcher::Probe::Values(
+                    13.0, 10.0, 60_000
+                ))
+                .len(),
+            1
+        );
+    }
+
+    #[test]
+    fn chinese_history_is_visible_beside_alerts_and_searchable_in_a_small_window() {
+        let mut d = crate::drive::Driver::new("chinese-alert-history");
+        d.screen = vec2(1000.0, 640.0);
+        let ctx = d.ctx.clone();
+        d.app.set_language(crate::i18n::Lang::Chinese, &ctx);
+        let mut f = occurrence();
+        f.tf = "5m".into();
+        f.results = vec![DeliveryResult::failed(
+            "Webhook",
+            msg!("The server returned HTTP {code}.", code = 403),
+        )];
+        d.app.alerts.record(&mut d.app.store, f);
+        d.app.layout.widget = Some(crate::shell::Widget::Alerts);
+        d.app.alerts.history_open = true;
+        let texts = d.texts();
+        for expected in [
+            tr("Alerts").to_string(),
+            tr("Messages").to_string(),
+            interval_label("5m"),
+            "中文消息".into(),
+        ] {
+            assert!(
+                texts.iter().any(|s| s.contains(&expected)),
+                "missing {expected}: {texts:?}"
+            );
+        }
+        assert!(texts.iter().any(|s| s.contains("403")));
+        d.app.alerts.history_filter = "does-not-match".into();
+        let texts = d.texts();
+        assert!(!texts.iter().any(|s| s.contains("中文消息")));
+        assert_eq!(d.app.panics, 0);
+        crate::i18n::set(crate::i18n::Lang::English);
+    }
+
+    #[test]
+    fn receipts_persist_and_evaluation_errors_are_deduplicated() {
+        let dir = std::env::temp_dir().join(format!("opentern-receipts-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let mut store = opentern_core::Store::open(&dir).unwrap();
+        store.clear_alert_log().unwrap();
+        let mut alerts = Alerts::load(&store, dir.join("scripts"));
+        let mut f = occurrence();
+        f.tf = "15m".into();
+        f = alerts.record(&mut store, f);
+        alerts.pending.insert(f.id, f.clone());
+        let (tx, rx) = unbounded();
+        alerts.receipts = rx;
+        tx.send((f.id, vec![DeliveryResult::failed("Webhook", "HTTP 500".into())]))
+            .unwrap();
+        alerts.poll_delivery(&mut store);
+        let restored = Alerts::load(&store, dir.join("scripts"));
+        assert_eq!(restored.log[0].status(), DeliveryStatus::Failed);
+        assert_eq!(restored.log[0].tf, "15m");
+        assert!(restored.log[0].completed.is_some());
+        alerts.save(
+            &mut store,
+            Alert {
+                symbol: "TEST".into(),
+                notify: false,
+                ..Alert::default()
+            },
+        );
+        for _ in 0..3 {
+            alerts.evaluate(&mut store, |_, _, _| crate::watcher::Probe::Failed("bad script".into()));
+        }
+        assert_eq!(alerts.log.len(), 2);
+        alerts.evaluate(&mut store, |_, _, _| crate::watcher::Probe::Values(0.0, 10.0, 1));
+        alerts.evaluate(&mut store, |_, _, _| crate::watcher::Probe::Failed("bad script".into()));
+        assert_eq!(alerts.log.len(), 3, "a new failure after recovery is recorded");
+        alerts.flush(&mut store);
+    }
 
     #[test]
     fn email_errors_are_plain() {

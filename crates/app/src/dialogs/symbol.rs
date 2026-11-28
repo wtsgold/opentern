@@ -14,6 +14,7 @@ use opentern_core::{AssetKind, Symbol};
 #[derive(Clone, Copy, PartialEq)]
 pub enum Pick {
     Chart,
+    NewChart,
     Watchlist,
     /// Compare on the active chart: same % scale, own scale or own pane.
     Compare {
@@ -43,6 +44,7 @@ pub struct SymbolSearch {
     /// The arrow keys moved the highlight since the query changed.
     moved: bool,
     pub(crate) filter: Option<AssetKind>,
+    exchange: &'static str,
     selected: usize,
     focused: bool,
     /// Prices for rows the feed doesn't follow: id → (last, previous close).
@@ -133,6 +135,7 @@ impl SymbolSearch {
             cursor: query.chars().count(),
             moved: false,
             filter: None,
+            exchange: "CRYPTO",
             selected: 0,
             focused: false,
             peek: Default::default(),
@@ -145,6 +148,14 @@ impl SymbolSearch {
     pub fn adding() -> SymbolSearch {
         SymbolSearch {
             purpose: Pick::Watchlist,
+            ..SymbolSearch::new("")
+        }
+    }
+
+    /// Symbol search that creates an independent chart after a symbol is picked.
+    pub fn for_new_chart() -> SymbolSearch {
+        SymbolSearch {
+            purpose: Pick::NewChart,
             ..SymbolSearch::new("")
         }
     }
@@ -164,6 +175,7 @@ impl SymbolSearch {
         let mut pick: Option<Symbol> = None;
         let title = match self.purpose {
             Pick::Chart => tr("Symbol search"),
+            Pick::NewChart => tr("Add chart"),
             Pick::Watchlist => tr("Add to watchlist"),
             Pick::Compare { .. } => tr("Compare symbol"),
         };
@@ -224,9 +236,15 @@ impl SymbolSearch {
             let completing = term_at(&self.query, self.cursor);
             // A new search when the text changes, or the cursor moves to
             // another term of a formula.
+            let crypto = self.filter == Some(AssetKind::Crypto) && completing.is_none() && !self.query.contains(':');
+            let search_query = if crypto {
+                format!("{}:{}", self.exchange, self.query)
+            } else {
+                self.query.clone()
+            };
             let ask = format!(
                 "{}\u{0}{}",
-                self.query,
+                search_query,
                 completing.as_ref().map(|c| c.1.as_str()).unwrap_or("")
             );
             if self.sent.as_deref() != Some(ask.as_str()) {
@@ -235,7 +253,7 @@ impl SymbolSearch {
                 // Typing again cancels an Enter still waiting.
                 self.enter_pending = false;
                 // Mid-formula, search for the term being typed.
-                let what = completing.as_ref().map(|c| c.1.as_str()).unwrap_or(&self.query);
+                let what = completing.as_ref().map(|c| c.1.as_str()).unwrap_or(&search_query);
                 app.search(self.seq, what);
                 // Mid-formula with a term started, Enter takes the first match;
                 // otherwise the formula itself.
@@ -279,6 +297,23 @@ impl SymbolSearch {
             let opts: Vec<(Option<AssetKind>, &str)> = FILTERS.iter().map(|(l, f)| (*f, tr(l))).collect();
             if crate::widgets::segmented(ui, t, &mut self.filter, &opts) {
                 self.selected = 0;
+                self.sent = None;
+            }
+            if self.filter == Some(AssetKind::Crypto) {
+                ui.horizontal_wrapped(|ui| {
+                    let exchanges = [
+                        ("CRYPTO", tr("All exchanges")),
+                        ("BINANCE", "Binance"),
+                        ("COINBASE", "Coinbase"),
+                        ("BYBIT", "Bybit"),
+                        ("OKX", "OKX"),
+                        ("KRAKEN", "Kraken"),
+                    ];
+                    if crate::widgets::segmented(ui, t, &mut self.exchange, &exchanges) {
+                        self.sent = None;
+                        self.selected = 0;
+                    }
+                });
             }
             ui.add_space(6.0);
             // Mid-formula: the formula so far (if it reads), then symbols to
@@ -292,7 +327,7 @@ impl SymbolSearch {
             }
             // Nothing typed: each tab shows its recent picks (the starter
             // list until there are some).
-            let recents: Vec<Symbol> = if self.query.trim().is_empty() {
+            let recents: Vec<Symbol> = if self.query.trim().is_empty() && self.filter != Some(AssetKind::Crypto) {
                 app.recent_symbols()
                     .iter()
                     .filter(|s| self.filter.is_none_or(|f| s.kind == f))
@@ -435,10 +470,32 @@ impl SymbolSearch {
             let mut star_row: Option<usize> = star_key.then_some(self.selected);
             // A fixed height: the dialog doesn't jump as results come and go, and
             // a short list is never clipped by last frame's size.
+            if self.filter == Some(AssetKind::Crypto) {
+                let n = shown.len();
+                ui.horizontal(|ui| {
+                    ui.label(
+                        egui::RichText::new(trf!("{n} symbols"))
+                            .font(theme::regular(12.0))
+                            .color(t.text3),
+                    );
+                    if app.demo {
+                        ui.label(
+                            egui::RichText::new(tr("Demo data"))
+                                .font(theme::regular(12.0))
+                                .color(t.warn),
+                        );
+                    }
+                });
+            }
+            let rows_height = if self.filter == Some(AssetKind::Crypto) {
+                (ui.ctx().content_rect().height() - 270.0).clamp(120.0, 380.0)
+            } else {
+                380.0
+            };
             egui::ScrollArea::vertical()
                 .auto_shrink([false; 2])
-                .min_scrolled_height(380.0)
-                .max_height(380.0)
+                .min_scrolled_height(rows_height)
+                .max_height(rows_height)
                 .show(ui, |ui| {
                     if shown.is_empty() {
                         ui.add_space(12.0);
@@ -446,6 +503,12 @@ impl SymbolSearch {
                     }
                     for (i, row) in shown.iter().enumerate() {
                         let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 36.0), Sense::click());
+                        if i == self.selected && (up || down) {
+                            resp.scroll_to_me(None);
+                        }
+                        if !ui.is_rect_visible(rect) {
+                            continue;
+                        }
                         // By the pointer, not `hovered()`: the star takes the hover over its part.
                         let hov = motion::toggle(ui.ctx(), resp.id, ui.rect_contains_pointer(rect), motion::MICRO);
                         let lit = if i == self.selected { 1.0 } else { hov };
@@ -596,6 +659,7 @@ impl SymbolSearch {
             app.remember_symbol(&s);
             match self.purpose {
                 Pick::Chart => app.open_symbol_synced(s),
+                Pick::NewChart => app.add_chart(s),
                 Pick::Watchlist => app.add_to_watchlist(s),
                 Pick::Compare { mode } => app.add_compare(s, mode),
             }

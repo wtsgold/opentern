@@ -567,6 +567,14 @@ pub fn install_fonts(ctx: &egui::Context, font_name: &str) {
     add(&mut fonts, "ui-medium", f.medium);
     add(&mut fonts, "ui-semibold", f.semibold);
     add(&mut fonts, "ui-display", f.display);
+    // Catalog subsets cannot cover user names, news, comments or scripts.
+    // Keep complete CJK fonts last so each language retains its native
+    // catalog glyph shapes, while arbitrary user text remains readable.
+    add(
+        &mut fonts,
+        "cjk-full",
+        include_bytes!("../assets/fonts/i18n/NotoSansCJKsc-Regular.otf"),
+    );
 
     // Cyrillic, Devanagari, Japanese and Chinese, subset to the catalogs
     // (scripts/i18n-fonts.py). The Japanese and Chinese share characters
@@ -626,6 +634,7 @@ pub fn install_fonts(ctx: &egui::Context, font_name: &str) {
             "-medium"
         };
         v.extend(scripts.map(|(n, ..)| format!("{n}{heavy}")));
+        v.push("cjk-full".to_string());
         v.extend(fallbacks.iter().cloned());
         v
     };
@@ -653,6 +662,7 @@ pub fn install_fonts(ctx: &egui::Context, font_name: &str) {
         for (i, (n, ..)) in scripts.iter().enumerate() {
             v.insert(i + 1, (*n).into());
         }
+        v.push("cjk-full".into());
     }
     // Phosphor icons as a fallback in every family so icons mix into text.
     let phosphor = egui_phosphor::Variant::Regular.font_bytes();

@@ -1884,23 +1884,42 @@ fn search_worker(dir: PathBuf, demo: bool, rx: Receiver<(u64, String)>, out: Out
         let refreshing = refreshing.clone();
         let _ = std::thread::Builder::new().name("symbol-lists".into()).spawn(move || {
             if let Ok(c) = Cache::open(&dir) {
-                let lists: [(&str, crate::provider::Result<Vec<Symbol>>); 8] = [
-                    ("binance", Binance::default().symbols()),
-                    ("bybit", crate::bybit::Bybit::default().symbols()),
-                    ("okx", crate::okx::Okx::default().symbols()),
-                    ("coinbase", crate::coinbase::Coinbase::default().symbols()),
-                    ("kraken", crate::kraken::Kraken::default().symbols()),
-                    ("binance_perp", Binance::perp().perps()),
-                    ("bybit_perp", crate::bybit::Bybit::perp().perps()),
-                    ("okx_perp", crate::okx::Okx::default().perps()),
+                type ListLoader = fn() -> crate::provider::Result<Vec<Symbol>>;
+                let lists: [(&str, ListLoader); 8] = [
+                    ("binance", || Binance::default().symbols()),
+                    ("bybit", || crate::bybit::Bybit::default().symbols()),
+                    ("okx", || crate::okx::Okx::default().symbols()),
+                    ("coinbase", || crate::coinbase::Coinbase::default().symbols()),
+                    ("kraken", || crate::kraken::Kraken::default().symbols()),
+                    ("binance_perp", || Binance::perp().perps()),
+                    ("bybit_perp", || crate::bybit::Bybit::perp().perps()),
+                    ("okx_perp", || crate::okx::Okx::default().perps()),
                 ];
-                let mut any = false;
-                for (source, list) in lists {
-                    if let Ok(list) = list {
-                        let _ = c.save_symbols(source, &list);
-                        any = true;
+                // Publish each exchange independently: an unreachable service
+                // must not hold back every other exchange's catalogue.
+                let any = std::thread::scope(|scope| {
+                    let jobs: Vec<_> = lists
+                        .into_iter()
+                        .map(|(source, load)| {
+                            let dir = &dir;
+                            let fresh_tx = &fresh_tx;
+                            scope.spawn(move || {
+                                let Ok(list) = load() else { return false };
+                                let Ok(cache) = Cache::open(dir) else { return false };
+                                if cache.save_symbols(source, &list).is_err() {
+                                    return false;
+                                }
+                                let _ = fresh_tx.try_send(());
+                                true
+                            })
+                        })
+                        .collect();
+                    let mut any = false;
+                    for job in jobs {
+                        any |= job.join().unwrap_or(false);
                     }
-                }
+                    any
+                });
                 if any {
                     let _ = c.set_meta(LISTS_AT, &crate::provider::now_ms().to_string());
                     let _ = fresh_tx.try_send(());
@@ -1935,6 +1954,7 @@ fn search_worker(dir: PathBuf, demo: bool, rx: Receiver<(u64, String)>, out: Out
     struct Job {
         seq: u64,
         q: String,
+        exchange: Option<String>,
         hits: Vec<(u32, Symbol)>,
         coins: Vec<(String, Option<Symbol>)>,
         found: Option<Vec<Symbol>>,
@@ -1961,6 +1981,7 @@ fn search_worker(dir: PathBuf, demo: bool, rx: Receiver<(u64, String)>, out: Out
             let _ = net_tx.send(Job {
                 seq,
                 q,
+                exchange: want_ex,
                 hits,
                 coins,
                 found,
@@ -1973,22 +1994,27 @@ fn search_worker(dir: PathBuf, demo: bool, rx: Receiver<(u64, String)>, out: Out
                 .then(exchange_rank(a.1.exchange()).cmp(&exchange_rank(b.1.exchange())))
                 .then(a.1.id.len().cmp(&b.1.id.len()))
         });
-        hits.into_iter().take(60).map(|(_, s)| s).collect()
+        hits.into_iter().map(|(_, s)| s).collect()
     };
     type Waiting = (u64, String, Option<String>, Vec<(u32, Symbol)>, Vec<String>);
     // A typed search's network part is running; the latest one waiting.
     let mut busy = false;
     let mut waiting: Option<Waiting> = None;
     let mut queue: std::collections::VecDeque<(u64, String)> = Default::default();
+    let mut last_ui: Option<(u64, String)> = None;
     loop {
         crossbeam_channel::select! {
+            recv(fresh_rx) -> _ => {
+                known = load(&cache);
+                if let Some(request) = &last_ui { queue.push_back(request.clone()); }
+            }
             recv(rx) -> r => {
                 let Ok(r) = r else { break };
                 queue.push_back(r);
             }
             recv(net_rx) -> j => {
                 let Ok(j) = j else { continue };
-                let Job { seq, q, mut hits, coins, found } = j;
+                let Job { seq, q, exchange, mut hits, coins, found } = j;
                 let mut new_coin = false;
                 for (t, got) in coins {
                     match got {
@@ -2015,6 +2041,20 @@ fn search_worker(dir: PathBuf, demo: bool, rx: Receiver<(u64, String)>, out: Out
                         {
                             hits.push((r, s));
                         }
+                    }
+                }
+                // A catalogue may have arrived while this query's network
+                // lookup was running. Do not replace those new matches with
+                // the job's older snapshot.
+                let oanda = creds().read().unwrap_or_else(|e| e.into_inner()).oanda.is_some();
+                for symbol in &known {
+                    let allowed = exchange.as_deref().is_none_or(|e| {
+                        if e == "CRYPTO" { symbol.kind == opentern_core::AssetKind::Crypto } else { symbol.exchange() == e }
+                    });
+                    if allowed && (oanda || symbol.exchange() != "OANDA")
+                        && !hits.iter().any(|(_, s)| s.id == symbol.id)
+                        && let Some(rank) = rank(symbol, &q) {
+                        hits.push((rank, symbol.clone()));
                     }
                 }
                 out.send(Event::Search { seq, results: sorted(hits), done: true });
@@ -2044,10 +2084,10 @@ fn search_worker(dir: PathBuf, demo: bool, rx: Receiver<(u64, String)>, out: Out
                 checked = std::time::Instant::now();
                 refresh(&cache, LISTS_DAY);
             }
-            if fresh_rx.try_recv().is_ok() {
-                known = load(&cache);
-            }
             let (seq, query) = req;
+            if seq < SEARCH_ALL {
+                last_ui = Some((seq, query.clone()));
+            }
             if crate::expr::is_expr(&query) {
                 // A formula: offer it as the first result.
                 let results = crate::expr::symbol(&query, &known).into_iter().collect();
@@ -2064,7 +2104,7 @@ fn search_worker(dir: PathBuf, demo: bool, rx: Receiver<(u64, String)>, out: Out
                 Some((e, t)) => (Some(e.trim().to_string()), t.trim().to_string()),
                 None => (None, q),
             };
-            if q.is_empty() {
+            if q.is_empty() && want_ex.is_none() {
                 out.send(Event::Search {
                     seq,
                     results: opentern_core::starter_watchlist(),
@@ -2076,9 +2116,17 @@ fn search_worker(dir: PathBuf, demo: bool, rx: Receiver<(u64, String)>, out: Out
             let oanda = creds().read().unwrap_or_else(|e| e.into_inner()).oanda.is_some();
             let mut hits: Vec<(u32, Symbol)> = known
                 .iter()
-                .filter(|s| want_ex.as_deref().is_none_or(|e| s.exchange() == e))
+                .filter(|s| {
+                    want_ex.as_deref().is_none_or(|e| {
+                        if e == "CRYPTO" {
+                            s.kind == opentern_core::AssetKind::Crypto
+                        } else {
+                            s.exchange() == e
+                        }
+                    })
+                })
                 .filter(|s| oanda || s.exchange() != "OANDA")
-                .filter_map(|s| Some((rank(s, &q)?, s.clone())))
+                .filter_map(|s| Some((if q.is_empty() { 0 } else { rank(s, &q)? }, s.clone())))
                 .collect();
             // Sources without a symbol list: take "OANDA:EURUSD" as typed.
             if let Some(e) = want_ex.as_deref()
@@ -2113,7 +2161,7 @@ fn search_worker(dir: PathBuf, demo: bool, rx: Receiver<(u64, String)>, out: Out
                 ));
             }
             // No coin by that name yet: perhaps it listed today.
-            let asks: Vec<String> = if !demo && want_ex.as_deref().is_none_or(|e| e == "BINANCE") {
+            let asks: Vec<String> = if !demo && want_ex.as_deref().is_none_or(|e| matches!(e, "BINANCE" | "CRYPTO")) {
                 coin_lookups(&q, &hits.iter().map(|(_, s)| s).collect::<Vec<_>>())
                     .into_iter()
                     .filter(|t| {
@@ -2149,6 +2197,41 @@ fn search_worker(dir: PathBuf, demo: bool, rx: Receiver<(u64, String)>, out: Out
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn crypto_catalogue_browses_all_pairs_and_filters_exchanges() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut list: Vec<_> = (0..125).map(|n| pair(&format!("BINANCE:TEST{n}USDT"))).collect();
+        list.push(pair("COINBASE:OTHERUSD"));
+        Cache::open(dir.path()).unwrap().save_symbols("test", &list).unwrap();
+        let hub = Hub::start(dir.path().to_path_buf(), true, std::sync::Arc::new(|| {}));
+        for (seq, query, expected) in [(1, "CRYPTO:", 126), (2, "BINANCE:", 125), (3, "COINBASE:OTHER", 1)] {
+            hub.send(Request::Search {
+                seq,
+                query: query.into(),
+            });
+            let start = std::time::Instant::now();
+            loop {
+                if let Some(results) = hub.poll().into_iter().find_map(|e| match e {
+                    Event::Search {
+                        seq: s,
+                        results,
+                        done: true,
+                    } if s == seq => Some(results),
+                    _ => None,
+                }) {
+                    assert!(results.len() >= expected, "{query}: {}", results.len());
+                    assert!(results.iter().all(|s| s.kind == opentern_core::AssetKind::Crypto));
+                    if query.starts_with("BINANCE:") {
+                        assert!(results.iter().all(|s| s.exchange() == "BINANCE"));
+                    }
+                    break;
+                }
+                assert!(start.elapsed().as_secs() < 5, "search timed out");
+                std::thread::sleep(std::time::Duration::from_millis(10));
+            }
+        }
+    }
 
     fn pair(id: &str) -> Symbol {
         let (_, t) = id.split_once(':').unwrap();

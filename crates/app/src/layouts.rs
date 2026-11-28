@@ -58,10 +58,12 @@ impl App {
         let n = self.store.layouts().len() + 1;
         self.layout_name = trf!("Layout {n}");
         let state = LayoutState {
-            version: 2,
+            version: 3,
             grid: Grid::One,
             sync: Default::default(),
             active: 0,
+            maximized: false,
+            splits: Default::default(),
             charts: vec![c.state()],
         };
         let json = serde_json::to_string(&state).unwrap_or_default();

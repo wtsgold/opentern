@@ -1,0 +1,61 @@
+name: macOS preview
+
+on:
+  push:
+    branches: ["dev/**"]
+    paths:
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "crates/**"
+      - "python/**"
+      - "packaging/**"
+      - "scripts/bundle-macos.sh"
+      - "THIRD-PARTY-LICENSES.txt"
+      - ".github/workflows/macos-preview.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_PROFILE_RELEASE_LTO: thin
+  CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 16
+
+jobs:
+  macos:
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: macos-universal-preview
+      - name: Build Apple Silicon and Intel packages
+        run: ./scripts/bundle-macos.sh
+      - name: Verify app, architectures and signature
+        run: |
+          dist/Opentern.app/Contents/MacOS/opentern --version
+          lipo -verify_arch arm64 x86_64 dist/Opentern.app/Contents/MacOS/opentern
+          codesign --verify --deep --strict --verbose=2 dist/Opentern.app
+          test -s dist/Opentern.app/Contents/Resources/opentern.icns
+          git rev-parse HEAD > dist/SOURCE_COMMIT.txt
+          cd dist
+          shasum -a 256 Opentern-macos-universal.dmg Opentern-macos-universal.zip > SHA256SUMS
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Opentern-macos-universal-${{ github.sha }}
+          path: |
+            dist/Opentern-macos-universal.dmg
+            dist/Opentern-macos-universal.zip
+            dist/SHA256SUMS
+            dist/SOURCE_COMMIT.txt
+          if-no-files-found: error
+          retention-days: 30

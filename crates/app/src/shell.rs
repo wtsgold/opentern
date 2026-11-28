@@ -958,6 +958,10 @@ impl App {
                     let dot = resp.rect.right_top() + vec2(-8.0, 8.0);
                     ui.painter().circle_filled(dot, 3.5, t.accent);
                 }
+                if wd == Widget::Alerts {
+                    let unread = self.alerts.unread_count();
+                    w::unread_badge(ui, t, resp.rect.right_top(), unread);
+                }
                 if resp.clicked() {
                     self.layout.widget = if active { None } else { Some(wd) };
                 }
@@ -1382,6 +1386,7 @@ impl App {
     /// One chart in `ui`'s rect (the active one, or a slot swapped in).
     pub(crate) fn chart_area_in(&mut self, ui: &mut Ui, t: &Theme) {
         let interactive = self.modal.is_none()
+            && !self.multi.resizing
             && self.study_menu.is_none()
             && self.compare_menu.is_none()
             && !egui::Popup::is_any_open(ui.ctx());

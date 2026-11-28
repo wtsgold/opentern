@@ -68,6 +68,24 @@ pub(crate) const MIGRATIONS: &[&str] = &[
     );
     CREATE INDEX alert_log_time ON alert_log (time);
     "#,
+    // v5: receipt IDs must never be reused after clearing the log.
+    r#"
+    ALTER TABLE alert_log RENAME TO alert_log_v4;
+    DROP INDEX alert_log_time;
+    CREATE TABLE alert_log (
+        id       INTEGER PRIMARY KEY AUTOINCREMENT,
+        alert_id INTEGER NOT NULL,
+        time     INTEGER NOT NULL,
+        json     TEXT NOT NULL
+    );
+    INSERT INTO alert_log SELECT * FROM alert_log_v4;
+    DROP TABLE alert_log_v4;
+    CREATE INDEX alert_log_time ON alert_log (time);
+    "#,
+    // v6: old history starts read; each new occurrence is explicitly unread.
+    r#"
+    ALTER TABLE alert_log ADD COLUMN is_read INTEGER NOT NULL DEFAULT 1;
+    "#,
 ];
 
 pub fn open(dir: &Path) -> Result<Connection> {
@@ -100,6 +118,27 @@ fn migrate(conn: &Connection) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn delivery_migration_preserves_existing_alert_history() {
+        let dir = tempfile::tempdir().unwrap();
+        let c = Connection::open(dir.path().join("opentern.db")).unwrap();
+        for sql in &MIGRATIONS[..4] {
+            c.execute_batch(sql).unwrap();
+        }
+        c.pragma_update(None, "user_version", 4).unwrap();
+        c.execute("INSERT INTO alert_log VALUES (12, 7, 99, 'original')", [])
+            .unwrap();
+        drop(c);
+        let mut store = crate::Store::open(dir.path()).unwrap();
+        assert_eq!(store.alert_log_entries(1), vec![(12, "original".into())]);
+        assert!(
+            store.unread_alert_log_ids().is_empty(),
+            "pre-upgrade history starts read"
+        );
+        store.clear_alert_log().unwrap();
+        assert!(store.log_alert(7, 100, "next").unwrap() > 12);
+    }
 
     #[test]
     fn migrates_fresh_and_reopens() {

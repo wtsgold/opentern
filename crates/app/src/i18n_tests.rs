@@ -607,6 +607,34 @@ fn system_tags_find_the_closest_language() {
     }
 }
 
+#[test]
+fn user_chinese_text_has_glyphs_in_all_interface_and_code_fonts() {
+    let text = "顶 底 頂 螺纹钢 龘 繁體 股票 自定义警报 沪深 新闻 測試 中文策略.py";
+    for font in crate::theme::FONTS {
+        let ctx = egui::Context::default();
+        crate::theme::install_fonts(&ctx, font.name);
+        let mut out = ctx.run_ui(Default::default(), |ui| {
+            for id in [
+                crate::theme::regular(13.0),
+                crate::theme::medium(13.0),
+                crate::theme::semibold(13.0),
+                crate::theme::display(13.0),
+                egui::FontId::monospace(13.0),
+                egui::FontId::new(13.0, crate::theme::preview_family(font.name)),
+            ] {
+                for ch in text.chars() {
+                    assert!(
+                        ui.fonts_mut(|f| f.has_glyph(&id, ch)),
+                        "{}: {id:?} lacks {ch}",
+                        font.name
+                    );
+                }
+            }
+        });
+        out.textures_delta.clear();
+    }
+}
+
 /// A stored message finds its own template, and puts its values back as
 /// they were.
 #[test]

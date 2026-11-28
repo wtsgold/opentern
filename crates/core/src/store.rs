@@ -284,16 +284,60 @@ impl Store {
     }
 
     /// Records a fired alert; the log keeps the latest 2,000.
-    pub fn log_alert(&mut self, alert_id: i64, time: i64, json: &str) -> Result<()> {
+    pub fn log_alert(&mut self, alert_id: i64, time: i64, json: &str) -> Result<i64> {
         self.conn.execute(
-            "INSERT INTO alert_log (alert_id, time, json) VALUES (?1, ?2, ?3)",
+            "INSERT INTO alert_log (alert_id, time, json, is_read) VALUES (?1, ?2, ?3, 0)",
             params![alert_id, time, json],
         )?;
+        let id = self.conn.last_insert_rowid();
         self.conn.execute(
             "DELETE FROM alert_log WHERE id NOT IN (SELECT id FROM alert_log ORDER BY id DESC LIMIT 2000)",
             [],
         )?;
+        Ok(id)
+    }
+
+    /// Delivery receipts update one occurrence, even when two alerts fire
+    /// in the same millisecond. A cleared/pruned record is never recreated.
+    pub fn update_alert_log(&mut self, id: i64, json: &str) -> Result<()> {
+        self.conn
+            .execute("UPDATE alert_log SET json = ?2 WHERE id = ?1", params![id, json])?;
         Ok(())
+    }
+
+    pub fn unread_alert_log_ids(&self) -> Vec<i64> {
+        let Ok(mut st) = self.conn.prepare("SELECT id FROM alert_log WHERE is_read = 0") else {
+            return Vec::new();
+        };
+        st.query_map([], |r| r.get(0))
+            .map(|rows| rows.flatten().collect())
+            .unwrap_or_default()
+    }
+
+    /// Only an occurrence actually viewed is marked read. Receipt updates
+    /// never change this state, including a late receipt after a log clear.
+    pub fn mark_alert_log_read(&mut self, ids: &[i64]) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        {
+            let mut st = tx.prepare("UPDATE alert_log SET is_read = 1 WHERE id = ?1 AND is_read = 0")?;
+            for id in ids {
+                st.execute(params![id])?;
+            }
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    pub fn alert_log_entries(&self, limit: usize) -> Vec<(i64, String)> {
+        let Ok(mut st) = self
+            .conn
+            .prepare("SELECT id, json FROM alert_log ORDER BY id DESC LIMIT ?1")
+        else {
+            return Vec::new();
+        };
+        st.query_map(params![limit as i64], |r| Ok((r.get(0)?, r.get(1)?)))
+            .map(|rows| rows.flatten().collect())
+            .unwrap_or_default()
     }
 
     /// The alert log as (alert id, time, JSON), newest first.
@@ -524,6 +568,44 @@ mod tests {
 #[cfg(test)]
 mod alert_tests {
     use super::*;
+
+    #[test]
+    fn unread_occurrences_survive_reopen_and_receipts_do_not_reset_read_state() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut store = Store::open(dir.path()).unwrap();
+        let first = store.log_alert(1, 100, "first").unwrap();
+        let second = store.log_alert(1, 100, "second").unwrap();
+        store.mark_alert_log_read(&[first]).unwrap();
+        store.update_alert_log(first, "delivery failed").unwrap();
+        drop(store);
+        let mut store = Store::open(dir.path()).unwrap();
+        assert_eq!(store.unread_alert_log_ids(), vec![second]);
+        assert_eq!(store.alert_log_entries(2).len(), 2);
+        store.clear_alert_log().unwrap();
+        store.update_alert_log(second, "late receipt").unwrap();
+        assert!(store.unread_alert_log_ids().is_empty());
+        let next = store.log_alert(1, 101, "new").unwrap();
+        store.mark_alert_log_read(&[second]).unwrap();
+        assert_eq!(store.unread_alert_log_ids(), vec![next]);
+    }
+
+    #[test]
+    fn delivery_receipts_target_one_occurrence_and_never_reuse_cleared_ids() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut s = Store::open(dir.path()).unwrap();
+        let first = s.log_alert(1, 123, "pending first").unwrap();
+        let second = s.log_alert(1, 123, "pending second").unwrap();
+        s.update_alert_log(first, "failed first").unwrap();
+        assert_eq!(
+            s.alert_log_entries(10),
+            vec![(second, "pending second".into()), (first, "failed first".into())]
+        );
+        s.clear_alert_log().unwrap();
+        let third = s.log_alert(1, 123, "new occurrence").unwrap();
+        assert!(third > second);
+        s.update_alert_log(first, "late receipt").unwrap();
+        assert_eq!(s.alert_log_entries(10), vec![(third, "new occurrence".into())]);
+    }
 
     #[test]
     fn alerts_and_their_log_persist() {

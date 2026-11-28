@@ -87,6 +87,10 @@ def main():
         "Noto Sans Devanagari, Noto Sans JP, Noto Sans SC, subset (SIL Open Font License 1.1)",
         (fonts / "i18n" / "OFL.txt").read_text(),
     )
+    section(
+        "Complete Noto Sans CJK SC fallback (SIL Open Font License 1.1)",
+        (fonts / "i18n" / "NotoSansCJK-LICENSE.txt").read_text(encoding="utf-8"),
+    )
     reg = pathlib.Path(next(p for p in meta["packages"] if p.get("source"))["manifest_path"]).parents[1]
     egui_fonts = sorted(reg.glob("epaint_default_fonts-*/fonts"))
     if egui_fonts:

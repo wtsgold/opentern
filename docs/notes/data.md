@@ -3,6 +3,14 @@
 Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current: update it in the same commit as the code.
 
 ## How data flows
+Crypto search has an exchange selector (all, Binance, Coinbase, Bybit, OKX,
+Kraken). It sends `CRYPTO:<query>` or `EXCHANGE:<query>`; an empty term browses
+the full cached catalogue, and crypto browsing bypasses recent picks. Search no
+longer truncates results before the UI applies asset filters. Offscreen rows skip
+painting. Exchange catalogue downloads run independently and publish each success
+immediately; the open search reruns on catalogue updates. Demo mode is labelled in
+the crypto results and keeps its synthetic, offline catalogue.
+
 `App` sends `Request::Open { chart, symbol, tf }` → the hub starts a session thread: cache →
 publish → network tail → publish → stream (Binance WS / Yahoo poll / demo / formula legs),
 reconnecting with backoff; `More` loads older history (cache first). Events come back over

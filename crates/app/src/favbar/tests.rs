@@ -243,6 +243,63 @@ fn it_shows_only_over_the_charts() {
 }
 
 #[test]
+fn chart_tabs_do_not_leave_a_floating_bar_over_a_tiny_chart_remainder() {
+    let mut d = with_bar("fav-short-chart-tabs", &FIVE);
+    let original_chart = d.app.chart.id;
+    for height in [62.0, 70.0, 88.0, 95.0] {
+        let t = d.app.t();
+        let app = &mut d.app;
+        let mut output = d.ctx.run_ui(
+            egui::RawInput {
+                screen_rect: Some(Rect::from_min_size(Pos2::ZERO, vec2(600.0, height))),
+                ..Default::default()
+            },
+            |ui| {
+                app.chart_grid(ui, &t);
+                app.favorite_toolbar(ui.ctx());
+            },
+        );
+        output.textures_delta.clear();
+        assert_eq!(
+            d.app.grid_rect,
+            Rect::NOTHING,
+            "only the tab strip fits at height {height}"
+        );
+        assert_eq!(bar(&d), Rect::NOTHING, "no toolbar over an undrawn chart");
+        assert_eq!(d.app.chart.id, original_chart);
+    }
+    // Space returns after the panel animation/window resize: both the
+    // original chart and its floating toolbar must come back.
+    settle(&mut d);
+    assert!(d.app.grid_rect.is_positive());
+    assert!(bar(&d).is_positive());
+    assert_eq!(d.app.chart.id, original_chart);
+}
+
+#[test]
+fn small_windows_keep_the_active_chart_when_a_saved_grid_cannot_fit() {
+    use crate::multi::Grid;
+    let mut d = with_bar("fav-small-grid", &FIVE);
+    d.app.set_grid(Grid::ThreeRows);
+    d.app.activate(2);
+    d.screen = vec2(700.0, 400.0);
+    d.app.layout.tab = Some(Tab::Report);
+    d.app.layout.panel_h = 140.0;
+    settle(&mut d);
+    assert_eq!(d.app.multi.grid, Grid::ThreeRows);
+    assert_eq!(d.app.chart_count(), 3);
+    assert_eq!(d.app.active, 2);
+    assert!(d.app.chart_ui.main_rect.height() > 0.0);
+    assert_eq!(d.app.panics, 0);
+    d.screen = vec2(1400.0, 900.0);
+    settle(&mut d);
+    assert_eq!(d.app.multi.grid, Grid::ThreeRows);
+    assert_eq!(d.app.chart_count(), 3);
+    assert_eq!(d.app.active, 2);
+    assert!(bar(&d).is_positive());
+}
+
+#[test]
 fn snapshots_leave_it_out() {
     let mut d = with_bar("fav-snap", &FIVE);
     d.app.take_snapshot(crate::snapshot::Snap::Save);

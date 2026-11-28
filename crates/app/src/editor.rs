@@ -1076,6 +1076,10 @@ impl App {
         egui::Popup::menu(&more).show(|ui| {
             ui.set_width(220.0);
             ui.spacing_mut().item_spacing.y = 1.0;
+            if w::menu_item(ui, t, Some(ph::FOLDER_PLUS), tr("Choose a scripts folder"), "", false).clicked() {
+                self.choose_scripts_folder();
+                ui.close();
+            }
             if w::menu_item(ui, t, Some(ph::FOLDER_OPEN), tr("Open the scripts folder"), "", false).clicked() {
                 let dir = self.scripts_dir();
                 let _ = std::fs::create_dir_all(&dir);

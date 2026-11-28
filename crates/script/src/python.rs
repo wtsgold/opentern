@@ -139,6 +139,10 @@ impl Process {
     fn spawn(python: &str, runner: &Path, script: &Path) -> std::io::Result<Process> {
         let mut child = Command::new(python)
             .arg("-u")
+            // Rust writes UTF-8 JSON; Windows' legacy pipe code page
+            // must not reinterpret Chinese inputs, names or log text.
+            .arg("-X")
+            .arg("utf8")
             .arg(runner)
             .arg(script)
             .stdin(Stdio::piped())
@@ -491,6 +495,25 @@ mod tests {
         assert_eq!(meta.props["initial_capital"], 1000.0);
         assert!(!out.intents.is_empty());
         assert_eq!(out.intents[0]["type"], "entry");
+    }
+
+    #[test]
+    fn chinese_paths_inputs_names_and_printed_text_round_trip() {
+        if interpreter().is_none() {
+            return;
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let script = dir.path().join("中文指标.py");
+        std::fs::write(&script,
+            "from opentern import *\nindicator('螺纹钢策略')\nname = input.string('默认', '名称')\ndef compute(bars):\n    assert name == '繁體測試', repr(name)\n    print(name)\n    plot(bars.close, '收盘价')\n").unwrap();
+        let mut r = Runner::start(script, dir.path().join("中文SDK"), Arc::new(|| {}));
+        r.run(bars(5), serde_json::json!({"名称": "繁體測試"}));
+        let Event::Output { meta, out, .. } = wait(&r, |e| matches!(e, Event::Output { .. })) else {
+            unreachable!()
+        };
+        assert_eq!(meta.name, "螺纹钢策略");
+        assert_eq!(meta.inputs[0].title, "名称");
+        assert_eq!(out.plots[0].title, "收盘价");
     }
 
     /// Runs a script once on `n` bars.

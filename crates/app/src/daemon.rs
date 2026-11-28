@@ -53,6 +53,10 @@ fn held(dir: &Path, name: &str) -> bool {
     }
 }
 
+pub(crate) fn is_running(dir: &Path) -> bool {
+    held(dir, DAEMON_LOCK)
+}
+
 /// The app's side: holds `app.lock` for as long as it runs, after the
 /// background process (if any) has stepped down. `None` when another
 /// window already has this workspace open.
@@ -213,7 +217,7 @@ pub fn run(dir: PathBuf, demo: bool) -> i32 {
             let _ = store.set_value(FIRED_AWAY, &fired_away.to_string());
         }
     }
-    alerts.flush();
+    alerts.flush(&mut store);
     drop(lock);
     0
 }

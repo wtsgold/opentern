@@ -11,6 +11,9 @@ use opentern_pine::PineStudy;
 use opentern_series::study::{Inputs, Instance, sessions};
 use std::collections::HashMap;
 use std::path::PathBuf;
+use std::time::{Duration, Instant, SystemTime};
+
+const RECHECK: Duration = Duration::from_secs(2);
 
 /// What an alert sees now.
 pub enum Probe {
@@ -19,6 +22,10 @@ pub enum Probe {
     /// Script alerts: every (bar time, message, alertcondition title) the
     /// script raised, and the forming bar's time.
     Script(Vec<(i64, String, String)>, i64),
+    /// The first successful evaluation after rebuilding a study: history
+    /// seeds the deduplication set and must never be delivered as new.
+    ScriptReset(Vec<(i64, String, String)>, i64),
+    Failed(String),
     /// Not known yet (no bars, or the study failed).
     Nothing,
 }
@@ -40,6 +47,10 @@ struct Run {
     version: u64,
     resets: u64,
     error: Option<String>,
+    checked: Instant,
+    source: Option<(Option<SystemTime>, u64)>,
+    retry: Option<Instant>,
+    fresh: bool,
 }
 
 pub struct Watcher {
@@ -51,6 +62,18 @@ pub struct Watcher {
 /// The data an alert needs: its symbol on its interval.
 fn feed_key(a: &Alert) -> String {
     format!("{}|{}", a.symbol, a.tf)
+}
+
+fn script_stamp(scripts: &std::path::Path, id: &str) -> Option<(Option<SystemTime>, u64)> {
+    if opentern_series::builtins::by_id(id).is_some() {
+        return None;
+    }
+    let file = id.split_once(':').map_or(id, |(_, file)| file);
+    if !opentern_core::transfer::stays_inside(file) {
+        return None;
+    }
+    let metadata = std::fs::metadata(scripts.join(file)).ok()?;
+    Some((metadata.modified().ok(), metadata.len()))
 }
 
 impl Watcher {
@@ -175,7 +198,9 @@ impl Watcher {
             Condition::Plot { plot, value, .. } => {
                 let (plot, value) = (*plot, *value);
                 let Some(inst) = self.run(a) else {
-                    return Probe::Nothing;
+                    return self
+                        .error(a.id)
+                        .map_or(Probe::Nothing, |e| Probe::Failed(e.to_string()));
                 };
                 match inst.out.plots.get(plot).and_then(|p| p.last()) {
                     Some(v) => Probe::Values(*v, value.unwrap_or(price), bucket),
@@ -184,9 +209,18 @@ impl Watcher {
             }
             Condition::Script { .. } => {
                 let Some(inst) = self.run(a) else {
+                    return self
+                        .error(a.id)
+                        .map_or(Probe::Nothing, |e| Probe::Failed(e.to_string()));
+                };
+                let Some(list) = script_alerts(inst) else {
                     return Probe::Nothing;
                 };
-                script_alerts(inst).map_or(Probe::Nothing, |list| Probe::Script(list, bucket))
+                if self.runs.get_mut(&a.id).is_some_and(|r| std::mem::take(&mut r.fresh)) {
+                    Probe::ScriptReset(list, bucket)
+                } else {
+                    Probe::Script(list, bucket)
+                }
             }
         }
     }
@@ -198,7 +232,15 @@ impl Watcher {
         let fk = feed_key(a);
         let f = self.feeds.get(&fk)?;
         let key = format!("{fk}|{}|{}", spec.id, spec.inputs);
-        let stale = self.runs.get(&a.id).is_none_or(|r| r.key != key);
+        let now = Instant::now();
+        let mut stale = self.runs.get(&a.id).is_none_or(|r| r.key != key);
+        if let Some(r) = self.runs.get_mut(&a.id) {
+            if now.duration_since(r.checked) >= RECHECK {
+                r.checked = now;
+                stale |= script_stamp(&self.scripts, &spec.id) != r.source;
+            }
+            stale |= r.retry.is_some_and(|retry| now >= retry);
+        }
         if stale {
             let built = build(&self.scripts, &spec.id, &spec.inputs, &f.symbol);
             let (inst, error) = match built {
@@ -215,6 +257,10 @@ impl Watcher {
                     inst,
                     version: 0,
                     resets: u64::MAX,
+                    checked: now,
+                    source: script_stamp(&self.scripts, &spec.id),
+                    retry: error.as_ref().map(|_| now + RECHECK),
+                    fresh: true,
                     error,
                 },
             );
@@ -232,7 +278,14 @@ impl Watcher {
             r.version = f.version;
             r.resets = f.resets;
         }
-        r.inst.as_ref()
+        let error = study_error(inst);
+        if error.is_some() && r.error.is_none() {
+            r.retry = Some(now + RECHECK);
+        } else if error.is_none() {
+            r.retry = None;
+        }
+        r.error = error;
+        if r.error.is_some() { None } else { r.inst.as_ref() }
     }
 }
 
@@ -248,6 +301,17 @@ fn build(scripts: &std::path::Path, id: &str, inputs: &serde_json::Value, sym: &
     let file = id.split_once(':').map(|(_, f)| f).unwrap_or(id);
     let inputs = inputs.unwrap_or_default();
     crate::pine_host::instance_for_file(scripts, file, sym, &inputs)
+}
+
+pub fn study_error(inst: &Instance) -> Option<String> {
+    let st = inst.latest_state()?;
+    if let Some(p) = st.downcast_ref::<PineStudy>() {
+        p.error().map(ToString::to_string)
+    } else {
+        st.downcast_ref::<opentern_script::ScriptStudy>()?
+            .error()
+            .map(ToString::to_string)
+    }
 }
 
 /// Every alert a script raised so far, from any language.
@@ -341,5 +405,185 @@ mod tests {
         // Dropping the alert closes the session.
         w.sync(std::iter::empty(), &|r| sent.borrow_mut().push(r));
         assert!(matches!(sent.borrow().last(), Some(Request::Close { .. })));
+    }
+
+    #[test]
+    fn off_chart_scripts_retry_failures_and_reload_successful_edits() {
+        let dir = std::env::temp_dir().join(format!(
+            "opentern-alert-script-recovery-{}-{}",
+            std::process::id(),
+            SystemTime::now()
+                .duration_since(SystemTime::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("recovery.pine");
+        let mut w = Watcher::new(dir.clone());
+        let a = Alert {
+            id: 17,
+            symbol: "BINANCE:BTCUSDT".into(),
+            tf: "1m".into(),
+            condition: Condition::Plot {
+                uid: 1,
+                study: "Recovery".into(),
+                plot: 0,
+                title: "Value".into(),
+                op: Op::Crossing,
+                value: Some(0.0),
+            },
+            study_spec: Some(StudySpec {
+                id: "pine:recovery.pine".into(),
+                inputs: serde_json::Value::Null,
+            }),
+            ..Alert::default()
+        };
+        let symbol = Symbol::bare(&a.symbol);
+        w.feeds.insert(
+            feed_key(&a),
+            Feed {
+                session: 1,
+                symbol,
+                tf: Timeframe::parse(&a.tf).unwrap(),
+                bars: vec![bar(0, 100.0), bar(60_000, 101.0)],
+                version: 1,
+                resets: 1,
+            },
+        );
+        assert!(
+            matches!(w.probe(&a, 0), Probe::Failed(_)),
+            "a missing script must report its error"
+        );
+        let retry = w.runs[&a.id].retry;
+        assert!(retry.is_some());
+        assert!(w.runs[&a.id].inst.is_none());
+        std::fs::write(&file, "//@version=5\nindicator(\"Recovery\")\nplot(close)\n").unwrap();
+        assert!(
+            matches!(w.probe(&a, 0), Probe::Failed(_)),
+            "a frame must not rebuild during backoff"
+        );
+        assert_eq!(w.runs[&a.id].retry, retry);
+        // Advance the retry deadline without sleeping or relying on wall-clock timing.
+        w.runs.get_mut(&a.id).unwrap().retry = Some(Instant::now() - RECHECK);
+        let Probe::Values(value, _, _) = w.probe(&a, 0) else {
+            panic!("fixed script did not recover")
+        };
+        assert_eq!(value, 101.0);
+        assert!(w.runs[&a.id].error.is_none());
+
+        std::fs::write(
+            &file,
+            "//@version=5\nindicator(\"Recovery\")\nplot(close)\nruntime.error(\"broken at runtime\")\n",
+        )
+        .unwrap();
+        w.runs.get_mut(&a.id).unwrap().checked = Instant::now() - RECHECK;
+        assert!(
+            matches!(w.probe(&a, 0), Probe::Failed(_)),
+            "runtime errors must also be reported"
+        );
+        assert!(w.runs[&a.id].inst.is_some(), "the failure happened after compilation");
+        assert!(w.runs[&a.id].retry.is_some());
+        std::fs::write(&file, "//@version=5\nindicator(\"Recovery\")\nplot(close * 2)\n").unwrap();
+        w.runs.get_mut(&a.id).unwrap().retry = Some(Instant::now() - RECHECK);
+        let Probe::Values(value, _, _) = w.probe(&a, 0) else {
+            panic!("runtime failure did not recover")
+        };
+        assert_eq!(value, 202.0);
+
+        // A successful script reloads too; a different length makes this
+        // deterministic even on filesystems with coarse modification times.
+        std::fs::write(&file, "//@version=5\nindicator(\"Recovery\")\nplot(close * 30)\n").unwrap();
+        w.runs.get_mut(&a.id).unwrap().checked = Instant::now() - RECHECK;
+        let Probe::Values(value, _, _) = w.probe(&a, 0) else {
+            panic!("successful script edit did not reload")
+        };
+        assert_eq!(value, 3030.0);
+        std::fs::remove_file(file).unwrap();
+        std::fs::remove_dir(dir).unwrap();
+    }
+
+    #[test]
+    fn reloading_script_messages_seeds_history_and_preserves_the_next_bar_close() {
+        use opentern_engine::alerts::Freq;
+        for (mode, freq, expected) in [
+            ("intrabar", Freq::OncePerBar, "revised 2"),
+            ("close", Freq::OncePerBarClose, "revised 1"),
+        ] {
+            let dir = std::env::temp_dir().join(format!(
+                "opentern-alert-script-baseline-{mode}-{}-{}",
+                std::process::id(),
+                SystemTime::now()
+                    .duration_since(SystemTime::UNIX_EPOCH)
+                    .unwrap()
+                    .as_nanos()
+            ));
+            let mut store = opentern_core::Store::open(&dir).unwrap();
+            let file = dir.join("messages.pine");
+            std::fs::write(
+                &file,
+                "//@version=5\nindicator(\"Messages\")\nplot(close)\nalert(\"old \" + str.tostring(bar_index))\n",
+            )
+            .unwrap();
+            let mut alerts = crate::alerts::Alerts::load(&store, dir.clone());
+            alerts.save(
+                &mut store,
+                Alert {
+                    symbol: "BINANCE:BTCUSDT".into(),
+                    tf: "1m".into(),
+                    freq,
+                    notify: false,
+                    condition: Condition::Script {
+                        uid: 1,
+                        study: "Messages".into(),
+                        title: None,
+                    },
+                    study_spec: Some(StudySpec {
+                        id: "pine:messages.pine".into(),
+                        inputs: serde_json::Value::Null,
+                    }),
+                    ..Alert::default()
+                },
+            );
+            let a = alerts.list[0].0.clone();
+            alerts.watcher.feeds.insert(
+                feed_key(&a),
+                Feed {
+                    session: 1,
+                    symbol: Symbol::bare(&a.symbol),
+                    tf: Timeframe::parse(&a.tf).unwrap(),
+                    bars: vec![bar(0, 100.0), bar(60_000, 101.0)],
+                    version: 1,
+                    resets: 1,
+                },
+            );
+            assert!(alerts.evaluate(&mut store, |a, w, now| w.probe(a, now)).is_empty());
+            assert!(alerts.evaluate(&mut store, |a, w, now| w.probe(a, now)).is_empty());
+            std::fs::write(
+                &file,
+                "//@version=5\nindicator(\"Messages\")\nplot(close)\nalert(\"revised \" + str.tostring(bar_index))\n",
+            )
+            .unwrap();
+            alerts.watcher.runs.get_mut(&a.id).unwrap().checked = Instant::now() - RECHECK;
+            assert!(
+                alerts.evaluate(&mut store, |a, w, now| w.probe(a, now)).is_empty(),
+                "{mode}: rebuilt history was replayed"
+            );
+            assert!(alerts.evaluate(&mut store, |a, w, now| w.probe(a, now)).is_empty());
+            alerts.watcher.apply(Event::Tick {
+                chart: 1,
+                bar: bar(120_000, 102.0),
+            });
+            let fired = alerts.evaluate(&mut store, |a, w, now| w.probe(a, now));
+            assert_eq!(fired.len(), 1, "{mode}: expected only the new eligible bar");
+            assert_eq!(fired[0].1, expected, "{mode}: wrong bar was delivered");
+            assert!(
+                alerts.evaluate(&mut store, |a, w, now| w.probe(a, now)).is_empty(),
+                "{mode}: eligible bar fired twice"
+            );
+            alerts.flush(&mut store);
+            drop(alerts);
+            drop(store);
+            std::fs::remove_dir_all(dir).unwrap();
+        }
     }
 }

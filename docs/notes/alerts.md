@@ -3,6 +3,35 @@
 Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current: update it in the same commit as the code.
 
 ## Phase 8 (done): alerts
+- Unread state belongs to each occurrence (`alert_log.is_read`, DB v6), separately
+  from delivery status. Pre-upgrade history starts read; new records, including
+  failures and daemon events, start unread. UI caches the retained 2,000 records
+  and unread IDs. Red counts appear on the Alerts rail icon and Messages tab;
+  only visible card previews in a focused, unobscured window become read.
+  Search-filtered and off-screen rows stay unread; receipt updates do not reset
+  reading. Clear/prune removes the corresponding unread state too.
+- Message history is also beside the Alerts list in the right widget. Search
+  includes symbol, timeframe, message, status and channel errors. Each occurrence
+  snapshots its timeframe and records per-channel delivery receipts, completion
+  time and safe failure reasons. Success means the OS/server accepted delivery;
+  it does not prove a person read the message. In-app-only alerts are recorded too.
+- `alert_delivery.rs` owns bounded network requests and receipt classification.
+  The alert form shows Telegram token/chat-ID examples, bot setup steps and the
+  direct-delivery/Webhook distinction. Message guidance lists supported template
+  variables and explains that script-supplied messages take precedence; scripts
+  with a Telegram Webhook JSON mode should disable it for direct plain-text sends.
+  Telegram tokens accept the raw BotFather value or one leading `bot` prefix
+  (including surrounding whitespace), normalized both before keychain saves and
+  when sending older saved values. Malformed tokens are rejected locally with a
+  credential-free message. Telegram HTTP and API failures share safe per-code
+  reasons, including a bot-token hint for 404. Tests use synthetic tokens only.
+  UI polls while receipts are pending; UI and daemon flush receipts before closing.
+  SQLite migration v5 preserves history and gives occurrences AUTOINCREMENT IDs,
+  so clearing history cannot let a late receipt overwrite a new event. Existing
+  events without receipts/timeframes show Not recorded; interrupted sends show
+  Unknown instead of claiming success. Repeated evaluation errors are logged once
+  until the alert recovers or the error changes. Missing channel configuration is
+  a failure, not a silent skip. Test/headless runs never send external messages.
 - `opentern_engine::alerts`: `Alert` (price / drawn line / study plot / script),
   `Op` (crossing, up, down, greater, less), `Freq` (only once, once per bar, once per bar
   close, every time ≤ 1/s), `Watch::feed` (pure, tested). DB v4: `alerts`, `alert_log`

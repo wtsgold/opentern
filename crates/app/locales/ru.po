@@ -16,10 +16,6 @@ msgstr " Чем помочь?"
 msgid " · opens {0}"
 msgstr " · откроется {0}"
 
-#, message
-msgid "\"{0}\" isn't an email address."
-msgstr "«{0}» — не адрес почты."
-
 msgid "% of equity"
 msgstr "% капитала"
 
@@ -150,6 +146,9 @@ msgstr "Полная проверка движка Pine и других язык
 msgid "A market order has no price to move."
 msgstr "У рыночной заявки нет цены, которую можно сдвинуть."
 
+msgid "A message supplied by the script takes precedence over this field. For plain Telegram text, turn off the script's Telegram Webhook JSON mode if available."
+msgstr ""
+
 msgid "A new agent panel"
 msgstr "Новая панель агентов"
 
@@ -256,6 +255,9 @@ msgstr "Активно"
 msgid "Add a strategy to the chart first. A strategy is a script that starts with strategy(…)."
 msgstr "Сначала добавьте стратегию на график. Стратегия — это скрипт, который начинается с strategy(…)."
 
+msgid "Add chart"
+msgstr ""
+
 msgid "Add filter"
 msgstr "Добавить фильтр"
 
@@ -321,6 +323,10 @@ msgstr "Панель агента"
 msgid "Alert"
 msgstr "Оповещение"
 
+#, message
+msgid "Alert evaluation failed"
+msgstr ""
+
 msgid "Alerts"
 msgstr "Оповещения"
 
@@ -345,6 +351,9 @@ msgstr "День поминовения усопших"
 
 msgid "All caught up"
 msgstr "Всё прочитано"
+
+msgid "All exchanges"
+msgstr ""
 
 msgid "All sectors (Esc)"
 msgstr "Все секторы (Esc)"
@@ -1008,6 +1017,9 @@ msgstr "Закрыть"
 msgid "Close ({0})"
 msgstr "Закрыть ({0})"
 
+msgid "Close chart"
+msgstr ""
+
 msgid "Closed"
 msgstr "Закрыто"
 
@@ -1134,6 +1146,10 @@ msgstr "Праздник Тела Христова"
 msgid "Costs"
 msgstr "Издержки"
 
+#, message
+msgid "Could not connect to SMTP. Check the server address, port and network."
+msgstr ""
+
 msgid "Couldn't check for updates right now. Try again later."
 msgstr "Сейчас не удалось проверить обновления. Попробуйте позже."
 
@@ -1198,10 +1214,6 @@ msgstr "Yahoo недоступен."
 #, message
 msgid "Couldn't reach the data service."
 msgstr "Служба данных недоступна."
-
-#, message
-msgid "Couldn't reach {0}: {err}"
-msgstr "{0} недоступен: {err}"
 
 #, message
 msgid "Couldn't read {0}: {e}"
@@ -1438,6 +1450,13 @@ msgstr "{0}: удалено."
 msgid "Deleted {f}."
 msgstr "{f}: удалено."
 
+#, message
+msgid "Delivery is disabled in this session."
+msgstr ""
+
+msgid "Demo data"
+msgstr ""
+
 msgid "Deny"
 msgstr "Отклонить"
 
@@ -1446,6 +1465,9 @@ msgstr "Глубина"
 
 msgid "Depth of market"
 msgstr "Стакан заявок"
+
+msgid "Desktop notification"
+msgstr ""
 
 msgid "Detrended Price Oscillator"
 msgstr "Осциллятор цены без тренда"
@@ -1660,6 +1682,10 @@ msgstr "Эллипс"
 msgid "Email"
 msgstr "Почта"
 
+#, message
+msgid "Email server, login or recipient is missing."
+msgstr ""
+
 msgid "Emperor Naruhito's Birthday"
 msgstr "День рождения императора Нарухито"
 
@@ -1729,6 +1755,9 @@ msgstr ""
 
 msgid "Europe"
 msgstr "Европа"
+
+msgid "Evaluation"
+msgstr ""
 
 msgid "Even trades"
 msgstr "Нулевые сделки"
@@ -1818,6 +1847,9 @@ msgstr "Очень высокое"
 msgid "Factor"
 msgstr "Фактор"
 
+msgid "Failed"
+msgstr ""
+
 msgid "Family Day"
 msgstr "День семьи"
 
@@ -1875,6 +1907,9 @@ msgstr "Фильтр"
 #, message
 msgid "Find files: {0}"
 msgstr "Найти файлы: {0}"
+
+msgid "First open your bot in Telegram and press Start. For a group, add the bot and allow it to send messages."
+msgstr ""
 
 msgid "Fisher"
 msgstr "Фишер"
@@ -2180,6 +2215,9 @@ msgstr "В отдельной панели ниже"
 msgid "In your agent's own colours, with usage limits a click away and a slider for how hard it thinks."
 msgstr "В цветах вашего агента, с лимитами использования в один клик и ползунком глубины размышлений."
 
+msgid "In-app message"
+msgstr ""
+
 msgid "In-sample P&L"
 msgstr "P&L в выборке"
 
@@ -2248,6 +2286,9 @@ msgstr ""
 
 msgid "Interval"
 msgstr "Интервал"
+
+msgid "Invalid Telegram bot token. Paste the token from @BotFather."
+msgstr ""
 
 #, message
 msgid "It ended with code {n}."
@@ -2383,6 +2424,9 @@ msgstr "Последняя"
 #, message
 msgid "Last rebalanced {0}."
 msgstr "Последняя ребалансировка: {0}."
+
+msgid "Layout"
+msgstr ""
 
 msgid "Layout {n}"
 msgstr "Макет {n}"
@@ -2825,6 +2869,9 @@ msgstr "Макс. значение"
 msgid "Maximize"
 msgstr "Максимизировать"
 
+msgid "Maximize chart"
+msgstr ""
+
 msgid "Maximize panel"
 msgstr "Развернуть панель"
 
@@ -2869,6 +2916,9 @@ msgstr "Объединить"
 
 msgid "Message"
 msgstr "Сообщение"
+
+msgid "Messages"
+msgstr ""
 
 msgid "Method"
 msgstr "Метод"
@@ -3010,6 +3060,9 @@ msgstr "Множитель 3"
 msgid "Municipal Corporation Elections (Maharashtra)"
 msgstr "Муниципальные выборы (Махараштра)"
 
+msgid "My indicators"
+msgstr ""
+
 msgid "My plan includes SIP"
 msgstr "Мой тариф включает SIP"
 
@@ -3129,6 +3182,17 @@ msgstr "Следующая ребалансировка {0} (1 апреля и 1
 msgid "Nine languages besides English. It follows your system's; pick another in Settings → General → Language."
 msgstr "Девять языков помимо английского. Язык берётся из системы; другой можно выбрать в разделе Настройки → Общие → Язык."
 
+#, message
+msgid "No Telegram bot token is saved in the keychain."
+msgstr ""
+
+#, message
+msgid "No Telegram chat ID is configured."
+msgstr ""
+
+msgid "No alert messages yet"
+msgstr ""
+
 msgid "No alerts yet"
 msgstr "Оповещений пока нет"
 
@@ -3155,6 +3219,10 @@ msgstr "Для этого рынка нет фундаментальных да�
 msgid "No daily history for this symbol."
 msgstr "Нет дневной истории по этому символу."
 
+#, message
+msgid "No email password is saved in the keychain."
+msgstr ""
+
 msgid "No favorites yet"
 msgstr "Избранного пока нет"
 
@@ -3171,6 +3239,9 @@ msgstr "Новостей сейчас нет."
 msgid "No holidays in the next four months."
 msgstr "В ближайшие четыре месяца праздников нет."
 
+msgid "No indicator files"
+msgstr ""
+
 msgid "No indices yet"
 msgstr "Индексов пока нет"
 
@@ -3179,6 +3250,9 @@ msgstr "Списки не найдены"
 
 msgid "No matches"
 msgstr "Ничего не найдено"
+
+msgid "No matching messages"
+msgstr ""
 
 msgid "No monthly history"
 msgstr "Нет месячной истории"
@@ -3264,6 +3338,12 @@ msgstr "Недостаточно средств для этой заявки."
 msgid "Not installed"
 msgstr "Не установлено"
 
+msgid "Not recorded"
+msgstr ""
+
+msgid "Not sent"
+msgstr ""
+
 msgid "Not yet tried with a real account. Compare its prices with another source before relying on them."
 msgstr "Ещё не проверено на реальном счёте. Сверьте цены с другим источником, прежде чем полагаться на них."
 
@@ -3272,9 +3352,6 @@ msgstr "Пока ничего не определено."
 
 msgid "Nothing found"
 msgstr "Ничего не найдено"
-
-msgid "Nothing has fired yet"
-msgstr "Пока ничего не сработало"
 
 msgid "Nothing matches"
 msgstr "Ничего не найдено"
@@ -3601,6 +3678,9 @@ msgstr "Параллельный канал"
 msgid "Paris"
 msgstr "Париж"
 
+msgid "Partially failed"
+msgstr ""
+
 msgid "Password"
 msgstr "Пароль"
 
@@ -3609,6 +3689,9 @@ msgstr "Вставить изображение"
 
 msgid "Paste it anywhere."
 msgstr "Вставьте его куда угодно."
+
+msgid "Paste the complete token from @BotFather, e.g. 123456789:ABC_example. The bot prefix is optional. Do not paste an API URL."
+msgstr ""
 
 msgid "Paste the email password (an app password), or turn email off."
 msgstr "Вставьте пароль почты (пароль приложения) или отключите почту."
@@ -3812,6 +3895,9 @@ msgstr "Цены"
 
 msgid "Prices since {0}"
 msgstr "Цены с {0}"
+
+msgid "Private chat: numeric ID. Group: negative ID, e.g. -1001234567890. Keep the minus sign."
+msgstr ""
 
 msgid "Profit"
 msgstr "Прибыль"
@@ -4124,6 +4210,9 @@ msgstr "День почитания пожилых"
 msgid "Restart Opentern"
 msgstr "Перезапустить Opentern"
 
+msgid "Restore chart layout"
+msgstr ""
+
 msgid "Restore factory defaults"
 msgstr "Вернуть заводские настройки"
 
@@ -4259,6 +4348,14 @@ msgstr "EMA на основе SMI"
 msgid "SMMA (RMA)"
 msgstr ""
 
+#, message
+msgid "SMTP TLS negotiation failed. Check the certificate and port."
+msgstr ""
+
+#, message
+msgid "SMTP authentication was rejected ({code}). Check the login and password."
+msgstr ""
+
 msgid "SMTP server"
 msgstr "SMTP-сервер"
 
@@ -4354,6 +4451,9 @@ msgstr "К последнему бару"
 msgid "Search"
 msgstr "Поиск"
 
+msgid "Search alert messages"
+msgstr ""
+
 msgid "Search chats"
 msgstr "Поиск чатов"
 
@@ -4425,6 +4525,9 @@ msgstr "Кому"
 
 msgid "Send to another device"
 msgstr "Отправить на другое устройство"
+
+msgid "Sending"
+msgstr ""
 
 msgid "Sending to {peer}"
 msgstr "Отправка на {peer}"
@@ -4819,6 +4922,12 @@ msgstr "Настройки стратегии: капитал, размер за
 msgid "Style"
 msgstr "Стиль"
 
+msgid "Success"
+msgstr ""
+
+msgid "Success means the operating system or server accepted the message."
+msgstr ""
+
 msgid "Summer Bank Holiday"
 msgstr "Летний банковский выходной"
 
@@ -4890,6 +4999,10 @@ msgstr "Сан-Паулу"
 msgid "THIS LAYOUT"
 msgstr "ЭТОТ МАКЕТ"
 
+#, message
+msgid "TLS verification failed. Check the server certificate."
+msgstr ""
+
 msgid "TRIX"
 msgstr ""
 
@@ -4950,6 +5063,37 @@ msgstr "Токен бота Telegram"
 msgid "Telegram chat id"
 msgstr "ID чата Telegram"
 
+#, message
+msgid "Telegram could not find the bot (404). Check the bot token."
+msgstr ""
+
+#, message
+msgid "Telegram did not accept the message."
+msgstr ""
+
+#, message
+msgid "Telegram rate limit reached (429)."
+msgstr ""
+
+#, message
+msgid "Telegram rejected the bot token (401)."
+msgstr ""
+
+#, message
+msgid "Telegram rejected the chat ID or message format (400)."
+msgstr ""
+
+#, message
+msgid "Telegram returned an invalid response."
+msgstr ""
+
+#, message
+msgid "Telegram returned error {code}."
+msgstr ""
+
+msgid "Telegram sends directly from Opentern. Leave Webhook off unless you also need a separate HTTP notification. No Telegram JSON is required."
+msgstr ""
+
 msgid "Template  {0}"
 msgstr "Шаблон  {0}"
 
@@ -4995,8 +5139,24 @@ msgstr "Это {0} комбинаций на окно, больше лимита
 msgid "That's {combos} combinations, more than the grid's {MAX_GRID}. Narrow the ranges or use Random or Bayesian."
 msgstr "Это {combos} комбинаций, больше лимита сетки {MAX_GRID}. Сузьте диапазоны или выберите случайный или байесовский поиск."
 
+#, message
+msgid "The SMTP request timed out."
+msgstr ""
+
+#, message
+msgid "The SMTP server rejected the message ({code}). Check the recipient and server policy."
+msgstr ""
+
 msgid "The account was reset."
 msgstr "Счёт сброшен."
+
+#, message
+msgid "The app closed before a delivery result was recorded."
+msgstr ""
+
+#, message
+msgid "The bot cannot send to this chat (403)."
+msgstr ""
 
 msgid "The chart reloads when you save there"
 msgstr "График обновляется, когда вы сохраняете там"
@@ -5011,6 +5171,10 @@ msgid "The connection dropped. Try again."
 msgstr "Соединение прервалось. Попробуйте снова."
 
 #, message
+msgid "The connection failed. Check the address, network and TLS certificate."
+msgstr ""
+
+#, message
 msgid "The data service answered with an error ({c})."
 msgstr "Служба данных ответила ошибкой ({c})."
 
@@ -5018,8 +5182,20 @@ msgstr "Служба данных ответила ошибкой ({c})."
 msgid "The data service refused the key. Check it in Settings → Data providers."
 msgstr "Служба данных отклонила ключ. Проверьте его в Настройки → Поставщики данных."
 
+#, message
+msgid "The delivery worker could not finish this request."
+msgstr ""
+
+#, message
+msgid "The delivery worker stopped."
+msgstr ""
+
 msgid "The download came through damaged. Try again."
 msgstr "Загрузка пришла повреждённой. Повторите попытку."
+
+#, message
+msgid "The email message format is invalid."
+msgstr ""
 
 msgid "The gateway URL should look like https://localhost:5000"
 msgstr "URL шлюза должен быть вида https://localhost:5000"
@@ -5027,11 +5203,23 @@ msgstr "URL шлюза должен быть вида https://localhost:5000"
 msgid "The install command tries again when a connection drops, and downloads somewhere else when the temporary folder is full."
 msgstr "Команда установки повторяет попытку при обрыве соединения и загружает в другое место, если временная папка заполнена."
 
+#, message
+msgid "The operating system could not show the notification. Check notification permissions."
+msgstr ""
+
 msgid "The other device runs a different version of Opentern. Update both, then try again."
 msgstr "На другом устройстве другая версия Opentern. Обновите обе и попробуйте снова."
 
 msgid "The port should be a number, usually 587 or 465."
 msgstr "Порт должен быть числом, обычно 587 или 465."
+
+#, message
+msgid "The recipient isn't an email address."
+msgstr ""
+
+#, message
+msgid "The request timed out."
+msgstr ""
 
 msgid "The same, and it also starts when you log in to your computer, so alerts keep working after a restart."
 msgstr "То же самое, и запускается при входе в систему, чтобы оповещения работали после перезагрузки."
@@ -5045,6 +5233,30 @@ msgstr "Скрипт завершился ошибкой на этом симв�
 #, message
 msgid "The scripts folder is too big to export."
 msgstr "Папка скриптов слишком велика для экспорта."
+
+#, message
+msgid "The sender isn't an email address."
+msgstr ""
+
+#, message
+msgid "The server URL or request is invalid."
+msgstr ""
+
+#, message
+msgid "The server name could not be resolved."
+msgstr ""
+
+#, message
+msgid "The server redirected the request. Use the final webhook address."
+msgstr ""
+
+#, message
+msgid "The server refused the connection."
+msgstr ""
+
+#, message
+msgid "The server returned HTTP {code}."
+msgstr ""
 
 #, message
 msgid "The stop-loss has to be {0} the entry price."
@@ -5656,6 +5868,9 @@ msgstr "CCI Вуди"
 msgid "Working"
 msgstr "Работает"
 
+msgid "Write plain text. Placeholders: {{ticker}}, {{exchange}}, {{interval}}, {{close}}, {{time}}, {{timenow}}."
+msgstr ""
+
 #, message
 msgid "Wrote {0}"
 msgstr "Записано: {0}"
@@ -5811,8 +6026,8 @@ msgstr "напр. Nifty Auto"
 msgid "e.g. Swing setup"
 msgstr "напр. Свинг-набор"
 
-msgid "e.g. {{ticker}} crossed at {{close}}"
-msgstr "напр. {{ticker}} пересёк {{close}}"
+msgid "e.g. {{ticker}} {{interval}} signal at {{close}} ({{time}})"
+msgstr ""
 
 msgid "from"
 msgstr "от"
@@ -5923,9 +6138,6 @@ msgstr "{0} ({1})\nбаров: {bars}, {time}"
 msgid "{0} MB of prices on this computer"
 msgstr "{0} МБ цен на этом компьютере"
 
-msgid "{0} alerts fired"
-msgstr "Сработало оповещений: {0}"
-
 #, message
 msgid "{0} bars aren't available for this symbol."
 msgstr "Бары {0} недоступны для этого символа."
@@ -5970,6 +6182,9 @@ msgstr "{0} за контракт"
 msgid "{0} per order"
 msgstr "{0} за заявку"
 
+msgid "{0} records"
+msgstr ""
+
 #, message
 msgid "{0} runs in {took}."
 msgstr "Прогонов: {0}, за {took}."
@@ -5987,6 +6202,9 @@ msgstr "Символов: {0}, за {took}."
 #, message
 msgid "{0} symbols in {took}; {1} couldn't run."
 msgstr "Символов: {0}, за {took}; не удалось: {1}."
+
+msgid "{0} unread messages"
+msgstr ""
 
 #, message
 msgid "{0} windows in {took}."

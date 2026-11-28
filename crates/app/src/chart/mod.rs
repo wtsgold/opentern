@@ -817,6 +817,7 @@ impl Chart {
     /// Replaces all studies with a template's.
     pub fn apply_study_template(&mut self, t: &StudyTemplate) {
         self.studies.clear();
+        self.pending_scripts.clear();
         self.panes.retain(|p| p.id == 0);
         for p in &t.panes {
             if p.id != 0 {
@@ -832,6 +833,7 @@ impl Chart {
             .studies
             .iter()
             .map(|s| s.pane)
+            .chain(self.pending_scripts.iter().map(|s| s.pane))
             .chain(self.compares.iter().map(|c| c.pane))
             .collect();
         self.panes.retain(|p| p.id == 0 || used.contains(&p.id));

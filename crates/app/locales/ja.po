@@ -16,10 +16,6 @@ msgstr " ご用件をどうぞ"
 msgid " · opens {0}"
 msgstr " · 開場 {0}"
 
-#, message
-msgid "\"{0}\" isn't an email address."
-msgstr "「{0}」はメールアドレスではありません。"
-
 msgid "% of equity"
 msgstr "資産の%"
 
@@ -150,6 +146,9 @@ msgstr "Pine エンジンとほかの言語を全面的に点検し、多くの�
 msgid "A market order has no price to move."
 msgstr "成行注文には動かす価格がありません。"
 
+msgid "A message supplied by the script takes precedence over this field. For plain Telegram text, turn off the script's Telegram Webhook JSON mode if available."
+msgstr ""
+
 msgid "A new agent panel"
 msgstr "新しいエージェントパネル"
 
@@ -256,6 +255,9 @@ msgstr "有効"
 msgid "Add a strategy to the chart first. A strategy is a script that starts with strategy(…)."
 msgstr "まずチャートにストラテジーを追加してください。ストラテジーは strategy(…) で始まるスクリプトです。"
 
+msgid "Add chart"
+msgstr ""
+
 msgid "Add filter"
 msgstr "フィルターを追加"
 
@@ -321,6 +323,10 @@ msgstr "エージェントパネル"
 msgid "Alert"
 msgstr "アラート"
 
+#, message
+msgid "Alert evaluation failed"
+msgstr ""
+
 msgid "Alerts"
 msgstr "アラート"
 
@@ -345,6 +351,9 @@ msgstr "死者の日"
 
 msgid "All caught up"
 msgstr "すべて確認済み"
+
+msgid "All exchanges"
+msgstr ""
 
 msgid "All sectors (Esc)"
 msgstr "全セクター (Esc)"
@@ -1008,6 +1017,9 @@ msgstr "閉じる"
 msgid "Close ({0})"
 msgstr "閉じる ({0})"
 
+msgid "Close chart"
+msgstr ""
+
 msgid "Closed"
 msgstr "休場"
 
@@ -1134,6 +1146,10 @@ msgstr "聖体の祝日"
 msgid "Costs"
 msgstr "コスト"
 
+#, message
+msgid "Could not connect to SMTP. Check the server address, port and network."
+msgstr ""
+
 msgid "Couldn't check for updates right now. Try again later."
 msgstr "今は更新を確認できません。後でもう一度お試しください。"
 
@@ -1198,10 +1214,6 @@ msgstr "Yahooに接続できません。"
 #, message
 msgid "Couldn't reach the data service."
 msgstr "データサービスに接続できません。"
-
-#, message
-msgid "Couldn't reach {0}: {err}"
-msgstr "{0}に接続できません: {err}"
 
 #, message
 msgid "Couldn't read {0}: {e}"
@@ -1438,6 +1450,13 @@ msgstr "{0}を削除しました。"
 msgid "Deleted {f}."
 msgstr "{f}を削除しました。"
 
+#, message
+msgid "Delivery is disabled in this session."
+msgstr ""
+
+msgid "Demo data"
+msgstr ""
+
 msgid "Deny"
 msgstr "拒否"
 
@@ -1446,6 +1465,9 @@ msgstr "板"
 
 msgid "Depth of market"
 msgstr "板情報"
+
+msgid "Desktop notification"
+msgstr ""
 
 msgid "Detrended Price Oscillator"
 msgstr "トレンド除去価格オシレーター"
@@ -1660,6 +1682,10 @@ msgstr "楕円"
 msgid "Email"
 msgstr "メール"
 
+#, message
+msgid "Email server, login or recipient is missing."
+msgstr ""
+
 msgid "Emperor Naruhito's Birthday"
 msgstr "天皇誕生日"
 
@@ -1729,6 +1755,9 @@ msgstr ""
 
 msgid "Europe"
 msgstr "ヨーロッパ"
+
+msgid "Evaluation"
+msgstr ""
 
 msgid "Even trades"
 msgstr "損益なしトレード"
@@ -1818,6 +1847,9 @@ msgstr "最高"
 msgid "Factor"
 msgstr "係数"
 
+msgid "Failed"
+msgstr ""
+
 msgid "Family Day"
 msgstr "ファミリー・デー"
 
@@ -1875,6 +1907,9 @@ msgstr "フィルター"
 #, message
 msgid "Find files: {0}"
 msgstr "ファイルを検索: {0}"
+
+msgid "First open your bot in Telegram and press Start. For a group, add the bot and allow it to send messages."
+msgstr ""
 
 msgid "Fisher"
 msgstr "フィッシャー"
@@ -2180,6 +2215,9 @@ msgstr "下の専用ペイン"
 msgid "In your agent's own colours, with usage limits a click away and a slider for how hard it thinks."
 msgstr "エージェントの色で表示され、使用量の上限はワンクリックで確認でき、どれだけ深く考えるかをスライダーで選べます。"
 
+msgid "In-app message"
+msgstr ""
+
 msgid "In-sample P&L"
 msgstr "インサンプル損益"
 
@@ -2248,6 +2286,9 @@ msgstr ""
 
 msgid "Interval"
 msgstr "時間足"
+
+msgid "Invalid Telegram bot token. Paste the token from @BotFather."
+msgstr ""
 
 #, message
 msgid "It ended with code {n}."
@@ -2383,6 +2424,9 @@ msgstr "現在値"
 #, message
 msgid "Last rebalanced {0}."
 msgstr "前回のリバランス: {0}。"
+
+msgid "Layout"
+msgstr ""
 
 msgid "Layout {n}"
 msgstr "レイアウト {n}"
@@ -2825,6 +2869,9 @@ msgstr "最大値"
 msgid "Maximize"
 msgstr "最大化する指標"
 
+msgid "Maximize chart"
+msgstr ""
+
 msgid "Maximize panel"
 msgstr "パネルを最大化"
 
@@ -2869,6 +2916,9 @@ msgstr "統合"
 
 msgid "Message"
 msgstr "メッセージ"
+
+msgid "Messages"
+msgstr ""
 
 msgid "Method"
 msgstr "方法"
@@ -3010,6 +3060,9 @@ msgstr "倍率 3"
 msgid "Municipal Corporation Elections (Maharashtra)"
 msgstr "自治体選挙 (マハラシュトラ)"
 
+msgid "My indicators"
+msgstr ""
+
 msgid "My plan includes SIP"
 msgstr "プランにSIPが含まれる"
 
@@ -3129,6 +3182,17 @@ msgstr "次回のリバランス: {0}(4月1日と10月1日)。"
 msgid "Nine languages besides English. It follows your system's; pick another in Settings → General → Language."
 msgstr "英語のほかに9言語に対応しました。システムの言語に従い、設定 → 一般 → 言語で変更できます。"
 
+#, message
+msgid "No Telegram bot token is saved in the keychain."
+msgstr ""
+
+#, message
+msgid "No Telegram chat ID is configured."
+msgstr ""
+
+msgid "No alert messages yet"
+msgstr ""
+
 msgid "No alerts yet"
 msgstr "アラートはまだありません"
 
@@ -3155,6 +3219,10 @@ msgstr "この市場の企業ファンダメンタルズはありません。"
 msgid "No daily history for this symbol."
 msgstr "この銘柄の日足履歴はありません。"
 
+#, message
+msgid "No email password is saved in the keychain."
+msgstr ""
+
 msgid "No favorites yet"
 msgstr "お気に入りはまだありません"
 
@@ -3171,6 +3239,9 @@ msgstr "今は見出しがありません。"
 msgid "No holidays in the next four months."
 msgstr "今後4か月に休場日はありません。"
 
+msgid "No indicator files"
+msgstr ""
+
 msgid "No indices yet"
 msgstr "指数はまだありません"
 
@@ -3179,6 +3250,9 @@ msgstr "一致するリストはありません"
 
 msgid "No matches"
 msgstr "一致なし"
+
+msgid "No matching messages"
+msgstr ""
 
 msgid "No monthly history"
 msgstr "月次履歴なし"
@@ -3264,6 +3338,12 @@ msgstr "この注文には買付余力が足りません。"
 msgid "Not installed"
 msgstr "未インストール"
 
+msgid "Not recorded"
+msgstr ""
+
+msgid "Not sent"
+msgstr ""
+
 msgid "Not yet tried with a real account. Compare its prices with another source before relying on them."
 msgstr "実口座ではまだ試されていません。頼る前に別のデータ元と価格を比べてください。"
 
@@ -3272,9 +3352,6 @@ msgstr "まだ定義がありません。"
 
 msgid "Nothing found"
 msgstr "見つかりません"
-
-msgid "Nothing has fired yet"
-msgstr "まだ発動していません"
 
 msgid "Nothing matches"
 msgstr "一致なし"
@@ -3601,6 +3678,9 @@ msgstr "平行チャネル"
 msgid "Paris"
 msgstr "パリ"
 
+msgid "Partially failed"
+msgstr ""
+
 msgid "Password"
 msgstr "パスワード"
 
@@ -3609,6 +3689,9 @@ msgstr "画像を貼り付け"
 
 msgid "Paste it anywhere."
 msgstr "どこにでも貼り付けられます。"
+
+msgid "Paste the complete token from @BotFather, e.g. 123456789:ABC_example. The bot prefix is optional. Do not paste an API URL."
+msgstr ""
 
 msgid "Paste the email password (an app password), or turn email off."
 msgstr "メールのパスワード(アプリパスワード)を貼り付けるか、メールをオフにしてください。"
@@ -3812,6 +3895,9 @@ msgstr "価格"
 
 msgid "Prices since {0}"
 msgstr "{0}からの価格"
+
+msgid "Private chat: numeric ID. Group: negative ID, e.g. -1001234567890. Keep the minus sign."
+msgstr ""
 
 msgid "Profit"
 msgstr "損益"
@@ -4124,6 +4210,9 @@ msgstr "敬老の日"
 msgid "Restart Opentern"
 msgstr "Openternを再起動"
 
+msgid "Restore chart layout"
+msgstr ""
+
 msgid "Restore factory defaults"
 msgstr "初期設定に戻す"
 
@@ -4259,6 +4348,14 @@ msgstr "SMIベースのEMA"
 msgid "SMMA (RMA)"
 msgstr ""
 
+#, message
+msgid "SMTP TLS negotiation failed. Check the certificate and port."
+msgstr ""
+
+#, message
+msgid "SMTP authentication was rejected ({code}). Check the login and password."
+msgstr ""
+
 msgid "SMTP server"
 msgstr "SMTPサーバー"
 
@@ -4354,6 +4451,9 @@ msgstr "最新の足へスクロール"
 msgid "Search"
 msgstr "検索"
 
+msgid "Search alert messages"
+msgstr ""
+
 msgid "Search chats"
 msgstr "チャットを検索"
 
@@ -4425,6 +4525,9 @@ msgstr "送信先"
 
 msgid "Send to another device"
 msgstr "別のデバイスに送信"
+
+msgid "Sending"
+msgstr ""
 
 msgid "Sending to {peer}"
 msgstr "{peer}に送信中"
@@ -4819,6 +4922,12 @@ msgstr "ストラテジー設定: 資金、注文サイズ、手数料、スリ�
 msgid "Style"
 msgstr "スタイル"
 
+msgid "Success"
+msgstr ""
+
+msgid "Success means the operating system or server accepted the message."
+msgstr ""
+
 msgid "Summer Bank Holiday"
 msgstr "夏の銀行休業日"
 
@@ -4890,6 +4999,10 @@ msgstr "サンパウロ"
 msgid "THIS LAYOUT"
 msgstr "このレイアウト"
 
+#, message
+msgid "TLS verification failed. Check the server certificate."
+msgstr ""
+
 msgid "TRIX"
 msgstr ""
 
@@ -4950,6 +5063,37 @@ msgstr "Telegramボットトークン"
 msgid "Telegram chat id"
 msgstr "TelegramチャットID"
 
+#, message
+msgid "Telegram could not find the bot (404). Check the bot token."
+msgstr ""
+
+#, message
+msgid "Telegram did not accept the message."
+msgstr ""
+
+#, message
+msgid "Telegram rate limit reached (429)."
+msgstr ""
+
+#, message
+msgid "Telegram rejected the bot token (401)."
+msgstr ""
+
+#, message
+msgid "Telegram rejected the chat ID or message format (400)."
+msgstr ""
+
+#, message
+msgid "Telegram returned an invalid response."
+msgstr ""
+
+#, message
+msgid "Telegram returned error {code}."
+msgstr ""
+
+msgid "Telegram sends directly from Opentern. Leave Webhook off unless you also need a separate HTTP notification. No Telegram JSON is required."
+msgstr ""
+
 msgid "Template  {0}"
 msgstr "テンプレート  {0}"
 
@@ -4995,8 +5139,24 @@ msgstr "期間あたり{0}通りで、グリッドの上限{1}を超えていま
 msgid "That's {combos} combinations, more than the grid's {MAX_GRID}. Narrow the ranges or use Random or Bayesian."
 msgstr "{combos}通りで、グリッドの上限{MAX_GRID}を超えています。範囲を狭めるか、ランダムまたはベイズを使ってください。"
 
+#, message
+msgid "The SMTP request timed out."
+msgstr ""
+
+#, message
+msgid "The SMTP server rejected the message ({code}). Check the recipient and server policy."
+msgstr ""
+
 msgid "The account was reset."
 msgstr "口座をリセットしました。"
+
+#, message
+msgid "The app closed before a delivery result was recorded."
+msgstr ""
+
+#, message
+msgid "The bot cannot send to this chat (403)."
+msgstr ""
 
 msgid "The chart reloads when you save there"
 msgstr "そこで保存するとチャートが再読み込みされます"
@@ -5011,6 +5171,10 @@ msgid "The connection dropped. Try again."
 msgstr "接続が切れました。もう一度お試しください。"
 
 #, message
+msgid "The connection failed. Check the address, network and TLS certificate."
+msgstr ""
+
+#, message
 msgid "The data service answered with an error ({c})."
 msgstr "データサービスがエラーを返しました ({c})。"
 
@@ -5018,8 +5182,20 @@ msgstr "データサービスがエラーを返しました ({c})。"
 msgid "The data service refused the key. Check it in Settings → Data providers."
 msgstr "データサービスがキーを拒否しました。設定 → データプロバイダーで確認してください。"
 
+#, message
+msgid "The delivery worker could not finish this request."
+msgstr ""
+
+#, message
+msgid "The delivery worker stopped."
+msgstr ""
+
 msgid "The download came through damaged. Try again."
 msgstr "ダウンロードが壊れていました。もう一度お試しください。"
+
+#, message
+msgid "The email message format is invalid."
+msgstr ""
 
 msgid "The gateway URL should look like https://localhost:5000"
 msgstr "ゲートウェイURLは https://localhost:5000 の形式です"
@@ -5027,11 +5203,23 @@ msgstr "ゲートウェイURLは https://localhost:5000 の形式です"
 msgid "The install command tries again when a connection drops, and downloads somewhere else when the temporary folder is full."
 msgstr "インストールコマンドは接続が切れると再試行し、一時フォルダーがいっぱいのときは別の場所にダウンロードします。"
 
+#, message
+msgid "The operating system could not show the notification. Check notification permissions."
+msgstr ""
+
 msgid "The other device runs a different version of Opentern. Update both, then try again."
 msgstr "もう一方のデバイスのOpenternはバージョンが異なります。両方を更新して再度お試しください。"
 
 msgid "The port should be a number, usually 587 or 465."
 msgstr "ポートは数字です。通常は587か465です。"
+
+#, message
+msgid "The recipient isn't an email address."
+msgstr ""
+
+#, message
+msgid "The request timed out."
+msgstr ""
 
 msgid "The same, and it also starts when you log in to your computer, so alerts keep working after a restart."
 msgstr "同じ動作に加え、コンピューターへのログイン時にも起動するため、再起動後もアラートが続きます。"
@@ -5045,6 +5233,30 @@ msgstr "この銘柄でスクリプトが失敗しました。"
 #, message
 msgid "The scripts folder is too big to export."
 msgstr "スクリプトフォルダーが大きすぎてエクスポートできません。"
+
+#, message
+msgid "The sender isn't an email address."
+msgstr ""
+
+#, message
+msgid "The server URL or request is invalid."
+msgstr ""
+
+#, message
+msgid "The server name could not be resolved."
+msgstr ""
+
+#, message
+msgid "The server redirected the request. Use the final webhook address."
+msgstr ""
+
+#, message
+msgid "The server refused the connection."
+msgstr ""
+
+#, message
+msgid "The server returned HTTP {code}."
+msgstr ""
 
 #, message
 msgid "The stop-loss has to be {0} the entry price."
@@ -5656,6 +5868,9 @@ msgstr "ウッディーズCCI"
 msgid "Working"
 msgstr "作業中"
 
+msgid "Write plain text. Placeholders: {{ticker}}, {{exchange}}, {{interval}}, {{close}}, {{time}}, {{timenow}}."
+msgstr ""
+
 #, message
 msgid "Wrote {0}"
 msgstr "{0}を書き込みました"
@@ -5811,8 +6026,8 @@ msgstr "例: Nifty Auto"
 msgid "e.g. Swing setup"
 msgstr "例: スイング設定"
 
-msgid "e.g. {{ticker}} crossed at {{close}}"
-msgstr "例: {{ticker}} が {{close}} で交差"
+msgid "e.g. {{ticker}} {{interval}} signal at {{close}} ({{time}})"
+msgstr ""
 
 msgid "from"
 msgstr "開始"
@@ -5923,9 +6138,6 @@ msgstr "{0} ({1})\n{bars}本、{time}"
 msgid "{0} MB of prices on this computer"
 msgstr "このコンピューターに{0} MBの価格"
 
-msgid "{0} alerts fired"
-msgstr "{0}件のアラートが発動"
-
 #, message
 msgid "{0} bars aren't available for this symbol."
 msgstr "この銘柄では{0}足を利用できません。"
@@ -5970,6 +6182,9 @@ msgstr "1枚あたり {0}"
 msgid "{0} per order"
 msgstr "注文あたり {0}"
 
+msgid "{0} records"
+msgstr ""
+
 #, message
 msgid "{0} runs in {took}."
 msgstr "{took}で{0}回実行。"
@@ -5987,6 +6202,9 @@ msgstr "{took}で{0}銘柄。"
 #, message
 msgid "{0} symbols in {took}; {1} couldn't run."
 msgstr "{took}で{0}銘柄、{1}銘柄は実行できませんでした。"
+
+msgid "{0} unread messages"
+msgstr ""
 
 #, message
 msgid "{0} windows in {took}."

@@ -16,10 +16,6 @@ msgstr " Que puis-je faire pour vous ?"
 msgid " · opens {0}"
 msgstr " · ouvre {0}"
 
-#, message
-msgid "\"{0}\" isn't an email address."
-msgstr "« {0} » n'est pas une adresse e-mail."
-
 msgid "% of equity"
 msgstr "% du capital"
 
@@ -150,6 +146,9 @@ msgstr "Une vérification complète du moteur Pine et des autres langages a corr
 msgid "A market order has no price to move."
 msgstr "Un ordre au marché n'a pas de prix à déplacer."
 
+msgid "A message supplied by the script takes precedence over this field. For plain Telegram text, turn off the script's Telegram Webhook JSON mode if available."
+msgstr ""
+
 msgid "A new agent panel"
 msgstr "Un nouveau panneau d'agents"
 
@@ -256,6 +255,9 @@ msgstr "Active"
 msgid "Add a strategy to the chart first. A strategy is a script that starts with strategy(…)."
 msgstr "Ajoutez d'abord une stratégie au graphique. Une stratégie est un script qui commence par strategy(…)."
 
+msgid "Add chart"
+msgstr ""
+
 msgid "Add filter"
 msgstr "Ajouter un filtre"
 
@@ -321,6 +323,10 @@ msgstr "Panneau de l'agent"
 msgid "Alert"
 msgstr "Alerte"
 
+#, message
+msgid "Alert evaluation failed"
+msgstr ""
+
 msgid "Alerts"
 msgstr "Alertes"
 
@@ -345,6 +351,9 @@ msgstr "Commémoration des défunts"
 
 msgid "All caught up"
 msgstr "Tout est lu"
+
+msgid "All exchanges"
+msgstr ""
 
 msgid "All sectors (Esc)"
 msgstr "Tous les secteurs (Échap)"
@@ -1008,6 +1017,9 @@ msgstr "Fermer"
 msgid "Close ({0})"
 msgstr "Fermer ({0})"
 
+msgid "Close chart"
+msgstr ""
+
 msgid "Closed"
 msgstr "Fermé"
 
@@ -1134,6 +1146,10 @@ msgstr "Fête-Dieu"
 msgid "Costs"
 msgstr "Coûts"
 
+#, message
+msgid "Could not connect to SMTP. Check the server address, port and network."
+msgstr ""
+
 msgid "Couldn't check for updates right now. Try again later."
 msgstr "Impossible de rechercher des mises à jour pour l'instant. Réessayez plus tard."
 
@@ -1198,10 +1214,6 @@ msgstr "Yahoo est injoignable."
 #, message
 msgid "Couldn't reach the data service."
 msgstr "Le service de données est injoignable."
-
-#, message
-msgid "Couldn't reach {0}: {err}"
-msgstr "{0} injoignable : {err}"
 
 #, message
 msgid "Couldn't read {0}: {e}"
@@ -1438,6 +1450,13 @@ msgstr "{0} supprimé."
 msgid "Deleted {f}."
 msgstr "{f} supprimé."
 
+#, message
+msgid "Delivery is disabled in this session."
+msgstr ""
+
+msgid "Demo data"
+msgstr ""
+
 msgid "Deny"
 msgstr "Refuser"
 
@@ -1446,6 +1465,9 @@ msgstr "Profondeur"
 
 msgid "Depth of market"
 msgstr "Profondeur de marché"
+
+msgid "Desktop notification"
+msgstr ""
 
 msgid "Detrended Price Oscillator"
 msgstr "Oscillateur de prix sans tendance"
@@ -1660,6 +1682,10 @@ msgstr "Ellipse"
 msgid "Email"
 msgstr "E-mail"
 
+#, message
+msgid "Email server, login or recipient is missing."
+msgstr ""
+
 msgid "Emperor Naruhito's Birthday"
 msgstr "Anniversaire de l'empereur Naruhito"
 
@@ -1729,6 +1755,9 @@ msgstr ""
 
 msgid "Europe"
 msgstr "Europe"
+
+msgid "Evaluation"
+msgstr ""
 
 msgid "Even trades"
 msgstr "Transactions neutres"
@@ -1818,6 +1847,9 @@ msgstr "Très élevé"
 msgid "Factor"
 msgstr "Facteur"
 
+msgid "Failed"
+msgstr ""
+
 msgid "Family Day"
 msgstr "Family Day"
 
@@ -1875,6 +1907,9 @@ msgstr "Filtrer"
 #, message
 msgid "Find files: {0}"
 msgstr "Chercher des fichiers : {0}"
+
+msgid "First open your bot in Telegram and press Start. For a group, add the bot and allow it to send messages."
+msgstr ""
 
 msgid "Fisher"
 msgstr "Fisher"
@@ -2180,6 +2215,9 @@ msgstr "Dans son propre volet, en dessous"
 msgid "In your agent's own colours, with usage limits a click away and a slider for how hard it thinks."
 msgstr "Aux couleurs de votre agent, avec les limites d'utilisation à un clic et un curseur pour son niveau de réflexion."
 
+msgid "In-app message"
+msgstr ""
+
 msgid "In-sample P&L"
 msgstr "P&L dans l'échantillon"
 
@@ -2248,6 +2286,9 @@ msgstr ""
 
 msgid "Interval"
 msgstr "Intervalle"
+
+msgid "Invalid Telegram bot token. Paste the token from @BotFather."
+msgstr ""
 
 #, message
 msgid "It ended with code {n}."
@@ -2383,6 +2424,9 @@ msgstr "Dernier"
 #, message
 msgid "Last rebalanced {0}."
 msgstr "Dernier rééquilibrage : {0}."
+
+msgid "Layout"
+msgstr ""
 
 msgid "Layout {n}"
 msgstr "Disposition {n}"
@@ -2825,6 +2869,9 @@ msgstr "Valeur max."
 msgid "Maximize"
 msgstr "Maximiser"
 
+msgid "Maximize chart"
+msgstr ""
+
 msgid "Maximize panel"
 msgstr "Agrandir le panneau"
 
@@ -2869,6 +2916,9 @@ msgstr "Fusionner"
 
 msgid "Message"
 msgstr "Message"
+
+msgid "Messages"
+msgstr ""
 
 msgid "Method"
 msgstr "Méthode"
@@ -3010,6 +3060,9 @@ msgstr "Multiplicateur 3"
 msgid "Municipal Corporation Elections (Maharashtra)"
 msgstr "Élections municipales (Maharashtra)"
 
+msgid "My indicators"
+msgstr ""
+
 msgid "My plan includes SIP"
 msgstr "Mon forfait comprend SIP"
 
@@ -3129,6 +3182,17 @@ msgstr "Prochain rééquilibrage {0} (1er avril et 1er octobre)."
 msgid "Nine languages besides English. It follows your system's; pick another in Settings → General → Language."
 msgstr "Neuf langues en plus de l'anglais. L'app suit celle du système ; choisissez-en une autre dans Paramètres → Général → Langue."
 
+#, message
+msgid "No Telegram bot token is saved in the keychain."
+msgstr ""
+
+#, message
+msgid "No Telegram chat ID is configured."
+msgstr ""
+
+msgid "No alert messages yet"
+msgstr ""
+
 msgid "No alerts yet"
 msgstr "Aucune alerte"
 
@@ -3155,6 +3219,10 @@ msgstr "Pas de fondamentaux pour ce marché."
 msgid "No daily history for this symbol."
 msgstr "Pas d'historique quotidien pour ce symbole."
 
+#, message
+msgid "No email password is saved in the keychain."
+msgstr ""
+
 msgid "No favorites yet"
 msgstr "Aucun favori"
 
@@ -3171,6 +3239,9 @@ msgstr "Pas de titres pour l'instant."
 msgid "No holidays in the next four months."
 msgstr "Aucun jour férié dans les quatre prochains mois."
 
+msgid "No indicator files"
+msgstr ""
+
 msgid "No indices yet"
 msgstr "Aucun indice"
 
@@ -3179,6 +3250,9 @@ msgstr "Aucune liste ne correspond"
 
 msgid "No matches"
 msgstr "Aucun résultat"
+
+msgid "No matching messages"
+msgstr ""
 
 msgid "No monthly history"
 msgstr "Pas d'historique mensuel"
@@ -3264,6 +3338,12 @@ msgstr "Pouvoir d'achat insuffisant pour cet ordre."
 msgid "Not installed"
 msgstr "Non installé"
 
+msgid "Not recorded"
+msgstr ""
+
+msgid "Not sent"
+msgstr ""
+
 msgid "Not yet tried with a real account. Compare its prices with another source before relying on them."
 msgstr "Pas encore essayé avec un compte réel. Comparez ses prix à une autre source avant de vous y fier."
 
@@ -3272,9 +3352,6 @@ msgstr "Rien de défini."
 
 msgid "Nothing found"
 msgstr "Rien trouvé"
-
-msgid "Nothing has fired yet"
-msgstr "Aucun déclenchement"
 
 msgid "Nothing matches"
 msgstr "Aucun résultat"
@@ -3601,6 +3678,9 @@ msgstr "Canal parallèle"
 msgid "Paris"
 msgstr ""
 
+msgid "Partially failed"
+msgstr ""
+
 msgid "Password"
 msgstr "Mot de passe"
 
@@ -3609,6 +3689,9 @@ msgstr "Coller une image"
 
 msgid "Paste it anywhere."
 msgstr "Collez-la où vous voulez."
+
+msgid "Paste the complete token from @BotFather, e.g. 123456789:ABC_example. The bot prefix is optional. Do not paste an API URL."
+msgstr ""
 
 msgid "Paste the email password (an app password), or turn email off."
 msgstr "Collez le mot de passe e-mail (d'application), ou désactivez l'e-mail."
@@ -3812,6 +3895,9 @@ msgstr "Prix"
 
 msgid "Prices since {0}"
 msgstr "Prix depuis {0}"
+
+msgid "Private chat: numeric ID. Group: negative ID, e.g. -1001234567890. Keep the minus sign."
+msgstr ""
 
 msgid "Profit"
 msgstr "Profit"
@@ -4124,6 +4210,9 @@ msgstr "Jour du respect des aînés"
 msgid "Restart Opentern"
 msgstr "Redémarrer Opentern"
 
+msgid "Restore chart layout"
+msgstr ""
+
 msgid "Restore factory defaults"
 msgstr "Rétablir les réglages d'usine"
 
@@ -4259,6 +4348,14 @@ msgstr "EMA basée sur le SMI"
 msgid "SMMA (RMA)"
 msgstr ""
 
+#, message
+msgid "SMTP TLS negotiation failed. Check the certificate and port."
+msgstr ""
+
+#, message
+msgid "SMTP authentication was rejected ({code}). Check the login and password."
+msgstr ""
+
 msgid "SMTP server"
 msgstr "Serveur SMTP"
 
@@ -4354,6 +4451,9 @@ msgstr "Aller à la barre la plus récente"
 msgid "Search"
 msgstr "Rechercher"
 
+msgid "Search alert messages"
+msgstr ""
+
 msgid "Search chats"
 msgstr "Rechercher des chats"
 
@@ -4425,6 +4525,9 @@ msgstr "Envoyer à"
 
 msgid "Send to another device"
 msgstr "Envoyer à un autre appareil"
+
+msgid "Sending"
+msgstr ""
 
 msgid "Sending to {peer}"
 msgstr "Envoi à {peer}"
@@ -4819,6 +4922,12 @@ msgstr "Paramètres de la stratégie : capital, taille d'ordre, commission, glis
 msgid "Style"
 msgstr "Style"
 
+msgid "Success"
+msgstr ""
+
+msgid "Success means the operating system or server accepted the message."
+msgstr ""
+
 msgid "Summer Bank Holiday"
 msgstr "Summer Bank Holiday"
 
@@ -4890,6 +4999,10 @@ msgstr ""
 msgid "THIS LAYOUT"
 msgstr "CETTE DISPOSITION"
 
+#, message
+msgid "TLS verification failed. Check the server certificate."
+msgstr ""
+
 msgid "TRIX"
 msgstr ""
 
@@ -4950,6 +5063,37 @@ msgstr "Jeton du bot Telegram"
 msgid "Telegram chat id"
 msgstr "ID de chat Telegram"
 
+#, message
+msgid "Telegram could not find the bot (404). Check the bot token."
+msgstr ""
+
+#, message
+msgid "Telegram did not accept the message."
+msgstr ""
+
+#, message
+msgid "Telegram rate limit reached (429)."
+msgstr ""
+
+#, message
+msgid "Telegram rejected the bot token (401)."
+msgstr ""
+
+#, message
+msgid "Telegram rejected the chat ID or message format (400)."
+msgstr ""
+
+#, message
+msgid "Telegram returned an invalid response."
+msgstr ""
+
+#, message
+msgid "Telegram returned error {code}."
+msgstr ""
+
+msgid "Telegram sends directly from Opentern. Leave Webhook off unless you also need a separate HTTP notification. No Telegram JSON is required."
+msgstr ""
+
 msgid "Template  {0}"
 msgstr "Modèle  {0}"
 
@@ -4995,8 +5139,24 @@ msgstr "Cela fait {0} combinaisons par fenêtre, plus que les {1} de la grille. 
 msgid "That's {combos} combinations, more than the grid's {MAX_GRID}. Narrow the ranges or use Random or Bayesian."
 msgstr "Cela fait {combos} combinaisons, plus que les {MAX_GRID} de la grille. Resserrez les plages ou utilisez Aléatoire ou Bayésienne."
 
+#, message
+msgid "The SMTP request timed out."
+msgstr ""
+
+#, message
+msgid "The SMTP server rejected the message ({code}). Check the recipient and server policy."
+msgstr ""
+
 msgid "The account was reset."
 msgstr "Le compte a été réinitialisé."
+
+#, message
+msgid "The app closed before a delivery result was recorded."
+msgstr ""
+
+#, message
+msgid "The bot cannot send to this chat (403)."
+msgstr ""
 
 msgid "The chart reloads when you save there"
 msgstr "Le graphique se recharge quand vous y enregistrez"
@@ -5011,6 +5171,10 @@ msgid "The connection dropped. Try again."
 msgstr "La connexion a été coupée. Réessayez."
 
 #, message
+msgid "The connection failed. Check the address, network and TLS certificate."
+msgstr ""
+
+#, message
 msgid "The data service answered with an error ({c})."
 msgstr "Le service de données a répondu par une erreur ({c})."
 
@@ -5018,8 +5182,20 @@ msgstr "Le service de données a répondu par une erreur ({c})."
 msgid "The data service refused the key. Check it in Settings → Data providers."
 msgstr "Le service de données a refusé la clé. Vérifiez-la dans Paramètres → Fournisseurs de données."
 
+#, message
+msgid "The delivery worker could not finish this request."
+msgstr ""
+
+#, message
+msgid "The delivery worker stopped."
+msgstr ""
+
 msgid "The download came through damaged. Try again."
 msgstr "Le téléchargement est arrivé endommagé. Réessayez."
+
+#, message
+msgid "The email message format is invalid."
+msgstr ""
 
 msgid "The gateway URL should look like https://localhost:5000"
 msgstr "L'URL de la passerelle doit ressembler à https://localhost:5000"
@@ -5027,11 +5203,23 @@ msgstr "L'URL de la passerelle doit ressembler à https://localhost:5000"
 msgid "The install command tries again when a connection drops, and downloads somewhere else when the temporary folder is full."
 msgstr "La commande d'installation réessaie quand la connexion se coupe et télécharge ailleurs quand le dossier temporaire est plein."
 
+#, message
+msgid "The operating system could not show the notification. Check notification permissions."
+msgstr ""
+
 msgid "The other device runs a different version of Opentern. Update both, then try again."
 msgstr "L'autre appareil utilise une version différente d'Opentern. Mettez les deux à jour, puis réessayez."
 
 msgid "The port should be a number, usually 587 or 465."
 msgstr "Le port doit être un nombre, en général 587 ou 465."
+
+#, message
+msgid "The recipient isn't an email address."
+msgstr ""
+
+#, message
+msgid "The request timed out."
+msgstr ""
 
 msgid "The same, and it also starts when you log in to your computer, so alerts keep working after a restart."
 msgstr "Pareil, et il démarre aussi à l'ouverture de votre session, pour que les alertes continuent après un redémarrage."
@@ -5045,6 +5233,30 @@ msgstr "Le script a échoué sur ce symbole."
 #, message
 msgid "The scripts folder is too big to export."
 msgstr "Le dossier des scripts est trop volumineux pour être exporté."
+
+#, message
+msgid "The sender isn't an email address."
+msgstr ""
+
+#, message
+msgid "The server URL or request is invalid."
+msgstr ""
+
+#, message
+msgid "The server name could not be resolved."
+msgstr ""
+
+#, message
+msgid "The server redirected the request. Use the final webhook address."
+msgstr ""
+
+#, message
+msgid "The server refused the connection."
+msgstr ""
+
+#, message
+msgid "The server returned HTTP {code}."
+msgstr ""
 
 #, message
 msgid "The stop-loss has to be {0} the entry price."
@@ -5656,6 +5868,9 @@ msgstr "CCI de Woodie"
 msgid "Working"
 msgstr "Au travail"
 
+msgid "Write plain text. Placeholders: {{ticker}}, {{exchange}}, {{interval}}, {{close}}, {{time}}, {{timenow}}."
+msgstr ""
+
 #, message
 msgid "Wrote {0}"
 msgstr "{0} écrit"
@@ -5811,8 +6026,8 @@ msgstr "par ex. Nifty Auto"
 msgid "e.g. Swing setup"
 msgstr "par ex. Configuration swing"
 
-msgid "e.g. {{ticker}} crossed at {{close}}"
-msgstr "par ex. {{ticker}} a croisé à {{close}}"
+msgid "e.g. {{ticker}} {{interval}} signal at {{close}} ({{time}})"
+msgstr ""
 
 msgid "from"
 msgstr "de"
@@ -5923,9 +6138,6 @@ msgstr "{0} ({1})\n{bars} barres, {time}"
 msgid "{0} MB of prices on this computer"
 msgstr "{0} Mo de prix sur cet ordinateur"
 
-msgid "{0} alerts fired"
-msgstr "{0} alertes déclenchées"
-
 #, message
 msgid "{0} bars aren't available for this symbol."
 msgstr "Les barres {0} ne sont pas disponibles pour ce symbole."
@@ -5970,6 +6182,9 @@ msgstr "{0} par contrat"
 msgid "{0} per order"
 msgstr "{0} par ordre"
 
+msgid "{0} records"
+msgstr ""
+
 #, message
 msgid "{0} runs in {took}."
 msgstr "{0} essais en {took}."
@@ -5987,6 +6202,9 @@ msgstr "{0} symboles en {took}."
 #, message
 msgid "{0} symbols in {took}; {1} couldn't run."
 msgstr "{0} symboles en {took} ; {1} n'ont pas pu être exécutés."
+
+msgid "{0} unread messages"
+msgstr ""
 
 #, message
 msgid "{0} windows in {took}."

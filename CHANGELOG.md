@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Set the Windows taskbar and Alt+Tab icon explicitly, alongside the title-bar icon.
 - Add persistent red unread counts at the Alerts icon and Messages tab corners,
   distinguish unread cards, mark messages read on click, and add Mark all read
   without clearing history. Failed deliveries and background messages count too.

@@ -56,7 +56,8 @@ arboard = "3.6.1"
 # rasterizer) as the fallback for machines without a usable OpenGL driver.
 [target.'cfg(windows)'.dependencies]
 eframe = { version = "0.36.2", default-features = false, features = ["glow", "wgpu", "default_fonts", "persistence"] }
-windows-sys = { version = "0.61", features = ["Win32_System_Console"] }
+windows-sys = { version = "0.61", features = ["Win32_System_Console", "Win32_UI_WindowsAndMessaging"] }
+winit = { version = "0.30.13", default-features = false, features = ["rwh_06"] }
 
 # The exe's icon and version info (build.rs).
 [target.'cfg(windows)'.build-dependencies]

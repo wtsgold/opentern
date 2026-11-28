@@ -66,6 +66,8 @@ mod watcher;
 mod watchlists;
 mod whatsnew;
 mod widgets;
+#[cfg(windows)]
+mod windows_icon;
 
 use opentern_core::Store;
 use std::path::PathBuf;
@@ -212,6 +214,12 @@ fn main() -> eframe::Result<()> {
             "opentern",
             options,
             Box::new(move |cc| {
+                #[cfg(windows)]
+                if let Some(window) = cc.winit_window()
+                    && let Err(error) = windows_icon::install(window)
+                {
+                    diag::note("WINDOW ICON", &error.to_string());
+                }
                 let store = match slot.borrow_mut().take() {
                     Some(s) => s,
                     None => Store::open(&dir)?,

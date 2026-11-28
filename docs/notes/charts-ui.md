@@ -204,6 +204,10 @@ new, demo, still and headless runs start as seen. Settings → About →
 What's new reopens it. Still: `whatsnew`.
 
 ## Windows notes (0.2.0)
+- `windows_icon.rs` sets the root winit window's taskbar icon from embedded ICO
+  resource 1 during creation, for both renderers. egui's viewport icon sets only
+  `ICON_SMALL`; Windows needs `ICON_BIG` separately for the taskbar and Alt+Tab.
+  A native hidden-window regression test checks both icon slots and resource loading.
 - `crates/app/build.rs` embeds `assets/opentern.ico` and version info with
   `winresource` (Windows only); without it Start, search and Settings → Apps
   showed no icon.

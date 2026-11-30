@@ -467,6 +467,16 @@ mod tests {
             "creating another tab changed the original chart's scale mode"
         );
         assert_eq!((scale.lo, scale.hi), (original_scale.lo, original_scale.hi));
+        let bar_width = d.app.chart.view.bar_w;
+        for tf in ["1m", "3m", "5m", "15m", "1m"] {
+            d.app.set_interval(opentern_core::Timeframe::parse(tf).unwrap());
+            d.wait(|a| !a.chart.bars.is_empty());
+            d.frame(vec![]);
+            let scale = &d.app.chart.panes[0].scale;
+            assert!(!scale.auto, "{tf}: interval change discarded manual vertical zoom");
+            assert_eq!((scale.lo, scale.hi), (original_scale.lo, original_scale.hi));
+            assert_eq!(d.app.chart.view.bar_w, bar_width, "{tf}: changed candle width");
+        }
         // Selecting another symbol in an existing tab must also locate its price.
         d.app.open_symbol(symbols[1].clone());
         d.wait(|a| !a.chart.bars.is_empty());

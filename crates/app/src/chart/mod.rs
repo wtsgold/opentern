@@ -653,6 +653,7 @@ impl Chart {
     /// Switches symbol and/or interval: the data starts over, the studies
     /// stay.
     pub fn reset_series(&mut self, symbol: Symbol, tf: Timeframe) {
+        let symbol_changed = self.symbol.id != symbol.id;
         self.sym_tz = TimeZone::get(&symbol.timezone).unwrap_or(TimeZone::UTC);
         self.symbol = symbol;
         self.tf = tf;
@@ -675,7 +676,11 @@ impl Chart {
             right: RIGHT_MARGIN,
         };
         for p in &mut self.panes {
-            p.scale.auto = true;
+            // A timeframe change uses the same price units: retain a manual
+            // vertical zoom. Another symbol needs its own fitted price range.
+            if symbol_changed {
+                p.scale.auto = true;
+            }
         }
         self.apply_timezone();
         self.recompute_all();

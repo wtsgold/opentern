@@ -4,6 +4,49 @@ Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current:
 
 ## Phase 14: repo, CI, packages, screenshots
 
+### Consistent Windows packages and local updates
+
+`scripts/package-windows.ps1` is the Windows build entry point. It runs fmt,
+clippy and workspace tests, then builds the final executable once. `-Local`
+uses the optimized development build; `-CargoRunner`, `-BinaryPath`,
+`-PythonExecutable` and `-OutputDirectory` support an external portable toolchain.
+Release mode retains the updater's x64/ARM64 archive names and Inno installer.
+No packaging/install step strips or patches the compiled executable.
+
+`windows_package.py` verifies the GUI PE subsystem and every embedded icon
+image against the source ICO (including 16/32/48/256 sizes). Native builds also
+run `--verify-package`, which checks a hidden window's small/large icon handles
+and the explicit Windows process identity without opening a workspace or making
+network requests. Cross-architecture packages record that native verification
+was not run. Archives have an exact file allowlist, fixed order/timestamps,
+per-file SHA256 manifest and a sidecar archive checksum. Packaging twice from
+the same inputs must produce identical ZIP bytes. This does not promise identical
+compiler output across different toolchains or different source trees.
+
+Windows shell identity is `packaging/windows/app-id.txt`, shared by startup,
+archive checks and Inno shortcuts. `with_app_id` alone is Wayland-specific.
+Both title-bar and taskbar icons remain explicitly installed for both renderers.
+Inno's upgrade AppId GUID is unchanged.
+
+`scripts/install-windows-package.ps1` validates before copying and refuses to
+replace a running application. It installs the executable unchanged, writes
+direct EXE shortcuts with the same AppUserModelID and a hash-named icon, reads
+their properties back, and checks the installed EXE hash. Managed files and
+shortcuts are backed up and restored if installation fails. Only its own fresh
+staging directory is removed. Data directories and private scripts are not moved.
+Optional Python/temp settings live in an untracked `opentern-runtime.json`
+beside the installed executable and are applied before threads start. They
+replace a cmd.exe intermediary without writing global environment variables.
+
+Regression checks: `test_windows_package.py` with `OPENTERN_PACKAGE_TEST_EXE`
+pointing to a GUI build checks deterministic packaging, tampering, missing icons,
+private-file/traversal rejection. `test-windows-install.ps1` checks repeated
+installation, direct shortcut metadata, rollback after a late failure and an
+untouched workspace sentinel in a disposable folder. The packaging entry point
+runs these checks (installation checks only for the native architecture).
+Actual Explorer/taskbar rendering still requires a visual desktop check; native
+icon handles and shortcut metadata cannot prove the shell cache's appearance.
+
 `macos-preview.yml` builds development branch pushes (`dev/**`) or manual runs
 without publishing a release. It reuses `bundle-macos.sh` on `macos-15-intel`,
 checks both binary architectures, the ad-hoc signature and bundled icon, and

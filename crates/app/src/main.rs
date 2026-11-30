@@ -94,6 +94,25 @@ const LICENSES: &str = include_str!("../../../THIRD-PARTY-LICENSES.txt");
 
 fn main() -> eframe::Result<()> {
     #[cfg(windows)]
+    {
+        // Set the shell identity before creating any windows or starting threads.
+        windows_icon::initialize().unwrap_or_else(|e| {
+            eprintln!("opentern: Windows startup: {e}");
+            std::process::exit(1);
+        });
+        if std::env::args().nth(1).as_deref() == Some("--verify-package") {
+            let result = std::env::args()
+                .nth(2)
+                .ok_or_else(|| "--verify-package needs a report path".to_string())
+                .and_then(|path| windows_icon::verify_package(std::path::Path::new(&path)));
+            if let Err(e) = result {
+                eprintln!("opentern: package verification: {e}");
+                std::process::exit(1);
+            }
+            return Ok(());
+        }
+    }
+    #[cfg(windows)]
     if std::env::args().len() > 1 {
         attach_console();
     }

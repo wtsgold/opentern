@@ -22,6 +22,9 @@
 #endif
 
 [Setup]
+#ifndef AppUserModelId
+  #error AppUserModelId must be supplied by scripts/package-windows.ps1
+#endif
 ; Never change AppId: it's how Windows recognises an upgrade.
 AppId={{6B43380A-7DA8-43A5-98A1-57609724C945}
 AppName=Opentern
@@ -67,10 +70,11 @@ Source: "{#SrcArm64}"; DestDir: "{app}"; DestName: "opentern.exe"; Check: IsArm6
 Source: "..\..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "..\..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\THIRD-PARTY-LICENSES.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\..\crates\app\assets\opentern.ico"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\Opentern"; Filename: "{app}\opentern.exe"; Comment: "Market analysis terminal"
-Name: "{autodesktop}\Opentern"; Filename: "{app}\opentern.exe"; Tasks: desktopicon
+Name: "{autoprograms}\Opentern"; Filename: "{app}\opentern.exe"; IconFilename: "{app}\opentern.ico"; AppUserModelID: "{#AppUserModelId}"; Comment: "Market analysis terminal"
+Name: "{autodesktop}\Opentern"; Filename: "{app}\opentern.exe"; IconFilename: "{app}\opentern.ico"; AppUserModelID: "{#AppUserModelId}"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\opentern.exe"; Description: "{cm:LaunchProgram,Opentern}"; Flags: nowait postinstall skipifsilent

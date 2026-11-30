@@ -1,52 +1,87 @@
-# Builds Opentern for Windows: an x64 and an ARM64 zip, plus one installer
-# (Opentern-windows-setup.exe) that installs the right build for the PC.
-# Adapted from Magpie's. The zip names are a contract with the in-app
-# updater (crates/core/src/update.rs): opentern.exe at the zip's root.
-#
-#   pwsh scripts/package-windows.ps1 [version]
-#
-# Needs the MSVC toolchain with ARM64 build tools, both Rust targets, and
-# Inno Setup 6.3+ (choco install innosetup).
-param([string]$Version = "")
+# Fixed Windows build/package entry point. No post-build stripping or patching.
+# Release: ./scripts/package-windows.ps1 [version] (MSVC x64/ARM64 + Inno)
+# Local:   ./scripts/package-windows.ps1 -Local [-CargoRunner <environment script>]
+param(
+    [string]$Version = '',
+    [switch]$Local,
+    [string]$CargoRunner = '',
+    [string]$PythonExecutable = 'python',
+    [string]$OutputDirectory = '',
+    [string]$BinaryPath = ''
+)
 $ErrorActionPreference = 'Stop'
-Set-Location (Join-Path $PSScriptRoot '..')
-
-# A tag like v0.1.2 gives the version; anything else (a branch name on a
-# manual run) falls back to Cargo.toml.
+$root = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+Set-Location -LiteralPath $root
+if (!$OutputDirectory) { $OutputDirectory = Join-Path $root 'dist' }
+$OutputDirectory = [IO.Path]::GetFullPath($OutputDirectory)
+New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
+function Invoke-Cargo([string[]]$CargoArguments) {
+    if ($CargoRunner) { & $CargoRunner -CargoArgs $CargoArguments }
+    else { & cargo @CargoArguments }
+    if ($LASTEXITCODE -ne 0) { throw "Cargo failed: $CargoArguments" }
+}
+function Invoke-Package([string]$Exe, [string]$Archive, [bool]$Native) {
+    $arguments = @((Join-Path $PSScriptRoot 'windows_package.py'), 'pack', $Exe, $Archive)
+    if ($Native) { $arguments += '--native' }
+    & $PythonExecutable @arguments
+    if ($LASTEXITCODE -ne 0) { throw 'Executable/icon/package verification failed' }
+    $previousTestExe = $env:OPENTERN_PACKAGE_TEST_EXE
+    try {
+        $env:OPENTERN_PACKAGE_TEST_EXE = $Exe
+        & $PythonExecutable (Join-Path $PSScriptRoot 'test_windows_package.py')
+        if ($LASTEXITCODE -ne 0) { throw 'Package regression checks failed' }
+    } finally { $env:OPENTERN_PACKAGE_TEST_EXE = $previousTestExe }
+    if ($Native) {
+        & (Join-Path $PSScriptRoot 'test-windows-install.ps1') -Package $Archive -PythonExecutable $PythonExecutable
+    }
+    $repeat = "$Archive.repeat"
+    try {
+        $arguments[3] = $repeat
+        & $PythonExecutable @arguments | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw 'Repeated package verification failed' }
+        if ((Get-FileHash -LiteralPath $Archive).Hash -ne (Get-FileHash -LiteralPath $repeat).Hash) {
+            throw 'Identical inputs produced different packages'
+        }
+    } finally {
+        if (Test-Path -LiteralPath $repeat) { Remove-Item -LiteralPath $repeat }
+    }
+    $hash = (Get-FileHash -LiteralPath $Archive -Algorithm SHA256).Hash.ToLowerInvariant()
+    [IO.File]::WriteAllText("$Archive.sha256", "$hash  $([IO.Path]::GetFileName($Archive))`n")
+    Write-Host "Verified package: $Archive ($hash)"
+}
+$packageLock = [IO.File]::Open((Join-Path $OutputDirectory '.package.lock'), [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
+try {
+Invoke-Cargo -CargoArguments @('fmt', '--all', '--', '--check')
+Invoke-Cargo -CargoArguments @('clippy', '--all-targets', '--locked', '--', '-D', 'warnings')
+Invoke-Cargo -CargoArguments @('test', '--workspace', '--locked')
+$targetDir = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { Join-Path $root 'target' }
+if ($Local) {
+    Invoke-Cargo -CargoArguments @('rustc', '-p', 'opentern', '--bin', 'opentern', '--locked', '--',
+        '-C', 'opt-level=2', '-C', 'debuginfo=0', '-C', 'debug-assertions=no', '-C', 'strip=debuginfo')
+    if (!$BinaryPath) { $BinaryPath = Join-Path $targetDir 'debug/opentern.exe' }
+    Invoke-Package $BinaryPath (Join-Path $OutputDirectory 'Opentern-windows-x64.zip') $true
+    exit 0
+}
 $Version = $Version.TrimStart('v')
 if ($Version -notmatch '^\d+\.\d+\.\d+$') {
     $Version = (Select-String -Path Cargo.toml -Pattern '^version = "(.+)"').Matches[0].Groups[1].Value
 }
-
-$targets = [ordered]@{ 'x64' = 'x86_64-pc-windows-msvc'; 'arm64' = 'aarch64-pc-windows-msvc' }
-New-Item -ItemType Directory -Force dist | Out-Null
-
+$targets = [ordered]@{ x64 = 'x86_64-pc-windows-msvc'; arm64 = 'aarch64-pc-windows-msvc' }
 foreach ($arch in $targets.Keys) {
     $target = $targets[$arch]
-    cargo build --release --locked --target $target -p opentern
-    if ($LASTEXITCODE -ne 0) { throw "cargo build failed for $target" }
-
-    $stage = "dist\Opentern-windows-$arch"
-    Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue
-    New-Item -ItemType Directory $stage | Out-Null
-    Copy-Item "target\$target\release\opentern.exe" $stage
-    Copy-Item LICENSE "$stage\LICENSE.txt"
-    Copy-Item README.md $stage
-    Copy-Item THIRD-PARTY-LICENSES.txt $stage
-    Compress-Archive -Path "$stage\*" -DestinationPath "dist\Opentern-windows-$arch.zip" -Force
-    Remove-Item -Recurse -Force $stage
-    Write-Host "Built dist\Opentern-windows-$arch.zip"
+    Invoke-Cargo -CargoArguments @('build', '--release', '--locked', '--target', $target, '-p', 'opentern')
+    $exe = Join-Path $targetDir "$target/release/opentern.exe"
+    $native = ($arch -eq 'x64' -and $env:PROCESSOR_ARCHITECTURE -eq 'AMD64') -or
+              ($arch -eq 'arm64' -and $env:PROCESSOR_ARCHITECTURE -eq 'ARM64')
+    Invoke-Package $exe (Join-Path $OutputDirectory "Opentern-windows-$arch.zip") $native
 }
-
 $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
-if (-not $iscc) { $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe' }
-if (-not (Test-Path $iscc)) { throw "Inno Setup 6 not found (choco install innosetup)" }
-
-$root = (Get-Location).Path
-& $iscc /Qp "/DVersion=$Version" `
-    "/DSrcX64=$root\target\x86_64-pc-windows-msvc\release\opentern.exe" `
-    "/DSrcArm64=$root\target\aarch64-pc-windows-msvc\release\opentern.exe" `
-    "/DOutDir=$root\dist" `
-    packaging\windows\opentern.iss
-if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
-Write-Host "Built dist\Opentern-windows-setup.exe"
+if (!$iscc) { $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6/ISCC.exe' }
+if (!(Test-Path -LiteralPath $iscc)) { throw 'Inno Setup 6.3+ is required' }
+$appId = (Get-Content -LiteralPath (Join-Path $root 'packaging/windows/app-id.txt') -Raw).Trim()
+& $iscc /Qp "/DVersion=$Version" "/DAppUserModelId=$appId" `
+    "/DSrcX64=$targetDir/x86_64-pc-windows-msvc/release/opentern.exe" `
+    "/DSrcArm64=$targetDir/aarch64-pc-windows-msvc/release/opentern.exe" `
+    "/DOutDir=$OutputDirectory" (Join-Path $root 'packaging/windows/opentern.iss')
+if ($LASTEXITCODE -ne 0) { throw 'Inno Setup failed' }
+} finally { $packageLock.Dispose() }

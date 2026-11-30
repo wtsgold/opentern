@@ -2216,6 +2216,9 @@ mod formula_tests {
         d.app.chart.take_quote(p, now);
         assert_eq!(d.app.chart.last_price(), Some(p));
         d.frame(vec![]);
+        // An asynchronous demo quote can arrive during this frame. Compare
+        // both surfaces at the same snapshot, not against the earlier price.
+        let p = d.app.chart.last_price().unwrap();
         assert_eq!(d.app.quotes[&id].0, p);
         // A quote after the bar's period is over stays out of it.
         let tf = d.app.chart.tf.millis().unwrap();

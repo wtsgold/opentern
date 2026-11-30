@@ -58,6 +58,8 @@ Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current:
     price range from the source tab, which can put a differently priced symbol
     entirely off screen. The source tab retains its manual range. Switching
     symbols in an existing tab still resets its scales through `reset_series`.
+    Headless price-consistency checks compare chart and quote values after the
+    same frame: asynchronous demo quotes may replace an earlier injected price.
   - Maximize/restore (also double-click a tab) changes presentation only: every
     slot, script and data subscription stays open. Reducing the visible grid
     also preserves all chart tabs; an active hidden tab occupies the final cell.

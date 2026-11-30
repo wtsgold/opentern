@@ -430,6 +430,53 @@ mod tests {
     }
 
     #[test]
+    fn new_symbol_tabs_fit_their_prices_without_moving_the_original_chart() {
+        use crate::chart::PaneScale;
+        let mut d = Driver::new("new-symbol-tab-price-fit");
+        let original_symbol = d.app.chart.symbol.id.clone();
+        let price = d.app.chart.bars.last().unwrap().close;
+        let original_scale = PaneScale {
+            auto: false,
+            lo: price * 0.95,
+            hi: price * 1.05,
+        };
+        d.app.chart.panes[0].scale = original_scale.clone();
+        let symbols = opentern_core::starter_watchlist();
+        for symbol in [&symbols[1], &symbols[4]] {
+            d.app.add_chart(symbol.clone());
+            d.wait(|a| !a.chart.bars.is_empty());
+            d.frame(vec![]);
+            let scale = &d.app.chart.panes[0].scale;
+            let current = d.app.chart.bars.last().unwrap().close;
+            assert!(scale.auto, "{} inherited another chart's manual price range", symbol.id);
+            assert!(
+                scale.lo < current && current < scale.hi,
+                "{} price {current} is outside the displayed range {}..{}",
+                symbol.id,
+                scale.lo,
+                scale.hi
+            );
+            // Leave this tab manually panned before creating the next one.
+            d.app.chart.panes[0].scale = original_scale.clone();
+        }
+        d.app.activate(0);
+        assert_eq!(d.app.chart.symbol.id, original_symbol);
+        let scale = &d.app.chart.panes[0].scale;
+        assert!(
+            !scale.auto,
+            "creating another tab changed the original chart's scale mode"
+        );
+        assert_eq!((scale.lo, scale.hi), (original_scale.lo, original_scale.hi));
+        // Selecting another symbol in an existing tab must also locate its price.
+        d.app.open_symbol(symbols[1].clone());
+        d.wait(|a| !a.chart.bars.is_empty());
+        d.frame(vec![]);
+        let scale = &d.app.chart.panes[0].scale;
+        let current = d.app.chart.bars.last().unwrap().close;
+        assert!(scale.auto && scale.lo < current && current < scale.hi);
+    }
+
+    #[test]
     fn chart_tabs_maximize_and_keep_hidden_symbols_across_restart() {
         use crate::multi::Grid;
         let mut d = Driver::new("multi-tabs-preserve");

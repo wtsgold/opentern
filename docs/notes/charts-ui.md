@@ -53,6 +53,11 @@ Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current:
     one chart open. `+` opens symbol search and creates
     an independent chart only after a symbol is picked (at most eight); changing
     the active chart's symbol still follows the existing sync settings.
+    After restoring the new symbol's indicator profile, a new tab resets its
+    view and enables automatic price scales. It must not inherit a manual
+    price range from the source tab, which can put a differently priced symbol
+    entirely off screen. The source tab retains its manual range. Switching
+    symbols in an existing tab still resets its scales through `reset_series`.
   - Maximize/restore (also double-click a tab) changes presentation only: every
     slot, script and data subscription stays open. Reducing the visible grid
     also preserves all chart tabs; an active hidden tab occupies the final cell.

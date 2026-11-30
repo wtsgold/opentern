@@ -516,6 +516,8 @@ impl App {
         self.slots.push(Some(Slot::new(Chart::from_state(0, state))));
         self.activate(i);
         self.restore_symbol_indicators();
+        // Inherit appearance, not the previous symbol's manual price range.
+        self.chart.reset_view();
         self.reload_drawings();
         self.open_chart_data();
         self.layout.overview = false;

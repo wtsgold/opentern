@@ -51,6 +51,12 @@ Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current:
   limit combines them, and Only once queues at most one message per evaluation.
   Explicit all-frequency / non-Pine events retain message-based deduplication.
   Source reloads add a baseline without rearming already delivered bars.
+  A per-alert monotonic live-bar cursor rejects late/revised historical events.
+  An adjacent bar transition still delivers the observed bar's close; a gap of
+  multiple fixed-length bars skips intermediate signals instead of flushing a
+  notification backlog after reconnects, resumed frames or delayed evaluation.
+  Older cached snapshots never move the cursor backward. This gate is shared
+  by chart, off-chart and background evaluation, independently of interval.
   Synthetic Pine price-update tests cover 3m/5m bars in the shared UI/daemon path.
   Fired → log, toast (top right, 8 s), and a
   delivery thread: desktop notification + sound (`notify-rust`), webhook (JSON or text

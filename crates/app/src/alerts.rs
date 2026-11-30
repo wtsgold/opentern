@@ -215,6 +215,8 @@ pub struct Alerts {
     fed: HashMap<i64, (f64, f64, i64)>,
     /// Script events already handled, keyed by the requested frequency.
     seen: HashMap<i64, HashSet<ScriptKey>>,
+    /// Newest forming bar observed by each alert. Recalculated history is not live.
+    script_bars: HashMap<i64, i64>,
     tx: Option<Sender<Delivery>>,
     receipts: Receiver<(i64, Vec<DeliveryResult>)>,
     delivery: Option<std::thread::JoinHandle<()>>,
@@ -278,6 +280,7 @@ impl Alerts {
             toasts: Vec::new(),
             fed: HashMap::new(),
             seen: HashMap::new(),
+            script_bars: HashMap::new(),
             tx,
             receipts,
             delivery,
@@ -406,6 +409,7 @@ impl Alerts {
                 }
                 self.fed.remove(&id);
                 self.seen.remove(&id);
+                self.script_bars.remove(&id);
             }
             Err(e) => crate::diag::crumb(format!("couldn't save an alert: {e}")),
         }
@@ -446,6 +450,10 @@ impl Alerts {
                     // Recompiled scripts include their complete backfill.
                     // Seed it as already seen even if the message changed.
                     self.errors_seen.remove(&a.id);
+                    self.script_bars
+                        .entry(a.id)
+                        .and_modify(|bar| *bar = (*bar).max(forming))
+                        .or_insert(forming);
                     let Condition::Script { title, .. } = &a.condition else {
                         continue;
                     };
@@ -467,6 +475,17 @@ impl Alerts {
                         continue;
                     };
                     let id = a.id;
+                    let previous = self.script_bars.entry(id).or_insert(forming);
+                    // A live transition can close the bar we just observed.
+                    // Reconnects / queued updates can jump across many bars;
+                    // those intermediate events must never become a backlog
+                    // of notifications. Keep the cursor monotonic if an older
+                    // cached snapshot arrives after a newer live tick.
+                    let gap = Timeframe::parse(&a.tf)
+                        .and_then(|tf| tf.millis())
+                        .is_some_and(|span| forming.saturating_sub(*previous) > span);
+                    let live_from = if gap { forming } else { *previous };
+                    *previous = (*previous).max(forming);
                     let first = !self.seen.contains_key(&id);
                     let seen = self.seen.entry(id).or_default();
                     let mut once_queued = false;
@@ -483,7 +502,11 @@ impl Alerts {
                         };
                         // Alerts from history don't fire when the alert is
                         // made or the app starts; only new ones do.
-                        if seen.insert(key) && !first && !(a.freq == Freq::Once && once_queued) {
+                        if seen.insert(key)
+                            && !first
+                            && event.time >= live_from
+                            && !(a.freq == Freq::Once && once_queued)
+                        {
                             fire.push((i, event.message));
                             once_queued = true;
                         }
@@ -1758,5 +1781,38 @@ mod tests {
             script_poll(&mut d, 600_000, vec![script_event(600_000, 102.0, S::OncePerBar)]).len(),
             1
         );
+    }
+
+    #[test]
+    fn history_catchup_does_not_deliver_recomputed_past_signals_in_any_interval() {
+        use crate::watcher::ScriptFrequency as S;
+        for (tf, span) in [("1m", 60_000), ("3m", 180_000), ("5m", 300_000), ("15m", 900_000)] {
+            let mut d = script_driver(tf, Freq::EveryTime);
+            assert!(script_poll(&mut d, span, vec![]).is_empty());
+            // Reconnection delivers several bars at once. Different prices on
+            // old bars are recalculation results, not new realtime signals.
+            let history = (2..=10)
+                .map(|n| script_event(span * n, 100.0 + n as f64, S::OncePerBar))
+                .collect();
+            let fired = script_poll(&mut d, span * 10, history);
+            assert_eq!(fired.len(), 1, "{tf}: replayed a backlog as live alerts");
+            assert!(fired[0].1.ends_with("110"));
+            assert!(
+                script_poll(
+                    &mut d,
+                    span * 10,
+                    vec![script_event(span * 8, 999.0, S::OncePerBarClose)]
+                )
+                .is_empty(),
+                "{tf}: a late historical close must not be delivered"
+            );
+            // A bar actually observed forming still closes normally.
+            let fired = script_poll(
+                &mut d,
+                span * 11,
+                vec![script_event(span * 10, 111.0, S::OncePerBarClose)],
+            );
+            assert_eq!(fired.len(), 1, "{tf}: suppressed a genuine live close");
+        }
     }
 }

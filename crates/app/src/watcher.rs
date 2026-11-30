@@ -384,6 +384,88 @@ mod tests {
     }
 
     #[test]
+    fn queued_live_pine_bars_do_not_flush_old_signals_after_an_evaluation_gap() {
+        use opentern_engine::alerts::Freq;
+        for (tf, span) in [("1m", 60_000), ("3m", 180_000), ("5m", 300_000), ("15m", 900_000)] {
+            for frequency in ["once_per_bar", "once_per_bar_close"] {
+                let mut d = crate::drive::Driver::new(&format!("pine-queued-{tf}-{frequency}"));
+                let scripts = d.dir.join("queued-scripts");
+                std::fs::create_dir_all(&scripts).unwrap();
+                std::fs::write(
+                    scripts.join("queued.pine"),
+                    format!("//@version=6\nindicator(\"Queued live signals\")\nplot(close)\nif barstate.isrealtime\n    alert(\"Signal \" + str.tostring(close), alert.freq_{frequency})\n"),
+                ).unwrap();
+                d.app.alerts.watcher.set_scripts_dir(scripts);
+                d.app.alerts.save(
+                    &mut d.app.store,
+                    Alert {
+                        symbol: "BINANCE:BTCUSDT".into(),
+                        tf: tf.into(),
+                        freq: Freq::EveryTime,
+                        notify: false,
+                        sound: false,
+                        condition: Condition::Script {
+                            uid: 1,
+                            study: "Queued live signals".into(),
+                            title: None,
+                        },
+                        study_spec: Some(StudySpec {
+                            id: "pine:queued.pine".into(),
+                            inputs: serde_json::Value::Null,
+                        }),
+                        ..Alert::default()
+                    },
+                );
+                let alert = d.app.alerts.list[0].0.clone();
+                d.app.alerts.watcher.feeds.insert(
+                    feed_key(&alert),
+                    Feed {
+                        session: 1,
+                        symbol: Symbol::bare(&alert.symbol),
+                        tf: Timeframe::parse(tf).unwrap(),
+                        bars: vec![bar(0, 100.0), bar(span, 101.0)],
+                        version: 1,
+                        resets: 1,
+                    },
+                );
+                assert!(
+                    d.app
+                        .alerts
+                        .evaluate(&mut d.app.store, |a, w, now| w.probe(a, now))
+                        .is_empty()
+                );
+                // Feed several live bars before the next evaluation, as after
+                // a suspended frame / burst of queued network events.
+                for n in 2..=10 {
+                    d.app.alerts.watcher.apply(Event::Tick {
+                        chart: 1,
+                        bar: bar(span * n, 100.0 + n as f64),
+                    });
+                }
+                let fired = d.app.alerts.evaluate(&mut d.app.store, |a, w, now| w.probe(a, now));
+                let expected = usize::from(frequency == "once_per_bar");
+                assert_eq!(
+                    fired.len(),
+                    expected,
+                    "{tf}/{frequency}: sent accumulated historical signals"
+                );
+                d.app.alerts.watcher.apply(Event::Tick {
+                    chart: 1,
+                    bar: bar(span * 11, 111.0),
+                });
+                assert_eq!(
+                    d.app
+                        .alerts
+                        .evaluate(&mut d.app.store, |a, w, now| w.probe(a, now))
+                        .len(),
+                    1,
+                    "{tf}/{frequency}: next live bar/close stopped working"
+                );
+            }
+        }
+    }
+
+    #[test]
     fn pine_alert_frequency_survives_live_price_updates_in_three_and_five_minute_bars() {
         use opentern_engine::alerts::Freq;
         for (tf, span) in [("3m", 180_000), ("5m", 300_000)] {

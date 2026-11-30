@@ -15,16 +15,32 @@ use std::time::{Duration, Instant, SystemTime};
 
 const RECHECK: Duration = Duration::from_secs(2);
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ScriptFrequency {
+    All,
+    OncePerBar,
+    OncePerBarClose,
+}
+
+/// Keep Pine's frequency alongside its message: dynamic prices do not create
+/// another once-per-bar event, and close-only calls must wait for bar close.
+#[derive(Clone, Debug)]
+pub struct ScriptEvent {
+    pub time: i64,
+    pub message: String,
+    pub title: String,
+    pub frequency: ScriptFrequency,
+}
+
 /// What an alert sees now.
 pub enum Probe {
     /// (value, level, bar time) for price, line and plot alerts.
     Values(f64, f64, i64),
-    /// Script alerts: every (bar time, message, alertcondition title) the
-    /// script raised, and the forming bar's time.
-    Script(Vec<(i64, String, String)>, i64),
+    /// Script events, including their frequency, and the forming bar's time.
+    Script(Vec<ScriptEvent>, i64),
     /// The first successful evaluation after rebuilding a study: history
     /// seeds the deduplication set and must never be delivered as new.
-    ScriptReset(Vec<(i64, String, String)>, i64),
+    ScriptReset(Vec<ScriptEvent>, i64),
     Failed(String),
     /// Not known yet (no bars, or the study failed).
     Nothing,
@@ -315,20 +331,37 @@ pub fn study_error(inst: &Instance) -> Option<String> {
 }
 
 /// Every alert a script raised so far, from any language.
-pub fn script_alerts(inst: &Instance) -> Option<Vec<(i64, String, String)>> {
+pub fn script_alerts(inst: &Instance) -> Option<Vec<ScriptEvent>> {
     let st = inst.latest_state()?;
     if let Some(p) = st.downcast_ref::<PineStudy>() {
         Some(
             p.alerts()
                 .iter()
-                .map(|a| (a.time, a.message.clone(), a.title.clone()))
+                .map(|a| ScriptEvent {
+                    time: a.time,
+                    message: a.message.clone(),
+                    title: a.title.clone(),
+                    // alertcondition's frequency is selected in the dialog.
+                    frequency: if !a.title.is_empty() || a.freq == "all" {
+                        ScriptFrequency::All
+                    } else if a.freq == "once_per_bar_close" {
+                        ScriptFrequency::OncePerBarClose
+                    } else {
+                        ScriptFrequency::OncePerBar
+                    },
+                })
                 .collect(),
         )
     } else {
         st.downcast_ref::<opentern_script::ScriptStudy>().map(|p| {
             p.alerts()
                 .iter()
-                .map(|a| (a.time, a.message.clone(), String::new()))
+                .map(|a| ScriptEvent {
+                    time: a.time,
+                    message: a.message.clone(),
+                    title: String::new(),
+                    frequency: ScriptFrequency::All,
+                })
                 .collect()
         })
     }
@@ -347,6 +380,91 @@ mod tests {
             low: c,
             close: c,
             volume: 1.0,
+        }
+    }
+
+    #[test]
+    fn pine_alert_frequency_survives_live_price_updates_in_three_and_five_minute_bars() {
+        use opentern_engine::alerts::Freq;
+        for (tf, span) in [("3m", 180_000), ("5m", 300_000)] {
+            for frequency in ["once_per_bar", "once_per_bar_close"] {
+                let mut d = crate::drive::Driver::new(&format!("pine-frequency-{tf}-{frequency}"));
+                let scripts = d.dir.join("frequency-scripts");
+                std::fs::create_dir_all(&scripts).unwrap();
+                std::fs::write(scripts.join("dynamic.pine"), format!(
+                    "//@version=6\nindicator(\"Synthetic dynamic alert\")\nplot(close)\nalert(\"Signal \" + str.tostring(close), alert.freq_{frequency})\n"
+                )).unwrap();
+                d.app.alerts.watcher.set_scripts_dir(scripts);
+                d.app.alerts.save(
+                    &mut d.app.store,
+                    Alert {
+                        symbol: "BINANCE:BTCUSDT".into(),
+                        tf: tf.into(),
+                        freq: Freq::EveryTime,
+                        notify: false,
+                        sound: false,
+                        condition: Condition::Script {
+                            uid: 1,
+                            study: "Synthetic dynamic alert".into(),
+                            title: None,
+                        },
+                        study_spec: Some(StudySpec {
+                            id: "pine:dynamic.pine".into(),
+                            inputs: serde_json::Value::Null,
+                        }),
+                        ..Alert::default()
+                    },
+                );
+                let alert = d.app.alerts.list[0].0.clone();
+                d.app.alerts.watcher.feeds.insert(
+                    feed_key(&alert),
+                    Feed {
+                        session: 1,
+                        symbol: Symbol::bare(&alert.symbol),
+                        tf: Timeframe::parse(tf).unwrap(),
+                        bars: vec![bar(0, 100.0), bar(span, 101.0)],
+                        version: 1,
+                        resets: 1,
+                    },
+                );
+                assert!(
+                    d.app
+                        .alerts
+                        .evaluate(&mut d.app.store, |a, w, now| w.probe(a, now))
+                        .is_empty()
+                );
+                d.app.alerts.watcher.apply(Event::Tick {
+                    chart: 1,
+                    bar: bar(span * 2, 102.0),
+                });
+                let fired = d.app.alerts.evaluate(&mut d.app.store, |a, w, now| w.probe(a, now));
+                assert_eq!(fired.len(), 1, "{tf}/{frequency}: first eligible event missing");
+                for price in [103.0, 104.0, 105.0] {
+                    d.app.alerts.watcher.apply(Event::Tick {
+                        chart: 1,
+                        bar: bar(span * 2, price),
+                    });
+                    assert!(
+                        d.app
+                            .alerts
+                            .evaluate(&mut d.app.store, |a, w, now| w.probe(a, now))
+                            .is_empty(),
+                        "{tf}/{frequency}: repeated a signal when price changed to {price}"
+                    );
+                }
+                d.app.alerts.watcher.apply(Event::Tick {
+                    chart: 1,
+                    bar: bar(span * 3, 106.0),
+                });
+                assert_eq!(
+                    d.app
+                        .alerts
+                        .evaluate(&mut d.app.store, |a, w, now| w.probe(a, now))
+                        .len(),
+                    1,
+                    "{tf}/{frequency}: next bar must still deliver"
+                );
+            }
         }
     }
 

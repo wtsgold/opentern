@@ -183,14 +183,38 @@ impl Fired {
     }
 }
 
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+enum ScriptKey {
+    Message(i64, String),
+    // Intrabar and close-only calls are separate script notification layers.
+    Bar(i64, bool),
+}
+
+fn script_key(event: &crate::watcher::ScriptEvent, freq: Freq, forming: i64) -> Option<ScriptKey> {
+    use crate::watcher::ScriptFrequency as S;
+    let close = freq == Freq::OncePerBarClose || event.frequency == S::OncePerBarClose;
+    if close && event.time >= forming {
+        return None;
+    }
+    Some(match freq {
+        Freq::OncePerBar => ScriptKey::Bar(event.time, false),
+        Freq::OncePerBarClose => ScriptKey::Bar(event.time, true),
+        _ => match event.frequency {
+            S::OncePerBar => ScriptKey::Bar(event.time, false),
+            S::OncePerBarClose => ScriptKey::Bar(event.time, true),
+            S::All => ScriptKey::Message(event.time, event.message.clone()),
+        },
+    })
+}
+
 pub struct Alerts {
     pub list: Vec<(Alert, Watch)>,
     pub log: Vec<Fired>,
     pub toasts: Vec<(Fired, Instant)>,
     /// Last values fed per alert (only new values are fed).
     fed: HashMap<i64, (f64, f64, i64)>,
-    /// Script alerts already seen, per alert: (bar time, message).
-    seen: HashMap<i64, HashSet<(i64, String)>>,
+    /// Script events already handled, keyed by the requested frequency.
+    seen: HashMap<i64, HashSet<ScriptKey>>,
     tx: Option<Sender<Delivery>>,
     receipts: Receiver<(i64, Vec<DeliveryResult>)>,
     delivery: Option<std::thread::JoinHandle<()>>,
@@ -425,17 +449,17 @@ impl Alerts {
                     let Condition::Script { title, .. } = &a.condition else {
                         continue;
                     };
-                    let close_only = a.freq == Freq::OncePerBarClose;
                     let baseline = raised
                         .into_iter()
-                        .filter_map(|(time, message, alert_title)| {
+                        .filter_map(|event| {
                             let wanted = title
                                 .as_ref()
-                                .map_or(alert_title.is_empty(), |title| *title == alert_title);
-                            (wanted && (!close_only || time < forming)).then_some((time, message))
+                                .map_or(event.title.is_empty(), |title| *title == event.title);
+                            wanted.then(|| script_key(&event, a.freq, forming)).flatten()
                         })
-                        .collect();
-                    self.seen.insert(a.id, baseline);
+                        .collect::<Vec<_>>();
+                    // Source reloads must not rearm an already delivered bar.
+                    self.seen.entry(a.id).or_default().extend(baseline);
                 }
                 Probe::Script(raised, forming) => {
                     self.errors_seen.remove(&a.id);
@@ -443,21 +467,25 @@ impl Alerts {
                         continue;
                     };
                     let id = a.id;
-                    let close_only = a.freq == Freq::OncePerBarClose;
                     let first = !self.seen.contains_key(&id);
                     let seen = self.seen.entry(id).or_default();
-                    for (time, message, al_title) in raised {
+                    let mut once_queued = false;
+                    for event in raised {
                         let wanted = match title {
-                            Some(t) => &al_title == t,
-                            None => al_title.is_empty(),
+                            Some(t) => &event.title == t,
+                            None => event.title.is_empty(),
                         };
-                        if !wanted || (close_only && time >= forming) {
+                        if !wanted {
                             continue;
                         }
+                        let Some(key) = script_key(&event, a.freq, forming) else {
+                            continue;
+                        };
                         // Alerts from history don't fire when the alert is
                         // made or the app starts; only new ones do.
-                        if seen.insert((time, message.clone())) && !first {
-                            fire.push((i, message));
+                        if seen.insert(key) && !first && !(a.freq == Freq::Once && once_queued) {
+                            fire.push((i, event.message));
+                            once_queued = true;
                         }
                     }
                 }
@@ -1586,5 +1614,149 @@ mod tests {
     fn buckets() {
         assert_eq!(bucket("1h", 3_600_000 * 5 + 10), 3_600_000 * 5);
         assert_eq!(bucket("nonsense", 86_400_000 + 1), 86_400_000);
+    }
+
+    fn script_driver(tf: &str, freq: Freq) -> crate::drive::Driver {
+        static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let mut d = crate::drive::Driver::new(&format!("script-alert-frequency-{n}"));
+        d.app.alerts.save(
+            &mut d.app.store,
+            Alert {
+                symbol: "TEST".into(),
+                tf: tf.into(),
+                condition: Condition::Script {
+                    uid: 1,
+                    study: "Synthetic signals".into(),
+                    title: None,
+                },
+                freq,
+                notify: false,
+                sound: false,
+                ..Alert::default()
+            },
+        );
+        d
+    }
+
+    fn script_event(time: i64, price: f64, frequency: crate::watcher::ScriptFrequency) -> crate::watcher::ScriptEvent {
+        crate::watcher::ScriptEvent {
+            time,
+            message: format!("TEST signal price {price}"),
+            title: String::new(),
+            frequency,
+        }
+    }
+
+    fn script_poll(
+        d: &mut crate::drive::Driver,
+        forming: i64,
+        events: Vec<crate::watcher::ScriptEvent>,
+    ) -> Vec<(usize, String)> {
+        d.app.alerts.evaluate(&mut d.app.store, |_, _, _| {
+            crate::watcher::Probe::Script(events.clone(), forming)
+        })
+    }
+
+    #[test]
+    fn script_frequency_suppresses_changed_prices_in_three_and_five_minute_bars() {
+        use crate::watcher::ScriptFrequency as S;
+        for (tf, span) in [("3m", 180_000), ("5m", 300_000)] {
+            let mut d = script_driver(tf, Freq::EveryTime);
+            assert!(script_poll(&mut d, span, vec![]).is_empty());
+            assert_eq!(
+                script_poll(&mut d, span, vec![script_event(span, 100.0, S::OncePerBar)]).len(),
+                1
+            );
+            for tick in 1..30 {
+                assert!(
+                    script_poll(
+                        &mut d,
+                        span,
+                        vec![script_event(span, 100.0 + tick as f64, S::OncePerBar)]
+                    )
+                    .is_empty(),
+                    "{tf}: price update {tick} repeated the same bar's signal"
+                );
+            }
+            assert_eq!(
+                script_poll(&mut d, span * 2, vec![script_event(span * 2, 200.0, S::OncePerBar)]).len(),
+                1
+            );
+        }
+    }
+
+    #[test]
+    fn script_close_frequency_waits_for_close_and_emits_only_once() {
+        use crate::watcher::ScriptFrequency as S;
+        let mut d = script_driver("5m", Freq::EveryTime);
+        // A close-only call in the initial forming bar must not be seeded as
+        // already delivered, even though historical events are seeded.
+        assert!(script_poll(&mut d, 300_000, vec![script_event(300_000, 100.0, S::OncePerBarClose)]).is_empty());
+        assert!(script_poll(&mut d, 300_000, vec![script_event(300_000, 101.0, S::OncePerBarClose)]).is_empty());
+        let fire = script_poll(&mut d, 600_000, vec![script_event(300_000, 102.0, S::OncePerBarClose)]);
+        assert_eq!(fire.len(), 1);
+        assert!(fire[0].1.ends_with("102"));
+        assert!(script_poll(&mut d, 600_000, vec![script_event(300_000, 103.0, S::OncePerBarClose)]).is_empty());
+    }
+
+    #[test]
+    fn dialog_once_per_bar_limits_even_all_frequency_and_mixed_script_calls() {
+        use crate::watcher::ScriptFrequency as S;
+        let mut d = script_driver("3m", Freq::OncePerBar);
+        assert!(script_poll(&mut d, 180_000, vec![]).is_empty());
+        assert_eq!(
+            script_poll(&mut d, 180_000, vec![script_event(180_000, 100.0, S::All)]).len(),
+            1
+        );
+        assert!(script_poll(&mut d, 180_000, vec![script_event(180_000, 101.0, S::All)]).is_empty());
+        assert!(script_poll(&mut d, 360_000, vec![script_event(180_000, 102.0, S::OncePerBarClose)]).is_empty());
+        assert_eq!(
+            script_poll(&mut d, 360_000, vec![script_event(360_000, 103.0, S::All)]).len(),
+            1
+        );
+    }
+
+    #[test]
+    fn explicit_all_frequency_keeps_distinct_messages_and_once_queues_only_one() {
+        use crate::watcher::ScriptFrequency as S;
+        for (freq, expected) in [(Freq::EveryTime, 2), (Freq::Once, 1)] {
+            let mut d = script_driver("5m", freq);
+            assert!(script_poll(&mut d, 300_000, vec![]).is_empty());
+            assert_eq!(
+                script_poll(
+                    &mut d,
+                    300_000,
+                    vec![
+                        script_event(300_000, 100.0, S::All),
+                        script_event(300_000, 101.0, S::All)
+                    ]
+                )
+                .len(),
+                expected
+            );
+        }
+    }
+
+    #[test]
+    fn script_reload_does_not_rearm_an_already_delivered_bar() {
+        use crate::watcher::{Probe, ScriptFrequency as S};
+        let mut d = script_driver("5m", Freq::EveryTime);
+        assert!(script_poll(&mut d, 300_000, vec![]).is_empty());
+        assert_eq!(
+            script_poll(&mut d, 300_000, vec![script_event(300_000, 100.0, S::OncePerBar)]).len(),
+            1
+        );
+        assert!(
+            d.app
+                .alerts
+                .evaluate(&mut d.app.store, |_, _, _| Probe::ScriptReset(vec![], 300_000))
+                .is_empty()
+        );
+        assert!(script_poll(&mut d, 300_000, vec![script_event(300_000, 101.0, S::OncePerBar)]).is_empty());
+        assert_eq!(
+            script_poll(&mut d, 600_000, vec![script_event(600_000, 102.0, S::OncePerBar)]).len(),
+            1
+        );
     }
 }

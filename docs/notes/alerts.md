@@ -44,7 +44,15 @@ Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current:
   triples; price alerts work for any symbol with a price (chart or quotes), plot alerts
   need the study on the chart; line alerts follow their drawing; script alerts
   (`alert()`, `alertcondition`) fire only for alerts newer than when they were armed
-  (deduped by bar time and message). Fired → log, toast (top right, 8 s), and a
+  (historical events seed the deduplication state). Preserve each Pine call's
+  frequency through `watcher::ScriptEvent`: once-per-bar calls use bar time,
+  not dynamic message text; close-only calls wait until that bar has closed.
+  Intrabar and close-only script layers are separate; a dialog-level once-per-bar
+  limit combines them, and Only once queues at most one message per evaluation.
+  Explicit all-frequency / non-Pine events retain message-based deduplication.
+  Source reloads add a baseline without rearming already delivered bars.
+  Synthetic Pine price-update tests cover 3m/5m bars in the shared UI/daemon path.
+  Fired → log, toast (top right, 8 s), and a
   delivery thread: desktop notification + sound (`notify-rust`), webhook (JSON or text
   body; logs only the host), Telegram (bot token in the OS keychain via `keyring`,
   service `opentern`; chat id in settings `telegram_chat_id`). Nothing is sent when

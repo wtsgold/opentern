@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Honor Pine `alert()` frequencies for live and background alerts. Changing a
+  signal's price no longer repeats once-per-bar messages; close-only calls wait
+  for bar close, and the alert dialog's frequency also limits script events.
 - Set the Windows taskbar and Alt+Tab icon explicitly, alongside the title-bar icon.
 - Add persistent red unread counts at the Alerts icon and Messages tab corners,
   distinguish unread cards, mark messages read on click, and add Mark all read

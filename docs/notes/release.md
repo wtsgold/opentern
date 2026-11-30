@@ -29,9 +29,16 @@ Both title-bar and taskbar icons remain explicitly installed for both renderers.
 Inno's upgrade AppId GUID is unchanged.
 
 `scripts/install-windows-package.ps1` validates before copying and refuses to
-replace a running application. It installs the executable unchanged, writes
-direct EXE shortcuts with the same AppUserModelID and a hash-named icon, reads
-their properties back, and checks the installed EXE hash. Managed files and
+replace a running application window. Once the package is verified, it holds
+the normal `app.lock` handover lock until background alert workers exit on
+their own (bounded wait, no forced termination or alert-setting changes).
+It installs the executable unchanged, writes
+direct EXE shortcuts with the same AppUserModelID, a content-addressed executable
+filename and a hash-named icon, reads
+their properties back, and checks both installed EXE hashes. The unchanged
+`Opentern.exe` copy remains for compatibility; shortcuts use the content-addressed
+copy to avoid stale Explorer icon entries at the previous executable path.
+Managed files and
 shortcuts are backed up and restored if installation fails. Only its own fresh
 staging directory is removed. Data directories and private scripts are not moved.
 Optional Python/temp settings live in an untracked `opentern-runtime.json`

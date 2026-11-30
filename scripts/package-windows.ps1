@@ -79,7 +79,10 @@ $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
 if (!$iscc) { $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6/ISCC.exe' }
 if (!(Test-Path -LiteralPath $iscc)) { throw 'Inno Setup 6.3+ is required' }
 $appId = (Get-Content -LiteralPath (Join-Path $root 'packaging/windows/app-id.txt') -Raw).Trim()
+$hashX64 = (Get-FileHash -LiteralPath (Join-Path $targetDir 'x86_64-pc-windows-msvc/release/opentern.exe')).Hash.ToLowerInvariant().Substring(0,16)
+$hashArm64 = (Get-FileHash -LiteralPath (Join-Path $targetDir 'aarch64-pc-windows-msvc/release/opentern.exe')).Hash.ToLowerInvariant().Substring(0,16)
 & $iscc /Qp "/DVersion=$Version" "/DAppUserModelId=$appId" `
+    "/DLaunchX64=opentern-$hashX64.exe" "/DLaunchArm64=opentern-$hashArm64.exe" `
     "/DSrcX64=$targetDir/x86_64-pc-windows-msvc/release/opentern.exe" `
     "/DSrcArm64=$targetDir/aarch64-pc-windows-msvc/release/opentern.exe" `
     "/DOutDir=$OutputDirectory" (Join-Path $root 'packaging/windows/opentern.iss')

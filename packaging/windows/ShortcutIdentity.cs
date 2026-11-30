@@ -2,6 +2,9 @@
 using System;
 using System.Runtime.InteropServices;
 public static class ShortcutIdentity {
+    [DllImport("shell32.dll", CharSet=CharSet.Unicode)]
+    static extern void SHChangeNotify(uint change, uint flags, string item, IntPtr unused);
+    public static void Notify(string path) { SHChangeNotify(0x2000, 0x1005, path, IntPtr.Zero); }
     [StructLayout(LayoutKind.Sequential)] struct PropertyKey {
         public Guid Format; public uint Id;
         public PropertyKey(Guid format, uint id) { Format = format; Id = id; }

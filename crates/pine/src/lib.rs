@@ -180,6 +180,19 @@ impl Script {
         Arc::new(move |inputs: &Inputs| Box::new(PineStudy::new(prog.clone(), inputs)) as _)
     }
 
+    /// The same compiled script against a consistent snapshot of external
+    /// feeds, for background rebuilds while live data keeps arriving.
+    pub fn with_feeds(&self, feeds: Feeds) -> Script {
+        let mut prog = (*self.prog).clone();
+        let mut env = (*prog.env).clone();
+        env.feeds = feeds;
+        prog.env = Arc::new(env);
+        Script {
+            prog: Arc::new(prog),
+            meta: self.meta,
+        }
+    }
+
     /// A study with the default inputs (tests, screeners).
     pub fn study(&self, inputs: &Inputs) -> PineStudy {
         PineStudy::new(self.prog.clone(), inputs)

@@ -1121,6 +1121,41 @@ mod tests {
             d.app.chart.bars.len(),
             started.elapsed().as_secs_f64() * 1000.0
         );
+        // Exercise the minute-refresh path too: expensive history replay used
+        // to run synchronously in feed_fetched, even with fast idle/tick frames.
+        let study = d
+            .app
+            .chart
+            .studies
+            .iter()
+            .find(|s| s.meta().id == "pine:profile.pine")
+            .unwrap();
+        let mut reference = study.inst.with_inputs(&study.inst.inputs);
+        let replay = Instant::now();
+        reference.recompute(&d.app.chart.bars, d.app.chart.sessions(), d.app.chart.tf);
+        println!(
+            "PROFILE synchronous_refresh_ms={:.2}",
+            replay.elapsed().as_secs_f64() * 1000.0
+        );
+        d.app.feeds_state.dirty = true;
+        let started = Instant::now();
+        let mut refresh_frames = Vec::new();
+        loop {
+            let frame = Instant::now();
+            d.frame(vec![]);
+            refresh_frames.push(frame.elapsed().as_secs_f64() * 1000.0);
+            if !d.app.feeds_state.dirty && !d.app.feed_runs_pending() {
+                break;
+            }
+            assert!(started.elapsed() < Duration::from_secs(120));
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        println!(
+            "PROFILE refresh_elapsed_ms={:.2} refresh_max_frame_ms={:.2} refresh_frames={}",
+            started.elapsed().as_secs_f64() * 1000.0,
+            refresh_frames.iter().copied().fold(0.0, f64::max),
+            refresh_frames.len()
+        );
         let percentile = |values: &mut [f64], p: usize| {
             values.sort_by(f64::total_cmp);
             values[(values.len() - 1) * p / 100]

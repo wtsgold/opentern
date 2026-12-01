@@ -1470,6 +1470,7 @@ impl App {
     }
 
     pub(crate) fn frame(&mut self, ui: &mut egui::Ui) {
+        use crate::diag::{Phase, phase};
         let ctx = ui.ctx().clone();
         self.theme.tick(&ctx);
         theme::tick_scrollbars(&ctx);
@@ -1521,13 +1522,18 @@ impl App {
             );
         }
         self.updater.launch_check(&ctx, self.store.settings().check_updates);
+        phase(Phase::MarketData);
         self.poll_data();
+        phase(Phase::FeedResults);
+        self.poll_feed_runs();
+        phase(Phase::Scripts);
         self.poll_folder_pick();
         self.poll_scripts();
         self.python_notice();
         self.refresh_strategies();
         self.poll_paper();
         self.poll_funding();
+        phase(Phase::OtherCharts);
         self.poll_other_charts();
         self.poll_screener();
         // An index whose weights are being built again (after an edit or
@@ -1537,7 +1543,9 @@ impl App {
             self.indices_want();
         }
         self.poll_lab();
+        phase(Phase::Alerts);
         self.poll_alerts();
+        phase(Phase::Interface);
         self.poll_claude();
         self.poll_overview(&ctx);
         self.shortcuts(&ctx);
@@ -1562,6 +1570,7 @@ impl App {
         self.poll_snapshot(&ctx);
         self.study_menu(&ctx);
         self.compare_menu(&ctx);
+        phase(Phase::Save);
         self.autosave(false);
         self.save_drawings(false);
         self.onboarding_overlay(&ctx);

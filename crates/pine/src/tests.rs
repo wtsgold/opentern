@@ -23,6 +23,31 @@ fn bars(n: usize) -> Vec<Bar> {
 
 const H1: Timeframe = Timeframe::new(1, Unit::Hour);
 
+#[test]
+fn background_rebuild_feed_snapshot_is_isolated_from_live_updates() {
+    use std::sync::{Arc, RwLock};
+    let data = bars(20);
+    let key = crate::feed_key("DEMO:OTHER", H1);
+    let env = Env::default();
+    env.feeds.write().unwrap().insert(key.clone(), Arc::new(data.clone()));
+    let script = compile(
+        "//@version=6\nindicator(\"Snapshot\")\nplot(request.security(\"DEMO:OTHER\",\"60\",close))",
+        "snapshot.pine",
+        env.clone(),
+    )
+    .unwrap();
+    let frozen = script.with_feeds(Arc::new(RwLock::new(env.feeds.read().unwrap().clone())));
+    let mut changed = data.clone();
+    for bar in &mut changed {
+        bar.close += 20.0;
+    }
+    env.feeds.write().unwrap().insert(key, Arc::new(changed));
+    let before = frozen.study(&Inputs::default()).run(&data, H1).plots.remove(0);
+    let after = script.study(&Inputs::default()).run(&data, H1).plots.remove(0);
+    assert!(before.last().unwrap().is_finite());
+    assert_eq!(after.last().unwrap() - before.last().unwrap(), 20.0);
+}
+
 /// Runs `body` (after an `indicator` line) and returns every plot.
 fn run(body: &str, n: usize) -> Vec<Vec<f64>> {
     let src = format!("//@version=6\nindicator(\"T\")\n{body}");

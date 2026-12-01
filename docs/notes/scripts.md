@@ -154,7 +154,14 @@ Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current:
   in `PineStudy::wanted()`. `app/src/feeds.rs` fetches wanted feeds
   (`Request::Fetch`, seq ≥ `1 << 42`; bars to cover the chart's span), stores
   them in `App::feeds` (one store for all charts), reruns every chart's Pine
-  studies, and refreshes feeds in use every minute. Symbols resolve like
+  studies, and refreshes feeds in use every minute. Feed replies are coalesced
+  into one background rebuild batch, with one worker and a consistent snapshot
+  of all feeds. Charts keep their current studies while it runs. Each finished
+  result catches up live bars and is installed only if the chart/session,
+  timeframe, closed history, inputs and factory still match; edits or recompiles
+  invalidate stale work. Replies arriving during a rebuild queue one follow-up
+  batch. Long rebuilds are timed in local diagnostics; the UI watchdog also
+  records the current frame phase. Symbols resolve like
   formulas (`expr::resolve`). Inputs can pick symbol and timeframe.
 - A feed bar counts as finished when its period has ended by the chart bar's
   close; lookahead/gaps/forming-bar repaint follow the same rules as HTF bars.
@@ -167,7 +174,8 @@ Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current:
   benchmark. Set `OPENTERN_PROFILE_SCRIPT` to a local Pine file, then run
   `cargo test -p opentern profile_indicator_workload -- --ignored --nocapture --test-threads=1`.
   It copies the fixture into a temporary demo workspace and measures loading,
-  idle frames, changed-bar computation and frames over 5,000 synthetic bars.
+  idle frames, changed-bar computation and frames over 5,000 synthetic bars,
+  including maximum frame time while the background feed refresh runs.
   Compare identical fixtures and build profiles; this is CPU timing, not network
   latency or a GPU frame-rate measurement. Do not commit private fixtures.
 - For local interactive builds, optimize the workspace as well as dependencies:

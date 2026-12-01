@@ -782,6 +782,10 @@ impl Chart {
         std::sync::Arc::new(self.bars.clone())
     }
 
+    pub fn sessions(&self) -> &[bool] {
+        &self.sessions
+    }
+
     fn add_saved(&mut self, s: &SavedStudy) {
         if ["py:", "pine:", "luau:", "js:", "ts:"]
             .iter()

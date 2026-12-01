@@ -5,7 +5,7 @@
 use std::collections::VecDeque;
 use std::io::Write;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicU8, AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
@@ -14,6 +14,37 @@ static LOG: OnceLock<PathBuf> = OnceLock::new();
 static CRUMBS: Mutex<VecDeque<String>> = Mutex::new(VecDeque::new());
 /// Milliseconds since start at which the current frame began (0 = idle).
 static FRAME_BEGIN: AtomicU64 = AtomicU64::new(0);
+static FRAME_PHASE: AtomicU8 = AtomicU8::new(0);
+
+#[derive(Clone, Copy)]
+#[repr(u8)]
+pub enum Phase {
+    Other,
+    MarketData,
+    FeedResults,
+    Scripts,
+    OtherCharts,
+    Alerts,
+    Interface,
+    Save,
+}
+
+pub fn phase(p: Phase) {
+    FRAME_PHASE.store(p as u8, Ordering::Relaxed);
+}
+
+fn current_phase() -> &'static str {
+    match FRAME_PHASE.load(Ordering::Relaxed) {
+        1 => "market data",
+        2 => "background feed results",
+        3 => "scripts and strategies",
+        4 => "other charts",
+        5 => "alerts",
+        6 => "interface",
+        7 => "save",
+        _ => "frame setup",
+    }
+}
 
 const STALL: Duration = Duration::from_secs(2);
 
@@ -33,6 +64,7 @@ pub fn crumb(s: impl Into<String>) {
 }
 
 pub fn frame_begin() {
+    phase(Phase::Other);
     FRAME_BEGIN.store(now_ms(), Ordering::Relaxed);
 }
 
@@ -102,7 +134,11 @@ pub fn init(data_dir: &std::path::Path) {
                     reported = begin;
                     write_report(
                         "UI STALLED",
-                        &format!("A frame has been running for over {}s.", STALL.as_secs()),
+                        &format!(
+                            "A frame has been running for over {}s. Current phase: {}.",
+                            STALL.as_secs(),
+                            current_phase()
+                        ),
                     );
                 }
             }

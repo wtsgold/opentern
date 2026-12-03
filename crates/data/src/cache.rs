@@ -175,7 +175,7 @@ impl Cache {
         use opentern_core::calendar::{Market, closes_at};
         const NOT_YAHOO: &str = "sym NOT LIKE 'BINANCE:%' AND sym NOT LIKE 'BYBIT:%' AND sym NOT LIKE 'OKX:%'
             AND sym NOT LIKE 'COINBASE:%' AND sym NOT LIKE 'KRAKEN:%' AND sym NOT LIKE 'OANDA:%'
-            AND sym NOT LIKE 'IBKR:%'";
+            AND sym NOT LIKE 'IBKR:%' AND sym NOT LIKE 'GATE:%'";
         let tx = self.conn.unchecked_transaction()?;
         tx.execute(
             &format!("DELETE FROM bars WHERE tf IN ('1W', '1M') AND {NOT_YAHOO}"),

@@ -122,6 +122,13 @@ pub fn book(sym: &Symbol, last: f64, demo: bool) -> Result<Book> {
             let v = crate::okx::Okx::default().get(&format!("/api/v5/market/books?instId={id}&sz=50"))?;
             parse_pairs(&v["data"][0])
         }
+        "GATE" => parse_pairs(&provider::get_json(
+            &agent,
+            &format!(
+                "https://api.gateio.ws/api/v4/spot/order_book?currency_pair={}&limit=50",
+                crate::gate::pair(sym)?
+            ),
+        )?),
         "COINBASE" => {
             let id = crate::coinbase::product(sym);
             parse_coinbase(&provider::get_json(

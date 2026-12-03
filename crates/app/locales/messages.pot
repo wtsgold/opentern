@@ -97,6 +97,9 @@ msgstr ""
 msgid "1 week"
 msgstr ""
 
+msgid "15 minutes"
+msgstr ""
+
 msgid "1M return"
 msgstr ""
 
@@ -119,6 +122,9 @@ msgid "24h volume"
 msgstr ""
 
 msgid "3M return"
+msgstr ""
+
+msgid "5 minutes"
 msgstr ""
 
 msgid "5-hour limit"
@@ -262,6 +268,9 @@ msgid "Add filter"
 msgstr ""
 
 msgid "Add section"
+msgstr ""
+
+msgid "Add this indicator to the current chart to use its inputs, or choose default inputs."
 msgstr ""
 
 msgid "Add to chart"
@@ -501,6 +510,9 @@ msgid "Auto Fib Extension"
 msgstr ""
 
 msgid "Auto Fib Retracement"
+msgstr ""
+
+msgid "Auto refresh"
 msgstr ""
 
 msgid "Average"
@@ -1207,6 +1219,9 @@ msgstr ""
 msgid "Couldn't paste it: {e}"
 msgstr ""
 
+msgid "Couldn't prepare the indicator."
+msgstr ""
+
 #, message
 msgid "Couldn't reach Yahoo."
 msgstr ""
@@ -1321,7 +1336,7 @@ msgstr ""
 msgid "Crypto"
 msgstr ""
 
-msgid "Crypto (Binance, Bybit, OKX, Coinbase, Kraken) and Yahoo need nothing. Add a key to use a source that needs an account. Keys stay in your system keychain."
+msgid "Crypto (Binance, Gate, Bybit, OKX, Coinbase, Kraken) and Yahoo need nothing. Add a key to use a source that needs an account. Keys stay in your system keychain."
 msgstr ""
 
 msgid "Crypto majors"
@@ -1777,6 +1792,9 @@ msgstr ""
 msgid "Every result has its price and day change. Star one into your watchlist, and find coins by name (\"bitcoin\") even with a typo."
 msgstr ""
 
+msgid "Every selected timeframe must match on its latest closed candle."
+msgstr ""
+
 msgid "Every stock starts with the same weight."
 msgstr ""
 
@@ -1851,6 +1869,9 @@ msgid "Factor"
 msgstr ""
 
 msgid "Failed"
+msgstr ""
+
+msgid "Failed pairs: {n}"
 msgstr ""
 
 msgid "Family Day"
@@ -2018,6 +2039,34 @@ msgstr ""
 msgid "Gann and Fibonacci tools"
 msgstr ""
 
+#, message
+msgid "Gate has no {0} bars"
+msgstr ""
+
+#, message
+msgid "Gate perpetuals are not supported."
+msgstr ""
+
+#, message
+msgid "Gate: candle has no valid base volume or OHLC data."
+msgstr ""
+
+#, message
+msgid "Gate: invalid currency pair."
+msgstr ""
+
+#, message
+msgid "Gate: unexpected candle reply."
+msgstr ""
+
+#, message
+msgid "Gate: unexpected instrument reply."
+msgstr ""
+
+#, message
+msgid "Gate: unknown currency pair."
+msgstr ""
+
 msgid "Gateway URL"
 msgstr ""
 
@@ -2121,6 +2170,12 @@ msgid "Historical Volatility"
 msgstr ""
 
 msgid "History"
+msgstr ""
+
+msgid "History bars"
+msgstr ""
+
+msgid "History bars: {n}"
 msgstr ""
 
 msgid "History {0}"
@@ -2230,6 +2285,9 @@ msgstr ""
 msgid "In-sample bars"
 msgstr ""
 
+msgid "Incomplete market coverage"
+msgstr ""
+
 msgid "Increment"
 msgstr ""
 
@@ -2246,6 +2304,9 @@ msgid "Indian Markets"
 msgstr ""
 
 msgid "Indian large caps"
+msgstr ""
+
+msgid "Indicator"
 msgstr ""
 
 msgid "Indicator inputs"
@@ -2427,6 +2488,9 @@ msgstr ""
 msgid "Last"
 msgstr ""
 
+msgid "Last checked: {time}"
+msgstr ""
+
 #, message
 msgid "Last rebalanced {0}."
 msgstr ""
@@ -2555,6 +2619,9 @@ msgstr ""
 
 #, message
 msgid "Loaded {0} of {1}…"
+msgstr ""
+
+msgid "Loading market list…"
 msgstr ""
 
 msgid "Loading models"
@@ -2842,6 +2909,9 @@ msgstr ""
 msgid "Mass Index"
 msgstr ""
 
+msgid "Match the chart's history length for consistent stateful indicator results. More history takes longer."
+msgstr ""
+
 msgid "Max"
 msgstr ""
 
@@ -3051,6 +3121,9 @@ msgstr ""
 msgid "Muhurat trading"
 msgstr ""
 
+msgid "Multi-timeframe scan"
+msgstr ""
+
 msgid "Multiplier"
 msgstr ""
 
@@ -3211,6 +3284,9 @@ msgstr ""
 msgid "No chats yet"
 msgstr ""
 
+msgid "No closed candles are available."
+msgstr ""
+
 msgid "No closed trades yet."
 msgstr ""
 
@@ -3223,6 +3299,10 @@ msgid "No company fundamentals for this market."
 msgstr ""
 
 msgid "No daily history for this symbol."
+msgstr ""
+
+#, message
+msgid "No data for {text}."
 msgstr ""
 
 #, message
@@ -3258,6 +3338,9 @@ msgid "No matches"
 msgstr ""
 
 msgid "No matching messages"
+msgstr ""
+
+msgid "No matching pairs"
 msgstr ""
 
 msgid "No monthly history"
@@ -3848,6 +3931,9 @@ msgstr ""
 msgid "Precision"
 msgstr ""
 
+msgid "Preparing indicator…"
+msgstr ""
+
 msgid "Press Enter for {0}"
 msgstr ""
 
@@ -3957,6 +4043,9 @@ msgid "Quarter"
 msgstr ""
 
 msgid "Quarterly"
+msgstr ""
+
+msgid "Quote currency"
 msgstr ""
 
 msgid "RCI"
@@ -4113,6 +4202,12 @@ msgstr ""
 msgid "Release notes"
 msgstr ""
 
+msgid "Reload"
+msgstr ""
+
+msgid "Reload the indicator after editing its file."
+msgstr ""
+
 #, message
 msgid "Reloaded {file}: it changed on disk."
 msgstr ""
@@ -4223,6 +4318,9 @@ msgid "Restore factory defaults"
 msgstr ""
 
 msgid "Restore panel"
+msgstr ""
+
+msgid "Results are snapshots at each pair's check time. Rescan to refresh them."
 msgstr ""
 
 msgid "Return"
@@ -4433,6 +4531,22 @@ msgstr ""
 msgid "Scales text"
 msgstr ""
 
+msgid "Scan market"
+msgstr ""
+
+msgid "Scan settings"
+msgstr ""
+
+msgid "Scan stopped."
+msgstr ""
+
+#, message
+msgid "Scan {tf} failed: {e}"
+msgstr ""
+
+msgid "Scanned {done}/{total} · {matches} matches"
+msgstr ""
+
 msgid "Screener"
 msgstr ""
 
@@ -4502,10 +4616,28 @@ msgstr ""
 msgid "Secret key"
 msgstr ""
 
+msgid "Select a Pine indicator from your indicators folder."
+msgstr ""
+
+msgid "Select a signal from this indicator."
+msgstr ""
+
+msgid "Select a supported exchange."
+msgstr ""
+
 msgid "Select all"
 msgstr ""
 
+msgid "Select an indicator, not a strategy or library."
+msgstr ""
+
+msgid "Select at least one timeframe."
+msgstr ""
+
 msgid "Select bar"
+msgstr ""
+
+msgid "Select indicator"
 msgstr ""
 
 msgid "Select layout"
@@ -4563,6 +4695,9 @@ msgid "Session Volume Profile"
 msgstr ""
 
 msgid "Settings"
+msgstr ""
+
+msgid "Settings changed. Run the scan again."
 msgstr ""
 
 msgid "Settings → Export and import → Import → Receive"
@@ -4789,6 +4924,9 @@ msgstr ""
 msgid "Sports Day"
 msgstr ""
 
+msgid "Spot"
+msgstr ""
+
 msgid "Spring Bank Holiday"
 msgstr ""
 
@@ -4892,6 +5030,9 @@ msgstr ""
 msgid "Stop price"
 msgstr ""
 
+msgid "Stop scan"
+msgstr ""
+
 msgid "Stop using as default"
 msgstr ""
 
@@ -4902,6 +5043,9 @@ msgid "Stopped"
 msgstr ""
 
 msgid "Stopped."
+msgstr ""
+
+msgid "Stopping scan…"
 msgstr ""
 
 msgid "Stop|order"
@@ -5212,7 +5356,16 @@ msgstr ""
 msgid "The gateway URL should look like https://localhost:5000"
 msgstr ""
 
+msgid "The indicator changed. Restart the scan to use the new version."
+msgstr ""
+
+msgid "The indicator's external data requests could not be resolved."
+msgstr ""
+
 msgid "The install command tries again when a connection drops, and downloads somewhere else when the temporary folder is full."
+msgstr ""
+
+msgid "The latest closed candle is missing or stale."
 msgstr ""
 
 #, message
@@ -5234,6 +5387,9 @@ msgid "The request timed out."
 msgstr ""
 
 msgid "The same, and it also starts when you log in to your computer, so alerts keep working after a restart."
+msgstr ""
+
+msgid "The scan stopped after an indicator error."
 msgstr ""
 
 msgid "The script crashed."
@@ -5327,6 +5483,9 @@ msgstr ""
 msgid "This file was made by a newer version of Opentern. Update Opentern to import it."
 msgstr ""
 
+msgid "This indicator needs an alertcondition() for the signal to scan."
+msgstr ""
+
 msgid "This is a library: import it from another script."
 msgstr ""
 
@@ -5363,6 +5522,9 @@ msgid "Time Weighted Average Price"
 msgstr ""
 
 msgid "Timeframe"
+msgstr ""
+
+msgid "Timeframes"
 msgstr ""
 
 msgid "Timezone"
@@ -5625,6 +5787,9 @@ msgstr ""
 msgid "Use Exponential MA"
 msgstr ""
 
+msgid "Use current chart inputs"
+msgstr ""
+
 msgid "Use for new charts"
 msgstr ""
 
@@ -5653,6 +5818,9 @@ msgid "Used the indices"
 msgstr ""
 
 msgid "Used the screener"
+msgstr ""
+
+msgid "Uses the selected indicator's inputs from the active chart. Otherwise uses its default inputs."
 msgstr ""
 
 #, message

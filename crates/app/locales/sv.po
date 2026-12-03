@@ -97,6 +97,9 @@ msgstr "1 symbol"
 msgid "1 week"
 msgstr "1 vecka"
 
+msgid "15 minutes"
+msgstr "15 minuter"
+
 msgid "1M return"
 msgstr "Avkastning 1M"
 
@@ -120,6 +123,9 @@ msgstr "24h-volym"
 
 msgid "3M return"
 msgstr "Avkastning 3M"
+
+msgid "5 minutes"
+msgstr "5 minuter"
 
 msgid "5-hour limit"
 msgstr "5-timmarsgräns"
@@ -263,6 +269,9 @@ msgstr "Lägg till filter"
 
 msgid "Add section"
 msgstr "Lägg till avsnitt"
+
+msgid "Add this indicator to the current chart to use its inputs, or choose default inputs."
+msgstr "Lägg till indikatorn i aktuellt diagram för att använda dess inställningar, eller välj standardvärdena."
 
 msgid "Add to chart"
 msgstr "Lägg till i diagrammet"
@@ -502,6 +511,9 @@ msgstr "Automatisk Fib-förlängning"
 
 msgid "Auto Fib Retracement"
 msgstr "Automatisk Fib-rekyl"
+
+msgid "Auto refresh"
+msgstr "Uppdatera automatiskt"
 
 msgid "Average"
 msgstr "Medelvärde"
@@ -1207,6 +1219,9 @@ msgstr "Det gick inte att öppna urklipp: {e}"
 msgid "Couldn't paste it: {e}"
 msgstr "Det gick inte att klistra in: {e}"
 
+msgid "Couldn't prepare the indicator."
+msgstr "Kunde inte förbereda indikatorn."
+
 #, message
 msgid "Couldn't reach Yahoo."
 msgstr "Når inte Yahoo."
@@ -1321,8 +1336,8 @@ msgstr "Korsar uppåt"
 msgid "Crypto"
 msgstr "Krypto"
 
-msgid "Crypto (Binance, Bybit, OKX, Coinbase, Kraken) and Yahoo need nothing. Add a key to use a source that needs an account. Keys stay in your system keychain."
-msgstr "Krypto (Binance, Bybit, OKX, Coinbase, Kraken) och Yahoo kräver inget. Lägg till en nyckel för att använda en källa som kräver konto. Nycklarna stannar i systemets nyckelring."
+msgid "Crypto (Binance, Gate, Bybit, OKX, Coinbase, Kraken) and Yahoo need nothing. Add a key to use a source that needs an account. Keys stay in your system keychain."
+msgstr "Krypto (Binance, Gate, Bybit, OKX, Coinbase, Kraken) och Yahoo behöver ingen nyckel. Lägg till en för källor som kräver konto. Nycklar sparas i systemets nyckelring."
 
 msgid "Crypto majors"
 msgstr "Stora kryptovalutor"
@@ -1777,6 +1792,9 @@ msgstr "Alla index (Esc)"
 msgid "Every result has its price and day change. Star one into your watchlist, and find coins by name (\"bitcoin\") even with a typo."
 msgstr "Varje träff visar pris och dagens förändring. Stjärnmärk en till bevakningslistan, och hitta mynt efter namn (\"bitcoin\") även med stavfel."
 
+msgid "Every selected timeframe must match on its latest closed candle."
+msgstr "Varje valt tidsintervall måste matcha på sin senaste stängda stapel."
+
 msgid "Every stock starts with the same weight."
 msgstr "Alla aktier börjar med samma vikt."
 
@@ -1852,6 +1870,9 @@ msgstr "Faktor"
 
 msgid "Failed"
 msgstr ""
+
+msgid "Failed pairs: {n}"
+msgstr "Misslyckade par: {n}"
 
 msgid "Family Day"
 msgstr "Familjedagen"
@@ -2018,6 +2039,34 @@ msgstr ""
 msgid "Gann and Fibonacci tools"
 msgstr "Gann- och Fibonacciverktyg"
 
+#, message
+msgid "Gate has no {0} bars"
+msgstr "Gate har inga {0}-staplar"
+
+#, message
+msgid "Gate perpetuals are not supported."
+msgstr "Gate-perpetualer stöds inte."
+
+#, message
+msgid "Gate: candle has no valid base volume or OHLC data."
+msgstr "Gate: giltig basvolym eller OHLC-data saknas."
+
+#, message
+msgid "Gate: invalid currency pair."
+msgstr "Gate: ogiltigt valutapar."
+
+#, message
+msgid "Gate: unexpected candle reply."
+msgstr "Gate: oväntat svar med stapeldata."
+
+#, message
+msgid "Gate: unexpected instrument reply."
+msgstr "Gate: oväntat svar med instrumentdata."
+
+#, message
+msgid "Gate: unknown currency pair."
+msgstr "Gate: okänt valutapar."
+
 msgid "Gateway URL"
 msgstr "Gateway-URL"
 
@@ -2122,6 +2171,12 @@ msgstr "Historisk volatilitet"
 
 msgid "History"
 msgstr "Historik"
+
+msgid "History bars"
+msgstr "Historiska staplar"
+
+msgid "History bars: {n}"
+msgstr "Historiska staplar: {n}"
 
 msgid "History {0}"
 msgstr "Historik {0}"
@@ -2230,6 +2285,9 @@ msgstr "Resultat inom urvalet"
 msgid "In-sample bars"
 msgstr "Staplar inom urvalet"
 
+msgid "Incomplete market coverage"
+msgstr "Ofullständig marknadstäckning"
+
 msgid "Increment"
 msgstr "Steg"
 
@@ -2247,6 +2305,9 @@ msgstr "Indiska marknader"
 
 msgid "Indian large caps"
 msgstr "Stora indiska bolag"
+
+msgid "Indicator"
+msgstr "Indikator"
 
 msgid "Indicator inputs"
 msgstr "Indikatorers indata"
@@ -2427,6 +2488,9 @@ msgstr "Största vinstaffär, % av bruttovinst"
 msgid "Last"
 msgstr "Senast"
 
+msgid "Last checked: {time}"
+msgstr "Senast kontrollerad: {time}"
+
 #, message
 msgid "Last rebalanced {0}."
 msgstr "Senast omviktat {0}."
@@ -2556,6 +2620,9 @@ msgstr "Rad {line}, kol {col}      Blanksteg: {0}      UTF-8      {1}"
 #, message
 msgid "Loaded {0} of {1}…"
 msgstr "Laddat {0} av {1}…"
+
+msgid "Loading market list…"
+msgstr "Läser in marknadslistan…"
 
 msgid "Loading models"
 msgstr "Laddar modeller"
@@ -2842,6 +2909,9 @@ msgstr "Martin Luther King-dagen"
 msgid "Mass Index"
 msgstr "Mass Index"
 
+msgid "Match the chart's history length for consistent stateful indicator results. More history takes longer."
+msgstr "Använd samma historiklängd som diagrammet för konsekventa indikatorresultat. Mer historik tar längre tid."
+
 msgid "Max"
 msgstr "Max"
 
@@ -3051,6 +3121,9 @@ msgstr ""
 msgid "Muhurat trading"
 msgstr "Muhurathandel"
 
+msgid "Multi-timeframe scan"
+msgstr "Skanna flera tidsintervall"
+
 msgid "Multiplier"
 msgstr "Multiplikator"
 
@@ -3211,6 +3284,9 @@ msgstr "Ingen chatt nämner det."
 msgid "No chats yet"
 msgstr "Inga chattar än"
 
+msgid "No closed candles are available."
+msgstr "Inga stängda staplar tillgängliga."
+
 msgid "No closed trades yet."
 msgstr "Inga stängda affärer än."
 
@@ -3224,6 +3300,10 @@ msgstr "Inga bolagsfundamenta för den här marknaden."
 
 msgid "No daily history for this symbol."
 msgstr "Ingen daglig historik för symbolen."
+
+#, message
+msgid "No data for {text}."
+msgstr "Inga data för {text}."
 
 #, message
 msgid "No email password is saved in the keychain."
@@ -3259,6 +3339,9 @@ msgstr "Inga träffar"
 
 msgid "No matching messages"
 msgstr ""
+
+msgid "No matching pairs"
+msgstr "Inga matchande par"
 
 msgid "No monthly history"
 msgstr "Ingen månadshistorik"
@@ -3848,6 +3931,9 @@ msgstr "Prislinje för för-/efterhandel"
 msgid "Precision"
 msgstr "Precision"
 
+msgid "Preparing indicator…"
+msgstr "Förbereder indikator…"
+
 msgid "Press Enter for {0}"
 msgstr "Tryck på Retur för {0}"
 
@@ -3958,6 +4044,9 @@ msgstr "Kvartal"
 
 msgid "Quarterly"
 msgstr "Kvartalsvis"
+
+msgid "Quote currency"
+msgstr "Noteringsvaluta"
 
 msgid "RCI"
 msgstr ""
@@ -4113,6 +4202,12 @@ msgstr "Relativt volatilitetsindex"
 msgid "Release notes"
 msgstr "Versionsnyheter"
 
+msgid "Reload"
+msgstr "Läs in igen"
+
+msgid "Reload the indicator after editing its file."
+msgstr "Läs in indikatorn igen efter att filen ändrats."
+
 #, message
 msgid "Reloaded {file}: it changed on disk."
 msgstr "Laddade om {file}: den ändrades på disken."
@@ -4224,6 +4319,9 @@ msgstr "Återställ fabriksinställningar"
 
 msgid "Restore panel"
 msgstr "Återställ panelen"
+
+msgid "Results are snapshots at each pair's check time. Rescan to refresh them."
+msgstr "Resultaten gäller när varje par kontrollerades. Skanna igen för att uppdatera."
 
 msgid "Return"
 msgstr "Avkastning"
@@ -4433,6 +4531,22 @@ msgstr "Skalor och linjer"
 msgid "Scales text"
 msgstr "Skalornas text"
 
+msgid "Scan market"
+msgstr "Skanna marknaden"
+
+msgid "Scan settings"
+msgstr "Skanningsinställningar"
+
+msgid "Scan stopped."
+msgstr "Skanningen stoppades."
+
+#, message
+msgid "Scan {tf} failed: {e}"
+msgstr "Skanning av {tf} misslyckades: {e}"
+
+msgid "Scanned {done}/{total} · {matches} matches"
+msgstr "Skannat {done}/{total} · {matches} träffar"
+
 msgid "Screener"
 msgstr "Aktiefilter"
 
@@ -4502,11 +4616,29 @@ msgstr "Sekunder"
 msgid "Secret key"
 msgstr "Hemlig nyckel"
 
+msgid "Select a Pine indicator from your indicators folder."
+msgstr "Välj en Pine-indikator från indikatormappen."
+
+msgid "Select a signal from this indicator."
+msgstr "Välj en signal från indikatorn."
+
+msgid "Select a supported exchange."
+msgstr "Välj en börs som stöds."
+
 msgid "Select all"
 msgstr "Markera alla"
 
+msgid "Select an indicator, not a strategy or library."
+msgstr "Välj en indikator, inte en strategi eller ett bibliotek."
+
+msgid "Select at least one timeframe."
+msgstr "Välj minst ett tidsintervall."
+
 msgid "Select bar"
 msgstr "Välj stapel"
+
+msgid "Select indicator"
+msgstr "Välj indikator"
 
 msgid "Select layout"
 msgstr "Välj layout"
@@ -4564,6 +4696,9 @@ msgstr "Volymprofil per session"
 
 msgid "Settings"
 msgstr "Inställningar"
+
+msgid "Settings changed. Run the scan again."
+msgstr "Inställningarna ändrades. Skanna igen."
 
 msgid "Settings → Export and import → Import → Receive"
 msgstr "Inställningar → Exportera och importera → Importera → Ta emot"
@@ -4789,6 +4924,9 @@ msgstr "Split eller fondemission"
 msgid "Sports Day"
 msgstr "Idrottens dag"
 
+msgid "Spot"
+msgstr "Spot"
+
 msgid "Spring Bank Holiday"
 msgstr "Brittisk vårhelgdag"
 
@@ -4892,6 +5030,9 @@ msgstr "Stop loss"
 msgid "Stop price"
 msgstr "Stoppris"
 
+msgid "Stop scan"
+msgstr "Stoppa skanning"
+
 msgid "Stop using as default"
 msgstr "Sluta använda som standard"
 
@@ -4903,6 +5044,9 @@ msgstr "Stoppat"
 
 msgid "Stopped."
 msgstr "Stoppat."
+
+msgid "Stopping scan…"
+msgstr "Stoppar skanningen…"
 
 msgid "Stop|order"
 msgstr "Stopp"
@@ -5212,8 +5356,17 @@ msgstr ""
 msgid "The gateway URL should look like https://localhost:5000"
 msgstr "Gateway-URL:en ska se ut som https://localhost:5000"
 
+msgid "The indicator changed. Restart the scan to use the new version."
+msgstr "Indikatorn har ändrats. Starta om skanningen för den nya versionen."
+
+msgid "The indicator's external data requests could not be resolved."
+msgstr "Indikatorns begäran om externa data kunde inte lösas."
+
 msgid "The install command tries again when a connection drops, and downloads somewhere else when the temporary folder is full."
 msgstr "Installationskommandot försöker igen när en anslutning bryts och laddar ned någon annanstans när den tillfälliga mappen är full."
+
+msgid "The latest closed candle is missing or stale."
+msgstr "Den senaste stängda stapeln saknas eller är för gammal."
 
 #, message
 msgid "The operating system could not show the notification. Check notification permissions."
@@ -5235,6 +5388,9 @@ msgstr ""
 
 msgid "The same, and it also starts when you log in to your computer, so alerts keep working after a restart."
 msgstr "Samma sak, och den startar även när du loggar in på datorn, så att larmen fortsätter efter en omstart."
+
+msgid "The scan stopped after an indicator error."
+msgstr "Skanningen stoppades efter ett indikatorfel."
 
 msgid "The script crashed."
 msgstr "Skriptet kraschade."
@@ -5327,6 +5483,9 @@ msgstr "Filen innehåller {0} Python-skript"
 msgid "This file was made by a newer version of Opentern. Update Opentern to import it."
 msgstr "Filen skapades av en nyare version av Opentern. Uppdatera Opentern för att importera den."
 
+msgid "This indicator needs an alertcondition() for the signal to scan."
+msgstr "Indikatorn behöver alertcondition() för signalen som ska sökas."
+
 msgid "This is a library: import it from another script."
 msgstr "Det är ett bibliotek: importera det från ett annat skript."
 
@@ -5364,6 +5523,9 @@ msgstr "Tidsviktat snittpris"
 
 msgid "Timeframe"
 msgstr "Tidsram"
+
+msgid "Timeframes"
+msgstr "Tidsintervall"
 
 msgid "Timezone"
 msgstr "Tidszon"
@@ -5625,6 +5787,9 @@ msgstr "Markering av uppåttrend"
 msgid "Use Exponential MA"
 msgstr "Använd exponentiellt MA"
 
+msgid "Use current chart inputs"
+msgstr "Använd aktuella diagraminställningar"
+
 msgid "Use for new charts"
 msgstr "Använd för nya diagram"
 
@@ -5654,6 +5819,9 @@ msgstr "Använde indexen"
 
 msgid "Used the screener"
 msgstr "Använde aktiefiltret"
+
+msgid "Uses the selected indicator's inputs from the active chart. Otherwise uses its default inputs."
+msgstr "Använder den valda indikatorns inställningar från det aktiva diagrammet, annars standardvärdena."
 
 #, message
 msgid "Using {0}."

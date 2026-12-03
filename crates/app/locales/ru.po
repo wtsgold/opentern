@@ -97,6 +97,9 @@ msgstr "1 символ"
 msgid "1 week"
 msgstr "1 неделя"
 
+msgid "15 minutes"
+msgstr "15 минут"
+
 msgid "1M return"
 msgstr "Доходность 1М"
 
@@ -120,6 +123,9 @@ msgstr "Объём за 24ч"
 
 msgid "3M return"
 msgstr "Доходность 3М"
+
+msgid "5 minutes"
+msgstr "5 минут"
 
 msgid "5-hour limit"
 msgstr "Лимит на 5 часов"
@@ -263,6 +269,9 @@ msgstr "Добавить фильтр"
 
 msgid "Add section"
 msgstr "Добавить раздел"
+
+msgid "Add this indicator to the current chart to use its inputs, or choose default inputs."
+msgstr "Добавьте индикатор на текущий график для его параметров или выберите значения по умолчанию."
 
 msgid "Add to chart"
 msgstr "Добавить на график"
@@ -502,6 +511,9 @@ msgstr "Авторасширение Фибоначчи"
 
 msgid "Auto Fib Retracement"
 msgstr "Автокоррекция Фибоначчи"
+
+msgid "Auto refresh"
+msgstr "Автообновление"
 
 msgid "Average"
 msgstr "Среднее"
@@ -1207,6 +1219,9 @@ msgstr "Не удалось открыть буфер обмена: {e}"
 msgid "Couldn't paste it: {e}"
 msgstr "Не удалось вставить: {e}"
 
+msgid "Couldn't prepare the indicator."
+msgstr "Не удалось подготовить индикатор."
+
 #, message
 msgid "Couldn't reach Yahoo."
 msgstr "Yahoo недоступен."
@@ -1321,8 +1336,8 @@ msgstr "Пересекает вверх"
 msgid "Crypto"
 msgstr "Крипто"
 
-msgid "Crypto (Binance, Bybit, OKX, Coinbase, Kraken) and Yahoo need nothing. Add a key to use a source that needs an account. Keys stay in your system keychain."
-msgstr "Крипто (Binance, Bybit, OKX, Coinbase, Kraken) и Yahoo работают без ключей. Добавьте ключ для источника, которому нужен счёт. Ключи хранятся в системной связке ключей."
+msgid "Crypto (Binance, Gate, Bybit, OKX, Coinbase, Kraken) and Yahoo need nothing. Add a key to use a source that needs an account. Keys stay in your system keychain."
+msgstr "Криптовалюты (Binance, Gate, Bybit, OKX, Coinbase, Kraken) и Yahoo не требуют ключей. Добавьте ключ для источника с учётной записью. Ключи хранятся в системном хранилище."
 
 msgid "Crypto majors"
 msgstr "Основные криптовалюты"
@@ -1777,6 +1792,9 @@ msgstr "Все индексы (Esc)"
 msgid "Every result has its price and day change. Star one into your watchlist, and find coins by name (\"bitcoin\") even with a typo."
 msgstr "У каждого результата есть цена и изменение за день. Отметьте звёздочкой, чтобы добавить в список; монеты можно искать по названию («bitcoin»), даже с опечаткой."
 
+msgid "Every selected timeframe must match on its latest closed candle."
+msgstr "Сигнал нужен на последней закрытой свече каждого выбранного таймфрейма."
+
 msgid "Every stock starts with the same weight."
 msgstr "Все акции начинают с одинакового веса."
 
@@ -1852,6 +1870,9 @@ msgstr "Фактор"
 
 msgid "Failed"
 msgstr ""
+
+msgid "Failed pairs: {n}"
+msgstr "Ошибки по парам: {n}"
 
 msgid "Family Day"
 msgstr "День семьи"
@@ -2018,6 +2039,34 @@ msgstr ""
 msgid "Gann and Fibonacci tools"
 msgstr "Инструменты Ганна и Фибоначчи"
 
+#, message
+msgid "Gate has no {0} bars"
+msgstr "Gate не предоставляет свечи {0}"
+
+#, message
+msgid "Gate perpetuals are not supported."
+msgstr "Бессрочные контракты Gate не поддерживаются."
+
+#, message
+msgid "Gate: candle has no valid base volume or OHLC data."
+msgstr "Gate: нет корректного базового объёма или данных OHLC."
+
+#, message
+msgid "Gate: invalid currency pair."
+msgstr "Gate: неверная валютная пара."
+
+#, message
+msgid "Gate: unexpected candle reply."
+msgstr "Gate: неожиданный ответ со свечами."
+
+#, message
+msgid "Gate: unexpected instrument reply."
+msgstr "Gate: неожиданный ответ с инструментами."
+
+#, message
+msgid "Gate: unknown currency pair."
+msgstr "Gate: неизвестная валютная пара."
+
 msgid "Gateway URL"
 msgstr "URL шлюза"
 
@@ -2122,6 +2171,12 @@ msgstr "Историческая волатильность"
 
 msgid "History"
 msgstr "История"
+
+msgid "History bars"
+msgstr "Исторические свечи"
+
+msgid "History bars: {n}"
+msgstr "Исторические свечи: {n}"
 
 msgid "History {0}"
 msgstr "История {0}"
@@ -2230,6 +2285,9 @@ msgstr "P&L в выборке"
 msgid "In-sample bars"
 msgstr "Баров в выборке"
 
+msgid "Incomplete market coverage"
+msgstr "Неполное покрытие рынка"
+
 msgid "Increment"
 msgstr "Шаг"
 
@@ -2247,6 +2305,9 @@ msgstr "Рынки Индии"
 
 msgid "Indian large caps"
 msgstr "Крупные компании Индии"
+
+msgid "Indicator"
+msgstr "Индикатор"
 
 msgid "Indicator inputs"
 msgstr "Параметры индикаторов"
@@ -2427,6 +2488,9 @@ msgstr "Крупнейшая прибыльная сделка, % валовой
 msgid "Last"
 msgstr "Последняя"
 
+msgid "Last checked: {time}"
+msgstr "Проверено: {time}"
+
 #, message
 msgid "Last rebalanced {0}."
 msgstr "Последняя ребалансировка: {0}."
@@ -2556,6 +2620,9 @@ msgstr "Стр {line}, стлб {col}      Пробелы: {0}      UTF-8      {
 #, message
 msgid "Loaded {0} of {1}…"
 msgstr "Загружено {0} из {1}…"
+
+msgid "Loading market list…"
+msgstr "Загрузка списка рынков…"
 
 msgid "Loading models"
 msgstr "Загрузка моделей"
@@ -2842,6 +2909,9 @@ msgstr "День Мартина Лютера Кинга"
 msgid "Mass Index"
 msgstr "Индекс массы"
 
+msgid "Match the chart's history length for consistent stateful indicator results. More history takes longer."
+msgstr "Для согласованных результатов используйте ту же глубину истории, что и на графике. Большая история требует больше времени."
+
 msgid "Max"
 msgstr "Максимум"
 
@@ -3051,6 +3121,9 @@ msgstr "Мухаррам"
 msgid "Muhurat trading"
 msgstr "Торги Мухурат"
 
+msgid "Multi-timeframe scan"
+msgstr "Сканирование таймфреймов"
+
 msgid "Multiplier"
 msgstr "Множитель"
 
@@ -3211,6 +3284,9 @@ msgstr "Ни в одном чате этого нет."
 msgid "No chats yet"
 msgstr "Чатов пока нет"
 
+msgid "No closed candles are available."
+msgstr "Нет закрытых свечей."
+
 msgid "No closed trades yet."
 msgstr "Закрытых сделок пока нет."
 
@@ -3224,6 +3300,10 @@ msgstr "Для этого рынка нет фундаментальных да�
 
 msgid "No daily history for this symbol."
 msgstr "Нет дневной истории по этому символу."
+
+#, message
+msgid "No data for {text}."
+msgstr "Нет данных для {text}."
 
 #, message
 msgid "No email password is saved in the keychain."
@@ -3259,6 +3339,9 @@ msgstr "Ничего не найдено"
 
 msgid "No matching messages"
 msgstr ""
+
+msgid "No matching pairs"
+msgstr "Нет подходящих пар"
 
 msgid "No monthly history"
 msgstr "Нет месячной истории"
@@ -3848,6 +3931,9 @@ msgstr "Линия цены до/после рынка"
 msgid "Precision"
 msgstr "Точность"
 
+msgid "Preparing indicator…"
+msgstr "Подготовка индикатора…"
+
 msgid "Press Enter for {0}"
 msgstr "Нажмите Enter для {0}"
 
@@ -3958,6 +4044,9 @@ msgstr "Квартал"
 
 msgid "Quarterly"
 msgstr "Квартальный"
+
+msgid "Quote currency"
+msgstr "Валюта котировки"
 
 msgid "RCI"
 msgstr ""
@@ -4113,6 +4202,12 @@ msgstr "Индекс относительной волатильности"
 msgid "Release notes"
 msgstr "Список изменений"
 
+msgid "Reload"
+msgstr "Перезагрузить"
+
+msgid "Reload the indicator after editing its file."
+msgstr "Перезагрузите индикатор после изменения файла."
+
 #, message
 msgid "Reloaded {file}: it changed on disk."
 msgstr "{file} перезагружен: изменился на диске."
@@ -4224,6 +4319,9 @@ msgstr "Вернуть заводские настройки"
 
 msgid "Restore panel"
 msgstr "Восстановить панель"
+
+msgid "Results are snapshots at each pair's check time. Rescan to refresh them."
+msgstr "Результаты отражают момент проверки каждой пары. Повторите сканирование для обновления."
 
 msgid "Return"
 msgstr "Доходность"
@@ -4433,6 +4531,22 @@ msgstr "Шкалы и линии"
 msgid "Scales text"
 msgstr "Текст шкал"
 
+msgid "Scan market"
+msgstr "Сканировать рынок"
+
+msgid "Scan settings"
+msgstr "Настройки сканирования"
+
+msgid "Scan stopped."
+msgstr "Сканирование остановлено."
+
+#, message
+msgid "Scan {tf} failed: {e}"
+msgstr "Ошибка сканирования {tf}: {e}"
+
+msgid "Scanned {done}/{total} · {matches} matches"
+msgstr "Проверено {done}/{total} · найдено {matches}"
+
 msgid "Screener"
 msgstr "Скринер"
 
@@ -4502,11 +4616,29 @@ msgstr "Секунды"
 msgid "Secret key"
 msgstr "Секретный ключ"
 
+msgid "Select a Pine indicator from your indicators folder."
+msgstr "Выберите Pine-индикатор из папки индикаторов."
+
+msgid "Select a signal from this indicator."
+msgstr "Выберите сигнал этого индикатора."
+
+msgid "Select a supported exchange."
+msgstr "Выберите поддерживаемую биржу."
+
 msgid "Select all"
 msgstr "Выбрать все"
 
+msgid "Select an indicator, not a strategy or library."
+msgstr "Выберите индикатор, а не стратегию или библиотеку."
+
+msgid "Select at least one timeframe."
+msgstr "Выберите хотя бы один таймфрейм."
+
 msgid "Select bar"
 msgstr "Выбрать бар"
+
+msgid "Select indicator"
+msgstr "Выбрать индикатор"
 
 msgid "Select layout"
 msgstr "Выбрать макет"
@@ -4564,6 +4696,9 @@ msgstr "Профиль объёма сессии"
 
 msgid "Settings"
 msgstr "Настройки"
+
+msgid "Settings changed. Run the scan again."
+msgstr "Настройки изменены. Запустите сканирование снова."
 
 msgid "Settings → Export and import → Import → Receive"
 msgstr "Настройки → Экспорт и импорт → Импорт → Получить"
@@ -4789,6 +4924,9 @@ msgstr "Сплит или бонус"
 msgid "Sports Day"
 msgstr "День спорта"
 
+msgid "Spot"
+msgstr "Спот"
+
 msgid "Spring Bank Holiday"
 msgstr "Весенний банковский выходной"
 
@@ -4892,6 +5030,9 @@ msgstr "Стоп-лосс"
 msgid "Stop price"
 msgstr "Стоп-цена"
 
+msgid "Stop scan"
+msgstr "Остановить сканирование"
+
 msgid "Stop using as default"
 msgstr "Не использовать по умолчанию"
 
@@ -4903,6 +5044,9 @@ msgstr "Остановлено"
 
 msgid "Stopped."
 msgstr "Остановлено."
+
+msgid "Stopping scan…"
+msgstr "Остановка сканирования…"
 
 msgid "Stop|order"
 msgstr "Стоп"
@@ -5212,8 +5356,17 @@ msgstr ""
 msgid "The gateway URL should look like https://localhost:5000"
 msgstr "URL шлюза должен быть вида https://localhost:5000"
 
+msgid "The indicator changed. Restart the scan to use the new version."
+msgstr "Индикатор изменён. Перезапустите сканирование для новой версии."
+
+msgid "The indicator's external data requests could not be resolved."
+msgstr "Не удалось получить внешние данные индикатора."
+
 msgid "The install command tries again when a connection drops, and downloads somewhere else when the temporary folder is full."
 msgstr "Команда установки повторяет попытку при обрыве соединения и загружает в другое место, если временная папка заполнена."
+
+msgid "The latest closed candle is missing or stale."
+msgstr "Последняя закрытая свеча отсутствует или устарела."
 
 #, message
 msgid "The operating system could not show the notification. Check notification permissions."
@@ -5235,6 +5388,9 @@ msgstr ""
 
 msgid "The same, and it also starts when you log in to your computer, so alerts keep working after a restart."
 msgstr "То же самое, и запускается при входе в систему, чтобы оповещения работали после перезагрузки."
+
+msgid "The scan stopped after an indicator error."
+msgstr "Сканирование остановлено из-за ошибки индикатора."
 
 msgid "The script crashed."
 msgstr "Скрипт аварийно завершился."
@@ -5327,6 +5483,9 @@ msgstr "Скриптов Python в этом файле: {0}"
 msgid "This file was made by a newer version of Opentern. Update Opentern to import it."
 msgstr "Файл создан более новой версией Opentern. Обновите Opentern, чтобы импортировать его."
 
+msgid "This indicator needs an alertcondition() for the signal to scan."
+msgstr "Индикатор должен определять искомый сигнал через alertcondition()."
+
 msgid "This is a library: import it from another script."
 msgstr "Это библиотека: импортируйте её из другого скрипта."
 
@@ -5364,6 +5523,9 @@ msgstr "Средневзвешенная по времени цена"
 
 msgid "Timeframe"
 msgstr "Таймфрейм"
+
+msgid "Timeframes"
+msgstr "Таймфреймы"
 
 msgid "Timezone"
 msgstr "Часовой пояс"
@@ -5625,6 +5787,9 @@ msgstr "Подсветка восходящего тренда"
 msgid "Use Exponential MA"
 msgstr "Экспоненциальная средняя"
 
+msgid "Use current chart inputs"
+msgstr "Параметры текущего графика"
+
 msgid "Use for new charts"
 msgstr "Для новых графиков"
 
@@ -5654,6 +5819,9 @@ msgstr "Использованы индексы"
 
 msgid "Used the screener"
 msgstr "Использован скринер"
+
+msgid "Uses the selected indicator's inputs from the active chart. Otherwise uses its default inputs."
+msgstr "Использует параметры индикатора с текущего графика, иначе значения по умолчанию."
 
 #, message
 msgid "Using {0}."

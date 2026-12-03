@@ -24,6 +24,56 @@ fn bars(n: usize) -> Vec<Bar> {
 const H1: Timeframe = Timeframe::new(1, Unit::Hour);
 
 #[test]
+fn scanner_program_rebinds_syminfo_but_keeps_literal_request_symbols_fixed() {
+    use std::sync::Arc;
+    let source = "//@version=6\nindicator(\"Portable\")\nplot(syminfo.mintick)\nplot(request.security(\"BINANCE:BTCUSDT\",\"60\",close))\nplot(close)\nalertcondition(syminfo.tickerid == \"GATE:TOKENUSDT\",\"Gate symbol\",\"Gate symbol\")";
+    let env = Env {
+        tickerid: "BINANCE:BTCUSDT".into(),
+        dynamic_symbol: true,
+        ..Default::default()
+    };
+    let template = compile(source, "portable.pine", env).unwrap();
+    let other = Env {
+        tickerid: "GATE:TOKENUSDT".into(),
+        mintick: 0.001,
+        ..Default::default()
+    };
+    let reference_bars = bars(10);
+    other
+        .feeds
+        .write()
+        .unwrap()
+        .insert(crate::feed_key("BINANCE:BTCUSDT", H1), Arc::new(reference_bars.clone()));
+    let mut own = reference_bars.clone();
+    for b in &mut own {
+        b.close += 100.0;
+    }
+    let rebound = template.with_symbol_env(other.clone()).unwrap();
+    assert!(
+        std::ptr::eq(template.meta(), rebound.meta()),
+        "scanning pairs must reuse metadata"
+    );
+    let mut reused = rebound.study(&Inputs::default());
+    let actual = reused.run(&own, H1);
+    let normal = compile(source, "normal.pine", other.clone())
+        .unwrap()
+        .study(&Inputs::default())
+        .run(&own, H1);
+    for (a, b) in actual.plots.iter().flatten().zip(normal.plots.iter().flatten()) {
+        assert!(a == b || (a.is_nan() && b.is_nan()));
+    }
+    assert_eq!(actual.plots[0].last().copied(), Some(0.001));
+    assert!(actual.plots[2].last().unwrap() > actual.plots[1].last().unwrap());
+    assert!(!reused.alerts().is_empty());
+    assert!(
+        compile("indicator(\"Fixed\")\nplot(close)", "fixed.pine", Env::default())
+            .unwrap()
+            .with_symbol_env(other)
+            .is_err()
+    );
+}
+
+#[test]
 fn background_rebuild_feed_snapshot_is_isolated_from_live_updates() {
     use std::sync::{Arc, RwLock};
     let data = bars(20);

@@ -955,6 +955,7 @@ mod tests {
             timezone: "UTC".into(),
             libraries: Vec::new(),
             feeds: Default::default(),
+            dynamic_symbol: false,
         };
         let src = "//@version=5\nindicator(\"t\")\nplot(close - close[10])\n";
         let job = Job::Pine(src.into(), "t.pine".into(), env, 0);

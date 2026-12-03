@@ -4,12 +4,30 @@ Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current:
 
 ## How data flows
 Crypto search has an exchange selector (all, Binance, Coinbase, Bybit, OKX,
-Kraken). It sends `CRYPTO:<query>` or `EXCHANGE:<query>`; an empty term browses
+Gate, Kraken). `GATEIO:` / `GATE.IO:` normalize to `GATE:` and `OKEX:` to `OKX:`.
+It sends `CRYPTO:<query>` or `EXCHANGE:<query>`; an empty term browses
 the full cached catalogue, and crypto browsing bypasses recent picks. Search no
 longer truncates results before the UI applies asset filters. Offscreen rows skip
 painting. Exchange catalogue downloads run independently and publish each success
 immediately; the open search reruns on catalogue updates. Demo mode is labelled in
 the crypto results and keeps its synthetic, offline catalogue.
+
+`gate.rs` provides public **spot** instrument metadata, paged v4 candle history,
+WebSocket candles and public order-book depth. REST candle field 6 and WS `a`
+are base volume; REST field 1 and WS `v` are quote volume. Historical pages use
+`from`/`to` without `limit` (Gate rejects combining them). Gate caps requests
+at 10,000 past native candles; paging clamps the oldest page to
+that boundary and ends normally instead of losing recent history to HTTP 400.
+Available history can therefore be shorter than the requested scan warm-up.
+Native intervals are
+10s, 1m, 5m, 15m, 30m, 1h, 4h, 8h and 1D; the hub derives other intervals.
+Gate's 7d and 30d buckets do not replace calendar weeks/months. Perpetuals are
+not supported by this adapter. The catalogue refresh marker is versioned so
+existing installations fetch new providers without waiting for the old daily TTL.
+
+Crypto intraday resampling anchors at **UTC midnight**, including a partial first
+day of history. Equity-session anchoring stays unchanged. Both streaming sessions
+and `hub::fetch_once` use this rule, so derived Gate 3m bars share the same grid.
 
 `App` sends `Request::Open { chart, symbol, tf }` → the hub starts a session thread: cache →
 publish → network tail → publish → stream (Binance WS / Yahoo poll / demo / formula legs),

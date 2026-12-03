@@ -79,6 +79,9 @@ pub struct Env {
     /// Bars of other symbols and timeframes for `request.security`, filled
     /// by the app on demand (see [`PineStudy::wanted`]).
     pub feeds: Feeds,
+    /// Compile without specializing literal request symbols to this chart.
+    /// Such a program can safely be rebound to another symbol by a scanner.
+    pub dynamic_symbol: bool,
 }
 
 /// Other series by [`feed_key`]: shared between the app (which fills it)
@@ -107,6 +110,7 @@ impl Default for Env {
             timezone: "UTC".into(),
             libraries: Vec::new(),
             feeds: Feeds::default(),
+            dynamic_symbol: false,
         }
     }
 }
@@ -191,6 +195,21 @@ impl Script {
             prog: Arc::new(prog),
             meta: self.meta,
         }
+    }
+
+    /// Reuse one scanner program and metadata across many symbols. This
+    /// avoids leaking a fresh static Meta for every pair and scan round.
+    pub fn with_symbol_env(&self, mut env: Env) -> Result<Script, Error> {
+        if !self.prog.env.dynamic_symbol {
+            return Err(Error::at(0, "The script must be compiled for dynamic symbols."));
+        }
+        env.dynamic_symbol = true;
+        let mut prog = (*self.prog).clone();
+        prog.env = Arc::new(env);
+        Ok(Script {
+            prog: Arc::new(prog),
+            meta: self.meta,
+        })
     }
 
     /// A study with the default inputs (tests, screeners).

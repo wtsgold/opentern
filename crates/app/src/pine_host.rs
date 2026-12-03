@@ -120,6 +120,7 @@ pub(crate) fn env_of(s: &opentern_core::Symbol) -> Env {
         timezone: s.timezone.clone(),
         libraries: Vec::new(),
         feeds: Default::default(),
+        dynamic_symbol: false,
     }
 }
 

@@ -3,6 +3,20 @@
 Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current: update it in the same commit as the code.
 
 ## Phase 4 (done): drawings, layouts, watchlists
+- **Multi-timeframe scan**, below Agent on the right rail, scans all listed active
+  spot pairs on Binance, Gate, OKX, Bybit, Coinbase and Kraken, with exchange/quote
+  selectors. There is no volume or top-N cutoff. Select a Pine indicator file,
+  one exact `alertcondition` title, any combination of standard intervals and
+  current-chart inputs or defaults. All selected intervals must emit that signal
+  on their own latest closed candle; older or forming-only signals do not match.
+  External `request.security` feeds are resolved before interpreting the result.
+  Two background workers share a compiled program, with bounded event delivery,
+  cancellation and per-pair errors. No real alerts are created or sent. Optional
+  refresh runs after completion without overlapping jobs; results show each
+  pair's check time (a full-market pass is not one instantaneous snapshot).
+  A result's symbol/interval opens that chart with the scanned indicator inputs.
+  Settings persist under `market_scan`; matches are transient and changing scan
+  settings clears them. Failed exchange catalogues are explicitly disclosed.
 - Display time defaults to the operating system's timezone. A cached workspace
   `display_timezone` preference is available in Settings → General, the chart
   clock and Chart settings. Selecting it updates all open charts, new/restored

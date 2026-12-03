@@ -97,6 +97,9 @@ msgstr "1 个品种"
 msgid "1 week"
 msgstr "1 周"
 
+msgid "15 minutes"
+msgstr "15 分钟"
+
 msgid "1M return"
 msgstr "1 个月收益"
 
@@ -120,6 +123,9 @@ msgstr "24h 成交量"
 
 msgid "3M return"
 msgstr "3 个月收益"
+
+msgid "5 minutes"
+msgstr "5 分钟"
 
 msgid "5-hour limit"
 msgstr "5 小时限额"
@@ -263,6 +269,9 @@ msgstr "添加筛选"
 
 msgid "Add section"
 msgstr "添加分组"
+
+msgid "Add this indicator to the current chart to use its inputs, or choose default inputs."
+msgstr "请先把该指标添加到当前图表以使用其参数，或改用指标默认参数。"
 
 msgid "Add to chart"
 msgstr "添加到图表"
@@ -502,6 +511,9 @@ msgstr "自动斐波那契扩展"
 
 msgid "Auto Fib Retracement"
 msgstr "自动斐波那契回撤"
+
+msgid "Auto refresh"
+msgstr "自动刷新"
 
 msgid "Average"
 msgstr "平均"
@@ -1207,6 +1219,9 @@ msgstr "无法打开剪贴板：{e}"
 msgid "Couldn't paste it: {e}"
 msgstr "无法粘贴：{e}"
 
+msgid "Couldn't prepare the indicator."
+msgstr "无法加载指标。"
+
 #, message
 msgid "Couldn't reach Yahoo."
 msgstr "无法连接 Yahoo。"
@@ -1321,8 +1336,8 @@ msgstr "上穿"
 msgid "Crypto"
 msgstr "加密货币"
 
-msgid "Crypto (Binance, Bybit, OKX, Coinbase, Kraken) and Yahoo need nothing. Add a key to use a source that needs an account. Keys stay in your system keychain."
-msgstr "加密货币（Binance、Bybit、OKX、Coinbase、Kraken）和 Yahoo 无需设置。要使用需要账户的数据源，请添加密钥。密钥保存在系统钥匙串中。"
+msgid "Crypto (Binance, Gate, Bybit, OKX, Coinbase, Kraken) and Yahoo need nothing. Add a key to use a source that needs an account. Keys stay in your system keychain."
+msgstr "加密货币（币安、Gate、Bybit、OKX、Coinbase、Kraken）和雅虎无需密钥。需要账户的数据源可在此添加密钥，密钥保存在系统钥匙串中。"
 
 msgid "Crypto majors"
 msgstr "主流加密货币"
@@ -1777,6 +1792,9 @@ msgstr "所有指数 (Esc)"
 msgid "Every result has its price and day change. Star one into your watchlist, and find coins by name (\"bitcoin\") even with a typo."
 msgstr "每条结果都显示价格和当日涨跌。点星标加入自选，还可按名称查找币种（如 bitcoin），打错字也能找到。"
 
+msgid "Every selected timeframe must match on its latest closed candle."
+msgstr "所有勾选周期各自最新已收盘的 K 线，都必须出现所选信号。"
+
 msgid "Every stock starts with the same weight."
 msgstr "每只股票以相同权重开始。"
 
@@ -1852,6 +1870,9 @@ msgstr "系数"
 
 msgid "Failed"
 msgstr "失败"
+
+msgid "Failed pairs: {n}"
+msgstr "失败交易对：{n}"
 
 msgid "Family Day"
 msgstr "家庭日"
@@ -2018,6 +2039,34 @@ msgstr ""
 msgid "Gann and Fibonacci tools"
 msgstr "江恩与斐波那契工具"
 
+#, message
+msgid "Gate has no {0} bars"
+msgstr "Gate 不提供 {0} K 线"
+
+#, message
+msgid "Gate perpetuals are not supported."
+msgstr "暂未接入 Gate 永续合约。"
+
+#, message
+msgid "Gate: candle has no valid base volume or OHLC data."
+msgstr "Gate：K 线缺少有效的基础币成交量或开高低收数据。"
+
+#, message
+msgid "Gate: invalid currency pair."
+msgstr "Gate：交易对格式无效。"
+
+#, message
+msgid "Gate: unexpected candle reply."
+msgstr "Gate：K 线接口返回了异常数据。"
+
+#, message
+msgid "Gate: unexpected instrument reply."
+msgstr "Gate：交易对接口返回了异常数据。"
+
+#, message
+msgid "Gate: unknown currency pair."
+msgstr "Gate：无法识别该交易对。"
+
 msgid "Gateway URL"
 msgstr "网关 URL"
 
@@ -2122,6 +2171,12 @@ msgstr "历史波动率"
 
 msgid "History"
 msgstr "历史"
+
+msgid "History bars"
+msgstr "历史 K 线数量"
+
+msgid "History bars: {n}"
+msgstr "历史 K 线：{n} 根"
 
 msgid "History {0}"
 msgstr "历史 {0}"
@@ -2230,6 +2285,9 @@ msgstr "样本内盈亏"
 msgid "In-sample bars"
 msgstr "样本内 K 线数"
 
+msgid "Incomplete market coverage"
+msgstr "部分市场未能读取"
+
 msgid "Increment"
 msgstr "步长"
 
@@ -2247,6 +2305,9 @@ msgstr "印度市场"
 
 msgid "Indian large caps"
 msgstr "印度大盘股"
+
+msgid "Indicator"
+msgstr "指标"
 
 msgid "Indicator inputs"
 msgstr "指标参数"
@@ -2427,6 +2488,9 @@ msgstr "最大盈利交易占总盈利 %"
 msgid "Last"
 msgstr "最新价"
 
+msgid "Last checked: {time}"
+msgstr "最近检查：{time}"
+
 #, message
 msgid "Last rebalanced {0}."
 msgstr "上次再平衡：{0}。"
@@ -2556,6 +2620,9 @@ msgstr "第 {line} 行，第 {col} 列      空格：{0}      UTF-8      {1}"
 #, message
 msgid "Loaded {0} of {1}…"
 msgstr "已加载 {0}/{1}…"
+
+msgid "Loading market list…"
+msgstr "正在加载交易对目录…"
 
 msgid "Loading models"
 msgstr "正在加载模型"
@@ -2842,6 +2909,9 @@ msgstr "马丁·路德·金纪念日"
 msgid "Mass Index"
 msgstr "质量指数"
 
+msgid "Match the chart's history length for consistent stateful indicator results. More history takes longer."
+msgstr "与图表使用相同的历史 K 线数量，有助于保持指标结果一致。数量越多，计算耗时越长。"
+
 msgid "Max"
 msgstr "最大"
 
@@ -3051,6 +3121,9 @@ msgstr "穆哈兰姆"
 msgid "Muhurat trading"
 msgstr "Muhurat 交易"
 
+msgid "Multi-timeframe scan"
+msgstr "多周期扫描"
+
 msgid "Multiplier"
 msgstr "乘数"
 
@@ -3211,6 +3284,9 @@ msgstr "没有对话提到它。"
 msgid "No chats yet"
 msgstr "暂无对话"
 
+msgid "No closed candles are available."
+msgstr "暂无可用的已收盘 K 线。"
+
 msgid "No closed trades yet."
 msgstr "暂无已平仓交易。"
 
@@ -3224,6 +3300,10 @@ msgstr "此市场没有公司基本面数据。"
 
 msgid "No daily history for this symbol."
 msgstr "此品种没有日线历史。"
+
+#, message
+msgid "No data for {text}."
+msgstr "无法取得 {text} 的数据。"
 
 #, message
 msgid "No email password is saved in the keychain."
@@ -3259,6 +3339,9 @@ msgstr "没有匹配项"
 
 msgid "No matching messages"
 msgstr "没有匹配的消息"
+
+msgid "No matching pairs"
+msgstr "暂无符合条件的交易对"
 
 msgid "No monthly history"
 msgstr "没有月线历史"
@@ -3848,6 +3931,9 @@ msgstr "盘前/盘后价格线"
 msgid "Precision"
 msgstr "精度"
 
+msgid "Preparing indicator…"
+msgstr "正在加载指标…"
+
 msgid "Press Enter for {0}"
 msgstr "按 Enter 切换到 {0}"
 
@@ -3958,6 +4044,9 @@ msgstr "季度"
 
 msgid "Quarterly"
 msgstr "每季"
+
+msgid "Quote currency"
+msgstr "计价币种"
 
 msgid "RCI"
 msgstr ""
@@ -4113,6 +4202,12 @@ msgstr "相对波动率指数"
 msgid "Release notes"
 msgstr "更新说明"
 
+msgid "Reload"
+msgstr "重新加载"
+
+msgid "Reload the indicator after editing its file."
+msgstr "修改指标文件后，重新加载指标。"
+
 #, message
 msgid "Reloaded {file}: it changed on disk."
 msgstr "已重新加载 {file}：磁盘上的文件已更改。"
@@ -4224,6 +4319,9 @@ msgstr "恢复出厂默认值"
 
 msgid "Restore panel"
 msgstr "还原面板"
+
+msgid "Results are snapshots at each pair's check time. Rescan to refresh them."
+msgstr "结果基于每个交易对所示的检查时间。重新扫描可更新结果。"
 
 msgid "Return"
 msgstr "收益率"
@@ -4433,6 +4531,22 @@ msgstr "刻度与线条"
 msgid "Scales text"
 msgstr "刻度文字"
 
+msgid "Scan market"
+msgstr "开始扫描"
+
+msgid "Scan settings"
+msgstr "扫描设置"
+
+msgid "Scan stopped."
+msgstr "扫描已停止。"
+
+#, message
+msgid "Scan {tf} failed: {e}"
+msgstr "扫描 {tf} 失败：{e}"
+
+msgid "Scanned {done}/{total} · {matches} matches"
+msgstr "已扫描 {done}/{total} · 命中 {matches} 个"
+
 msgid "Screener"
 msgstr "筛选器"
 
@@ -4502,11 +4616,29 @@ msgstr "秒"
 msgid "Secret key"
 msgstr "私密密钥"
 
+msgid "Select a Pine indicator from your indicators folder."
+msgstr "请从指标文件夹中选择一个 Pine 指标。"
+
+msgid "Select a signal from this indicator."
+msgstr "请选择该指标中的一个信号。"
+
+msgid "Select a supported exchange."
+msgstr "请选择已接入的交易所。"
+
 msgid "Select all"
 msgstr "全选"
 
+msgid "Select an indicator, not a strategy or library."
+msgstr "请选择指标文件，不能使用策略或库文件。"
+
+msgid "Select at least one timeframe."
+msgstr "请至少勾选一个时间周期。"
+
 msgid "Select bar"
 msgstr "选择 K 线"
+
+msgid "Select indicator"
+msgstr "选择指标"
 
 msgid "Select layout"
 msgstr "选择布局"
@@ -4564,6 +4696,9 @@ msgstr "时段成交量分布"
 
 msgid "Settings"
 msgstr "设置"
+
+msgid "Settings changed. Run the scan again."
+msgstr "设置已改变，请重新开始扫描。"
 
 msgid "Settings → Export and import → Import → Receive"
 msgstr "设置 → 导出与导入 → 导入 → 接收"
@@ -4789,6 +4924,9 @@ msgstr "拆股或送股"
 msgid "Sports Day"
 msgstr "体育日"
 
+msgid "Spot"
+msgstr "现货"
+
 msgid "Spring Bank Holiday"
 msgstr "春季银行假日"
 
@@ -4892,6 +5030,9 @@ msgstr "止损"
 msgid "Stop price"
 msgstr "止损价"
 
+msgid "Stop scan"
+msgstr "停止扫描"
+
 msgid "Stop using as default"
 msgstr "不再设为默认"
 
@@ -4903,6 +5044,9 @@ msgstr "已停止"
 
 msgid "Stopped."
 msgstr "已停止。"
+
+msgid "Stopping scan…"
+msgstr "正在停止扫描…"
 
 msgid "Stop|order"
 msgstr "止损单"
@@ -5212,8 +5356,17 @@ msgstr "邮件消息格式无效。"
 msgid "The gateway URL should look like https://localhost:5000"
 msgstr "网关 URL 应类似 https://localhost:5000"
 
+msgid "The indicator changed. Restart the scan to use the new version."
+msgstr "指标文件已改变，请重新扫描以使用新版本。"
+
+msgid "The indicator's external data requests could not be resolved."
+msgstr "无法完整取得该指标需要的其他周期或品种数据。"
+
 msgid "The install command tries again when a connection drops, and downloads somewhere else when the temporary folder is full."
 msgstr "连接中断时，安装命令会自动重试；临时文件夹已满时，会改为下载到其他位置。"
+
+msgid "The latest closed candle is missing or stale."
+msgstr "最新已收盘 K 线缺失或数据尚未更新。"
 
 #, message
 msgid "The operating system could not show the notification. Check notification permissions."
@@ -5235,6 +5388,9 @@ msgstr "请求超时。"
 
 msgid "The same, and it also starts when you log in to your computer, so alerts keep working after a restart."
 msgstr "同上，并且在你登录电脑时也会启动，重启后警报仍会继续。"
+
+msgid "The scan stopped after an indicator error."
+msgstr "指标运行出错，扫描已停止。"
 
 msgid "The script crashed."
 msgstr "脚本崩溃了。"
@@ -5327,6 +5483,9 @@ msgstr "此文件含有 {0} 个 Python 脚本"
 msgid "This file was made by a newer version of Opentern. Update Opentern to import it."
 msgstr "此文件由更新版本的 Opentern 生成。请更新 Opentern 后导入。"
 
+msgid "This indicator needs an alertcondition() for the signal to scan."
+msgstr "该指标需要通过 alertcondition() 定义要筛选的信号。"
+
 msgid "This is a library: import it from another script."
 msgstr "这是一个库：请从其他脚本导入。"
 
@@ -5363,6 +5522,9 @@ msgid "Time Weighted Average Price"
 msgstr "时间加权平均价"
 
 msgid "Timeframe"
+msgstr "时间周期"
+
+msgid "Timeframes"
 msgstr "时间周期"
 
 msgid "Timezone"
@@ -5625,6 +5787,9 @@ msgstr "上升趋势高亮"
 msgid "Use Exponential MA"
 msgstr "使用指数均线"
 
+msgid "Use current chart inputs"
+msgstr "使用当前图表的指标参数"
+
 msgid "Use for new charts"
 msgstr "用于新图表"
 
@@ -5654,6 +5819,9 @@ msgstr "已使用指数"
 
 msgid "Used the screener"
 msgstr "已使用筛选器"
+
+msgid "Uses the selected indicator's inputs from the active chart. Otherwise uses its default inputs."
+msgstr "使用当前窗口中所选指标的参数。取消勾选则使用该指标的默认参数。"
 
 #, message
 msgid "Using {0}."

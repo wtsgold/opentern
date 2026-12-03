@@ -97,6 +97,9 @@ msgstr "1 सिंबल"
 msgid "1 week"
 msgstr "1 सप्ताह"
 
+msgid "15 minutes"
+msgstr "15 मिनट"
+
 msgid "1M return"
 msgstr "1 माह रिटर्न"
 
@@ -120,6 +123,9 @@ msgstr "24घं वॉल्यूम"
 
 msgid "3M return"
 msgstr "3 माह रिटर्न"
+
+msgid "5 minutes"
+msgstr "5 मिनट"
 
 msgid "5-hour limit"
 msgstr "5 घंटे की सीमा"
@@ -263,6 +269,9 @@ msgstr "फ़िल्टर जोड़ें"
 
 msgid "Add section"
 msgstr "सेक्शन जोड़ें"
+
+msgid "Add this indicator to the current chart to use its inputs, or choose default inputs."
+msgstr "इन पैरामीटर के लिए संकेतक मौजूदा चार्ट में जोड़ें या डिफ़ॉल्ट पैरामीटर चुनें।"
 
 msgid "Add to chart"
 msgstr "चार्ट पर जोड़ें"
@@ -502,6 +511,9 @@ msgstr "ऑटो फ़िब एक्सटेंशन"
 
 msgid "Auto Fib Retracement"
 msgstr "ऑटो फ़िब रिट्रेसमेंट"
+
+msgid "Auto refresh"
+msgstr "अपने आप ताज़ा करें"
 
 msgid "Average"
 msgstr "औसत"
@@ -1207,6 +1219,9 @@ msgstr "क्लिपबोर्ड नहीं खुल सका: {e}"
 msgid "Couldn't paste it: {e}"
 msgstr "पेस्ट नहीं हो सका: {e}"
 
+msgid "Couldn't prepare the indicator."
+msgstr "संकेतक तैयार नहीं हो सका।"
+
 #, message
 msgid "Couldn't reach Yahoo."
 msgstr "Yahoo से संपर्क नहीं हो सका।"
@@ -1321,8 +1336,8 @@ msgstr "ऊपर पार करे"
 msgid "Crypto"
 msgstr "क्रिप्टो"
 
-msgid "Crypto (Binance, Bybit, OKX, Coinbase, Kraken) and Yahoo need nothing. Add a key to use a source that needs an account. Keys stay in your system keychain."
-msgstr "क्रिप्टो (Binance, Bybit, OKX, Coinbase, Kraken) और Yahoo के लिए कुछ नहीं चाहिए। खाते वाले स्रोत के लिए कुंजी जोड़ें। कुंजियाँ सिस्टम कीचेन में रहती हैं।"
+msgid "Crypto (Binance, Gate, Bybit, OKX, Coinbase, Kraken) and Yahoo need nothing. Add a key to use a source that needs an account. Keys stay in your system keychain."
+msgstr "क्रिप्टो (Binance, Gate, Bybit, OKX, Coinbase, Kraken) और Yahoo को कुंजी नहीं चाहिए। खाते वाले स्रोत के लिए कुंजी जोड़ें। कुंजियाँ सिस्टम की कीचेन में रहती हैं।"
 
 msgid "Crypto majors"
 msgstr "प्रमुख क्रिप्टो"
@@ -1777,6 +1792,9 @@ msgstr "सभी सूचकांक (Esc)"
 msgid "Every result has its price and day change. Star one into your watchlist, and find coins by name (\"bitcoin\") even with a typo."
 msgstr "हर नतीजे में भाव और दिन का बदलाव दिखता है। तारे से वॉचलिस्ट में जोड़ें और कॉइन नाम से (\"bitcoin\") खोजें, वर्तनी गलत हो तब भी।"
 
+msgid "Every selected timeframe must match on its latest closed candle."
+msgstr "हर चुनी गई समयावधि की आखिरी बंद कैंडल पर सिग्नल मिलना चाहिए।"
+
 msgid "Every stock starts with the same weight."
 msgstr "हर शेयर समान भार से शुरू होता है।"
 
@@ -1852,6 +1870,9 @@ msgstr "फ़ैक्टर"
 
 msgid "Failed"
 msgstr ""
+
+msgid "Failed pairs: {n}"
+msgstr "विफल जोड़े: {n}"
 
 msgid "Family Day"
 msgstr "परिवार दिवस"
@@ -2018,6 +2039,34 @@ msgstr "गणेश चतुर्थी"
 msgid "Gann and Fibonacci tools"
 msgstr "गैन और फ़िबोनाची टूल"
 
+#, message
+msgid "Gate has no {0} bars"
+msgstr "Gate पर {0} कैंडल नहीं हैं"
+
+#, message
+msgid "Gate perpetuals are not supported."
+msgstr "Gate के परपेचुअल अनुबंध समर्थित नहीं हैं।"
+
+#, message
+msgid "Gate: candle has no valid base volume or OHLC data."
+msgstr "Gate: आधार मात्रा या OHLC डेटा अमान्य है।"
+
+#, message
+msgid "Gate: invalid currency pair."
+msgstr "Gate: मुद्रा जोड़ा अमान्य है।"
+
+#, message
+msgid "Gate: unexpected candle reply."
+msgstr "Gate: कैंडल का अप्रत्याशित उत्तर।"
+
+#, message
+msgid "Gate: unexpected instrument reply."
+msgstr "Gate: साधनों का अप्रत्याशित उत्तर।"
+
+#, message
+msgid "Gate: unknown currency pair."
+msgstr "Gate: मुद्रा जोड़ा अज्ञात है।"
+
 msgid "Gateway URL"
 msgstr "गेटवे URL"
 
@@ -2122,6 +2171,12 @@ msgstr "ऐतिहासिक अस्थिरता"
 
 msgid "History"
 msgstr "इतिहास"
+
+msgid "History bars"
+msgstr "पिछली कैंडल की संख्या"
+
+msgid "History bars: {n}"
+msgstr "पिछली कैंडल: {n}"
 
 msgid "History {0}"
 msgstr "इतिहास {0}"
@@ -2230,6 +2285,9 @@ msgstr "इन-सैंपल लाभ-हानि"
 msgid "In-sample bars"
 msgstr "इन-सैंपल बार"
 
+msgid "Incomplete market coverage"
+msgstr "बाज़ार का कुछ डेटा उपलब्ध नहीं है"
+
 msgid "Increment"
 msgstr "वृद्धि"
 
@@ -2247,6 +2305,9 @@ msgstr "भारतीय बाज़ार"
 
 msgid "Indian large caps"
 msgstr "भारतीय लार्ज कैप"
+
+msgid "Indicator"
+msgstr "संकेतक"
 
 msgid "Indicator inputs"
 msgstr "इंडिकेटर इनपुट"
@@ -2427,6 +2488,9 @@ msgstr "सबसे बड़ा लाभ ट्रेड, सकल लाभ
 msgid "Last"
 msgstr "अंतिम"
 
+msgid "Last checked: {time}"
+msgstr "अंतिम जाँच: {time}"
+
 #, message
 msgid "Last rebalanced {0}."
 msgstr "पिछला पुनर्संतुलन {0}।"
@@ -2556,6 +2620,9 @@ msgstr "पंक्ति {line}, स्तंभ {col}      स्पेस: {
 #, message
 msgid "Loaded {0} of {1}…"
 msgstr "{1} में से {0} लोड हुए…"
+
+msgid "Loading market list…"
+msgstr "बाज़ार की सूची लोड हो रही है…"
 
 msgid "Loading models"
 msgstr "मॉडल लोड हो रहे हैं"
@@ -2842,6 +2909,9 @@ msgstr "मार्टिन लूथर किंग जूनियर द�
 msgid "Mass Index"
 msgstr "मास इंडेक्स"
 
+msgid "Match the chart's history length for consistent stateful indicator results. More history takes longer."
+msgstr "सुसंगत नतीजों के लिए चार्ट जितना इतिहास चुनें। अधिक इतिहास में अधिक समय लगता है।"
+
 msgid "Max"
 msgstr "अधिकतम"
 
@@ -3051,6 +3121,9 @@ msgstr "मुहर्रम"
 msgid "Muhurat trading"
 msgstr "मुहूर्त ट्रेडिंग"
 
+msgid "Multi-timeframe scan"
+msgstr "कई समयावधियों की जाँच"
+
 msgid "Multiplier"
 msgstr "गुणक"
 
@@ -3211,6 +3284,9 @@ msgstr "किसी चैट में यह नहीं है।"
 msgid "No chats yet"
 msgstr "अभी कोई चैट नहीं"
 
+msgid "No closed candles are available."
+msgstr "बंद कैंडल उपलब्ध नहीं हैं।"
+
 msgid "No closed trades yet."
 msgstr "अभी कोई बंद ट्रेड नहीं।"
 
@@ -3224,6 +3300,10 @@ msgstr "इस बाज़ार के लिए कंपनी फ़ंड�
 
 msgid "No daily history for this symbol."
 msgstr "इस सिंबल का दैनिक इतिहास नहीं है।"
+
+#, message
+msgid "No data for {text}."
+msgstr "{text} का डेटा उपलब्ध नहीं है।"
 
 #, message
 msgid "No email password is saved in the keychain."
@@ -3259,6 +3339,9 @@ msgstr "कोई मेल नहीं"
 
 msgid "No matching messages"
 msgstr ""
+
+msgid "No matching pairs"
+msgstr "कोई मेल खाता जोड़ा नहीं मिला"
 
 msgid "No monthly history"
 msgstr "मासिक इतिहास नहीं"
@@ -3848,6 +3931,9 @@ msgstr "बाज़ार से पहले/बाद भाव रेखा"
 msgid "Precision"
 msgstr "परिशुद्धता"
 
+msgid "Preparing indicator…"
+msgstr "संकेतक तैयार हो रहा है…"
+
 msgid "Press Enter for {0}"
 msgstr "{0} के लिए Enter दबाएँ"
 
@@ -3958,6 +4044,9 @@ msgstr "तिमाही"
 
 msgid "Quarterly"
 msgstr "त्रैमासिक"
+
+msgid "Quote currency"
+msgstr "कोट मुद्रा"
 
 msgid "RCI"
 msgstr ""
@@ -4113,6 +4202,12 @@ msgstr "सापेक्ष अस्थिरता सूचकांक"
 msgid "Release notes"
 msgstr "रिलीज़ नोट"
 
+msgid "Reload"
+msgstr "फिर से लोड करें"
+
+msgid "Reload the indicator after editing its file."
+msgstr "फ़ाइल बदलने के बाद संकेतक फिर से लोड करें।"
+
 #, message
 msgid "Reloaded {file}: it changed on disk."
 msgstr "{file} फिर लोड हुई: डिस्क पर बदली थी।"
@@ -4224,6 +4319,9 @@ msgstr "फ़ैक्टरी डिफ़ॉल्ट लौटाएँ"
 
 msgid "Restore panel"
 msgstr "पैनल पहले जैसा करें"
+
+msgid "Results are snapshots at each pair's check time. Rescan to refresh them."
+msgstr "नतीजे हर जोड़े के जाँच समय के हैं। ताज़ा करने के लिए फिर जाँच करें।"
 
 msgid "Return"
 msgstr "रिटर्न"
@@ -4433,6 +4531,22 @@ msgstr "स्केल और रेखाएँ"
 msgid "Scales text"
 msgstr "स्केल टेक्स्ट"
 
+msgid "Scan market"
+msgstr "बाज़ार की जाँच करें"
+
+msgid "Scan settings"
+msgstr "जाँच की सेटिंग"
+
+msgid "Scan stopped."
+msgstr "जाँच रुक गई।"
+
+#, message
+msgid "Scan {tf} failed: {e}"
+msgstr "{tf} की जाँच विफल: {e}"
+
+msgid "Scanned {done}/{total} · {matches} matches"
+msgstr "जाँचे गए {done}/{total} · मेल {matches}"
+
 msgid "Screener"
 msgstr "स्क्रीनर"
 
@@ -4502,11 +4616,29 @@ msgstr "सेकंड"
 msgid "Secret key"
 msgstr "गुप्त कुंजी"
 
+msgid "Select a Pine indicator from your indicators folder."
+msgstr "अपने संकेतक फ़ोल्डर से Pine संकेतक चुनें।"
+
+msgid "Select a signal from this indicator."
+msgstr "इस संकेतक का एक सिग्नल चुनें।"
+
+msgid "Select a supported exchange."
+msgstr "समर्थित एक्सचेंज चुनें।"
+
 msgid "Select all"
 msgstr "सभी चुनें"
 
+msgid "Select an indicator, not a strategy or library."
+msgstr "संकेतक चुनें, रणनीति या लाइब्रेरी नहीं।"
+
+msgid "Select at least one timeframe."
+msgstr "कम से कम एक समयावधि चुनें।"
+
 msgid "Select bar"
 msgstr "बार चुनें"
+
+msgid "Select indicator"
+msgstr "संकेतक चुनें"
 
 msgid "Select layout"
 msgstr "लेआउट चुनें"
@@ -4564,6 +4696,9 @@ msgstr "सत्र वॉल्यूम प्रोफ़ाइल"
 
 msgid "Settings"
 msgstr "सेटिंग्स"
+
+msgid "Settings changed. Run the scan again."
+msgstr "सेटिंग बदली गई है। जाँच फिर से चलाएँ।"
 
 msgid "Settings → Export and import → Import → Receive"
 msgstr "सेटिंग्स → निर्यात और आयात → आयात → प्राप्त करें"
@@ -4789,6 +4924,9 @@ msgstr "स्प्लिट या बोनस"
 msgid "Sports Day"
 msgstr "खेल दिवस"
 
+msgid "Spot"
+msgstr "स्पॉट"
+
 msgid "Spring Bank Holiday"
 msgstr "वसंत बैंक अवकाश"
 
@@ -4892,6 +5030,9 @@ msgstr "स्टॉप लॉस"
 msgid "Stop price"
 msgstr "स्टॉप भाव"
 
+msgid "Stop scan"
+msgstr "जाँच रोकें"
+
 msgid "Stop using as default"
 msgstr "डिफ़ॉल्ट से हटाएँ"
 
@@ -4903,6 +5044,9 @@ msgstr "रुका हुआ"
 
 msgid "Stopped."
 msgstr "रुका।"
+
+msgid "Stopping scan…"
+msgstr "जाँच रुक रही है…"
 
 msgid "Stop|order"
 msgstr "स्टॉप"
@@ -5212,8 +5356,17 @@ msgstr ""
 msgid "The gateway URL should look like https://localhost:5000"
 msgstr "गेटवे URL https://localhost:5000 जैसा होना चाहिए"
 
+msgid "The indicator changed. Restart the scan to use the new version."
+msgstr "संकेतक बदल गया है। नए संस्करण के लिए जाँच फिर से चलाएँ।"
+
+msgid "The indicator's external data requests could not be resolved."
+msgstr "संकेतक का बाहरी डेटा नहीं मिल सका।"
+
 msgid "The install command tries again when a connection drops, and downloads somewhere else when the temporary folder is full."
 msgstr "कनेक्शन टूटने पर इंस्टॉल कमांड फिर से कोशिश करता है, और अस्थायी फ़ोल्डर भर जाने पर कहीं और डाउनलोड करता है।"
+
+msgid "The latest closed candle is missing or stale."
+msgstr "आखिरी बंद कैंडल नहीं मिली या पुरानी है।"
 
 #, message
 msgid "The operating system could not show the notification. Check notification permissions."
@@ -5235,6 +5388,9 @@ msgstr ""
 
 msgid "The same, and it also starts when you log in to your computer, so alerts keep working after a restart."
 msgstr "वही, और कंप्यूटर में लॉग इन करने पर भी शुरू होता है, ताकि रीस्टार्ट के बाद अलर्ट चलते रहें।"
+
+msgid "The scan stopped after an indicator error."
+msgstr "संकेतक में त्रुटि आने से जाँच रुक गई।"
 
 msgid "The script crashed."
 msgstr "स्क्रिप्ट क्रैश हुई।"
@@ -5327,6 +5483,9 @@ msgstr "इस फ़ाइल में {0} Python स्क्रिप्ट 
 msgid "This file was made by a newer version of Opentern. Update Opentern to import it."
 msgstr "यह फ़ाइल Opentern के नए संस्करण से बनी है। आयात के लिए Opentern अपडेट करें।"
 
+msgid "This indicator needs an alertcondition() for the signal to scan."
+msgstr "संकेतक में जाँचने के सिग्नल के लिए alertcondition() होना चाहिए।"
+
 msgid "This is a library: import it from another script."
 msgstr "यह लाइब्रेरी है: दूसरी स्क्रिप्ट से आयात करें।"
 
@@ -5364,6 +5523,9 @@ msgstr "समय भारित औसत भाव"
 
 msgid "Timeframe"
 msgstr "टाइमफ़्रेम"
+
+msgid "Timeframes"
+msgstr "समयावधियाँ"
 
 msgid "Timezone"
 msgstr "समय क्षेत्र"
@@ -5625,6 +5787,9 @@ msgstr "अपट्रेंड हाइलाइटर"
 msgid "Use Exponential MA"
 msgstr "एक्सपोनेंशियल MA इस्तेमाल करें"
 
+msgid "Use current chart inputs"
+msgstr "मौजूदा चार्ट के पैरामीटर इस्तेमाल करें"
+
 msgid "Use for new charts"
 msgstr "नए चार्ट के लिए इस्तेमाल करें"
 
@@ -5654,6 +5819,9 @@ msgstr "सूचकांक इस्तेमाल किए"
 
 msgid "Used the screener"
 msgstr "स्क्रीनर इस्तेमाल किया"
+
+msgid "Uses the selected indicator's inputs from the active chart. Otherwise uses its default inputs."
+msgstr "चुने संकेतक के सक्रिय चार्ट वाले पैरामीटर इस्तेमाल होते हैं, वरना डिफ़ॉल्ट पैरामीटर।"
 
 #, message
 msgid "Using {0}."

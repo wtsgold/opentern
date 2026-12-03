@@ -39,6 +39,7 @@ mod lab;
 mod layouts;
 mod logos;
 mod logos_bundled;
+mod market_scan;
 mod motion;
 mod multi;
 mod notes;

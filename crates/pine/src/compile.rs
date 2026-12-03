@@ -2743,7 +2743,9 @@ impl Cx {
         // the script runs (its bars are fetched on demand).
         let symbol = match &sym {
             E::K(V::Str(s)) => {
-                let same = s.as_ref() == self.env.tickerid || s.as_ref() == self.env.ticker() || s.is_empty();
+                let same = s.is_empty()
+                    || (!self.env.dynamic_symbol
+                        && (s.as_ref() == self.env.tickerid || s.as_ref() == self.env.ticker()));
                 (!same).then_some(sym)
             }
             E::Nat { f, .. } if f.name == "syminfo.tickerid" || f.name == "syminfo.ticker" => None,

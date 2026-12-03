@@ -525,7 +525,7 @@ pub(crate) fn fetch_cached(
     }
 }
 
-pub(crate) fn fetch_once(
+pub fn fetch_once(
     dir: &std::path::Path,
     demo: bool,
     symbol: &Symbol,
@@ -618,7 +618,11 @@ fn fetch_bars(
     let mut series = if base == tf {
         bars
     } else {
-        resample::resample(&bars, tf, &tz)
+        if symbol.kind == opentern_core::AssetKind::Crypto {
+            resample::resample_crypto(&bars, tf)
+        } else {
+            resample::resample(&bars, tf, &tz)
+        }
     };
     let skip = series.len().saturating_sub(count);
     series.drain(..skip);
@@ -684,6 +688,7 @@ pub(crate) fn provider_for(sym: &Symbol, demo: bool) -> Arc<dyn Provider> {
         "BYBIT" if crate::binance::is_perp(sym) => Arc::new(crate::bybit::Bybit::perp()),
         "BYBIT" => Arc::new(crate::bybit::Bybit::default()),
         "OKX" => Arc::new(crate::okx::Okx::default()),
+        "GATE" => Arc::new(crate::gate::Gate::default()),
         "COINBASE" => Arc::new(crate::coinbase::Coinbase::default()),
         "KRAKEN" => Arc::new(crate::kraken::Kraken::default()),
         "OANDA" => match &c.oanda {
@@ -713,6 +718,7 @@ fn listed_source(exchange: &str) -> Option<&'static str> {
         "BINANCE" => "binance",
         "BYBIT" => "bybit",
         "OKX" => "okx",
+        "GATE" => "gate",
         "COINBASE" => "coinbase",
         "KRAKEN" => "kraken",
         _ => return None,
@@ -763,7 +769,7 @@ fn funding(sym: &Symbol, demo: bool) -> crate::provider::Result<(f64, i64)> {
 
 /// When the exchanges' symbol lists were last fetched. Renamed when the
 /// lists gain a source (v2: perpetuals), so they're fetched again at once.
-const LISTS_AT: &str = "symbol_lists_at_v2";
+const LISTS_AT: &str = "symbol_lists_at_v3";
 
 /// Swaps delisted pairs for their successors, saying so once each.
 fn carry_on(dir: &std::path::Path, demo: bool, symbols: Vec<Symbol>, out: &Out) -> Vec<Symbol> {
@@ -802,7 +808,7 @@ pub fn delayed_minutes(sym: &Symbol) -> Option<u32> {
 fn yahoo_routed(sym: &Symbol) -> bool {
     let c = creds().read().unwrap_or_else(|e| e.into_inner());
     match sym.exchange() {
-        "BINANCE" | "BYBIT" | "OKX" | "COINBASE" | "KRAKEN" | "OANDA" | "IBKR" => false,
+        "BINANCE" | "BYBIT" | "OKX" | "GATE" | "COINBASE" | "KRAKEN" | "OANDA" | "IBKR" => false,
         "NASDAQ" | "NYSE" | "AMEX" => c.alpaca.is_none(),
         "NSE" | "BSE" => c.upstox.is_none(),
         _ => true,
@@ -813,7 +819,7 @@ fn yahoo_routed(sym: &Symbol) -> bool {
 /// take many connections, so each watched pair gets its own (Binance's
 /// pairs share one combined stream instead).
 fn streams_quotes(sym: &Symbol) -> bool {
-    matches!(sym.exchange(), "BYBIT" | "OKX" | "COINBASE" | "KRAKEN")
+    matches!(sym.exchange(), "BYBIT" | "OKX" | "GATE" | "COINBASE" | "KRAKEN")
         || (sym.exchange() == "BINANCE" && crate::binance::is_perp(sym))
 }
 
@@ -1108,7 +1114,11 @@ impl Session {
         if self.base == self.tf {
             bars.to_vec()
         } else {
-            resample::resample(bars, self.tf, &self.tz)
+            if self.symbol.kind == opentern_core::AssetKind::Crypto {
+                resample::resample_crypto(bars, self.tf)
+            } else {
+                resample::resample(bars, self.tf, &self.tz)
+            }
         }
     }
 
@@ -1368,7 +1378,18 @@ impl Session {
         let bar = if self.base == self.tf {
             Some(b)
         } else {
-            resample::resample_last(&self.bars, self.tf, &self.tz)
+            if self.symbol.kind == opentern_core::AssetKind::Crypto && self.tf.is_intraday() {
+                let start = self.bars.partition_point(|b| {
+                    b.time
+                        < self
+                            .bars
+                            .last()
+                            .map_or(0, |last| last.time.div_euclid(86_400_000) * 86_400_000)
+                });
+                resample::resample_crypto(&self.bars[start..], self.tf).last().copied()
+            } else {
+                resample::resample_last(&self.bars, self.tf, &self.tz)
+            }
         };
         if let Some(bar) = bar {
             self.out.send(Event::Tick { chart: self.chart, bar });
@@ -1885,10 +1906,11 @@ fn search_worker(dir: PathBuf, demo: bool, rx: Receiver<(u64, String)>, out: Out
         let _ = std::thread::Builder::new().name("symbol-lists".into()).spawn(move || {
             if let Ok(c) = Cache::open(&dir) {
                 type ListLoader = fn() -> crate::provider::Result<Vec<Symbol>>;
-                let lists: [(&str, ListLoader); 8] = [
+                let lists: [(&str, ListLoader); 9] = [
                     ("binance", || Binance::default().symbols()),
                     ("bybit", || crate::bybit::Bybit::default().symbols()),
                     ("okx", || crate::okx::Okx::default().symbols()),
+                    ("gate", || crate::gate::Gate::default().symbols()),
                     ("coinbase", || crate::coinbase::Coinbase::default().symbols()),
                     ("kraken", || crate::kraken::Kraken::default().symbols()),
                     ("binance_perp", || Binance::perp().perps()),
@@ -2101,7 +2123,14 @@ fn search_worker(dir: PathBuf, demo: bool, rx: Receiver<(u64, String)>, out: Out
             let q = query.trim().to_uppercase();
             // "OKX:BTC" searches one exchange.
             let (want_ex, q) = match q.split_once(':') {
-                Some((e, t)) => (Some(e.trim().to_string()), t.trim().to_string()),
+                Some((e, t)) => {
+                    let e = match e.trim() {
+                        "GATEIO" | "GATE.IO" => "GATE",
+                        "OKEX" => "OKX",
+                        e => e,
+                    };
+                    (Some(e.to_string()), t.trim().to_string())
+                }
                 None => (None, q),
             };
             if q.is_empty() && want_ex.is_none() {
@@ -2203,9 +2232,18 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let mut list: Vec<_> = (0..125).map(|n| pair(&format!("BINANCE:TEST{n}USDT"))).collect();
         list.push(pair("COINBASE:OTHERUSD"));
+        list.push(pair("GATE:TESTCOINUSDT"));
+        list.push(pair("OKX:TESTCOINUSDT"));
         Cache::open(dir.path()).unwrap().save_symbols("test", &list).unwrap();
         let hub = Hub::start(dir.path().to_path_buf(), true, std::sync::Arc::new(|| {}));
-        for (seq, query, expected) in [(1, "CRYPTO:", 126), (2, "BINANCE:", 125), (3, "COINBASE:OTHER", 1)] {
+        for (seq, query, expected) in [
+            (1, "CRYPTO:", 128),
+            (2, "BINANCE:", 125),
+            (3, "COINBASE:OTHER", 1),
+            (4, "GATE:", 1),
+            (5, "GATEIO:TESTCOIN", 1),
+            (6, "OKEX:TESTCOIN", 1),
+        ] {
             hub.send(Request::Search {
                 seq,
                 query: query.into(),
@@ -2224,6 +2262,12 @@ mod tests {
                     assert!(results.iter().all(|s| s.kind == opentern_core::AssetKind::Crypto));
                     if query.starts_with("BINANCE:") {
                         assert!(results.iter().all(|s| s.exchange() == "BINANCE"));
+                    }
+                    if query.starts_with("GATE") {
+                        assert!(results.iter().all(|s| s.exchange() == "GATE"));
+                    }
+                    if query.starts_with("OKEX") {
+                        assert!(results.iter().all(|s| s.exchange() == "OKX"));
                     }
                     break;
                 }

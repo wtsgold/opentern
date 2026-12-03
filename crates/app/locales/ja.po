@@ -97,6 +97,9 @@ msgstr "1銘柄"
 msgid "1 week"
 msgstr "1週間"
 
+msgid "15 minutes"
+msgstr "15 分"
+
 msgid "1M return"
 msgstr "1か月リターン"
 
@@ -120,6 +123,9 @@ msgstr "24時間出来高"
 
 msgid "3M return"
 msgstr "3か月リターン"
+
+msgid "5 minutes"
+msgstr "5 分"
 
 msgid "5-hour limit"
 msgstr "5時間の上限"
@@ -263,6 +269,9 @@ msgstr "フィルターを追加"
 
 msgid "Add section"
 msgstr "セクションを追加"
+
+msgid "Add this indicator to the current chart to use its inputs, or choose default inputs."
+msgstr "チャートの設定を使用するにはこのインジケーターを追加するか、既定値を選んでください。"
 
 msgid "Add to chart"
 msgstr "チャートに追加"
@@ -502,6 +511,9 @@ msgstr "自動フィボエクステンション"
 
 msgid "Auto Fib Retracement"
 msgstr "自動フィボリトレースメント"
+
+msgid "Auto refresh"
+msgstr "自動更新"
 
 msgid "Average"
 msgstr "平均"
@@ -1207,6 +1219,9 @@ msgstr "クリップボードを開けません: {e}"
 msgid "Couldn't paste it: {e}"
 msgstr "貼り付けできません: {e}"
 
+msgid "Couldn't prepare the indicator."
+msgstr "インジケーターを準備できませんでした。"
+
 #, message
 msgid "Couldn't reach Yahoo."
 msgstr "Yahooに接続できません。"
@@ -1321,8 +1336,8 @@ msgstr "上に交差"
 msgid "Crypto"
 msgstr "暗号資産"
 
-msgid "Crypto (Binance, Bybit, OKX, Coinbase, Kraken) and Yahoo need nothing. Add a key to use a source that needs an account. Keys stay in your system keychain."
-msgstr "暗号資産(Binance、Bybit、OKX、Coinbase、Kraken)とYahooは設定不要です。口座が必要なデータ元を使うにはキーを追加します。キーはシステムのキーチェーンに保存されます。"
+msgid "Crypto (Binance, Gate, Bybit, OKX, Coinbase, Kraken) and Yahoo need nothing. Add a key to use a source that needs an account. Keys stay in your system keychain."
+msgstr "暗号資産（Binance、Gate、Bybit、OKX、Coinbase、Kraken）と Yahoo はキー不要です。アカウントが必要なデータソースにはキーを追加してください。キーはシステムのキーチェーンに保存されます。"
 
 msgid "Crypto majors"
 msgstr "主要な暗号資産"
@@ -1777,6 +1792,9 @@ msgstr "全指数 (Esc)"
 msgid "Every result has its price and day change. Star one into your watchlist, and find coins by name (\"bitcoin\") even with a typo."
 msgstr "検索結果ごとに価格と当日の変化を表示。星でウォッチリストに追加でき、コインは名前(「bitcoin」)で、打ち間違いがあっても見つかります。"
 
+msgid "Every selected timeframe must match on its latest closed candle."
+msgstr "選択したすべての時間足で、それぞれ最新の確定足が条件を満たす必要があります。"
+
 msgid "Every stock starts with the same weight."
 msgstr "全銘柄が同じウェイトで始まります。"
 
@@ -1852,6 +1870,9 @@ msgstr "係数"
 
 msgid "Failed"
 msgstr ""
+
+msgid "Failed pairs: {n}"
+msgstr "失敗したペア: {n}"
 
 msgid "Family Day"
 msgstr "ファミリー・デー"
@@ -2018,6 +2039,34 @@ msgstr ""
 msgid "Gann and Fibonacci tools"
 msgstr "ギャンとフィボナッチツール"
 
+#, message
+msgid "Gate has no {0} bars"
+msgstr "Gate は {0} の足に対応していません"
+
+#, message
+msgid "Gate perpetuals are not supported."
+msgstr "Gate の無期限契約には対応していません。"
+
+#, message
+msgid "Gate: candle has no valid base volume or OHLC data."
+msgstr "Gate: 基軸通貨の出来高または四本値が不正です。"
+
+#, message
+msgid "Gate: invalid currency pair."
+msgstr "Gate: 通貨ペアが無効です。"
+
+#, message
+msgid "Gate: unexpected candle reply."
+msgstr "Gate: 足データの応答が不正です。"
+
+#, message
+msgid "Gate: unexpected instrument reply."
+msgstr "Gate: 銘柄データの応答が不正です。"
+
+#, message
+msgid "Gate: unknown currency pair."
+msgstr "Gate: 不明な通貨ペアです。"
+
 msgid "Gateway URL"
 msgstr "ゲートウェイURL"
 
@@ -2122,6 +2171,12 @@ msgstr "ヒストリカルボラティリティ"
 
 msgid "History"
 msgstr "期間"
+
+msgid "History bars"
+msgstr "履歴の足数"
+
+msgid "History bars: {n}"
+msgstr "履歴の足数: {n}"
 
 msgid "History {0}"
 msgstr "履歴 {0}"
@@ -2230,6 +2285,9 @@ msgstr "インサンプル損益"
 msgid "In-sample bars"
 msgstr "インサンプル足数"
 
+msgid "Incomplete market coverage"
+msgstr "市場データの一部が未取得"
+
 msgid "Increment"
 msgstr "増分"
 
@@ -2247,6 +2305,9 @@ msgstr "インド市場"
 
 msgid "Indian large caps"
 msgstr "インド大型株"
+
+msgid "Indicator"
+msgstr "インジケーター"
 
 msgid "Indicator inputs"
 msgstr "インジケーターの入力"
@@ -2427,6 +2488,9 @@ msgstr "最大勝ちトレード (総利益比 %)"
 msgid "Last"
 msgstr "現在値"
 
+msgid "Last checked: {time}"
+msgstr "最終確認: {time}"
+
 #, message
 msgid "Last rebalanced {0}."
 msgstr "前回のリバランス: {0}。"
@@ -2556,6 +2620,9 @@ msgstr "{line}行、{col}列      スペース: {0}      UTF-8      {1}"
 #, message
 msgid "Loaded {0} of {1}…"
 msgstr "{1}件中{0}件を読み込み済み…"
+
+msgid "Loading market list…"
+msgstr "市場一覧を読み込み中…"
 
 msgid "Loading models"
 msgstr "モデルを読み込み中"
@@ -2842,6 +2909,9 @@ msgstr "キング牧師記念日"
 msgid "Mass Index"
 msgstr "マスインデックス"
 
+msgid "Match the chart's history length for consistent stateful indicator results. More history takes longer."
+msgstr "状態を持つ指標の結果を揃えるため、チャートと同じ履歴数を使ってください。履歴が多いほど時間がかかります。"
+
 msgid "Max"
 msgstr "最大"
 
@@ -3051,6 +3121,9 @@ msgstr "ムハッラム"
 msgid "Muhurat trading"
 msgstr "ムフーラト取引"
 
+msgid "Multi-timeframe scan"
+msgstr "複数時間足スキャン"
+
 msgid "Multiplier"
 msgstr "倍率"
 
@@ -3211,6 +3284,9 @@ msgstr "該当するチャットはありません。"
 msgid "No chats yet"
 msgstr "チャットはまだありません"
 
+msgid "No closed candles are available."
+msgstr "確定した足がありません。"
+
 msgid "No closed trades yet."
 msgstr "決済済みトレードはまだありません。"
 
@@ -3224,6 +3300,10 @@ msgstr "この市場の企業ファンダメンタルズはありません。"
 
 msgid "No daily history for this symbol."
 msgstr "この銘柄の日足履歴はありません。"
+
+#, message
+msgid "No data for {text}."
+msgstr "{text} のデータがありません。"
 
 #, message
 msgid "No email password is saved in the keychain."
@@ -3259,6 +3339,9 @@ msgstr "一致なし"
 
 msgid "No matching messages"
 msgstr ""
+
+msgid "No matching pairs"
+msgstr "条件に合うペアはありません"
 
 msgid "No monthly history"
 msgstr "月次履歴なし"
@@ -3848,6 +3931,9 @@ msgstr "時間外価格ライン"
 msgid "Precision"
 msgstr "精度"
 
+msgid "Preparing indicator…"
+msgstr "インジケーターを準備中…"
+
 msgid "Press Enter for {0}"
 msgstr "Enterで{0}に変更"
 
@@ -3958,6 +4044,9 @@ msgstr "四半期"
 
 msgid "Quarterly"
 msgstr "四半期"
+
+msgid "Quote currency"
+msgstr "決済通貨"
 
 msgid "RCI"
 msgstr ""
@@ -4113,6 +4202,12 @@ msgstr "相対ボラティリティ指数"
 msgid "Release notes"
 msgstr "リリースノート"
 
+msgid "Reload"
+msgstr "再読み込み"
+
+msgid "Reload the indicator after editing its file."
+msgstr "ファイルを編集した後、インジケーターを再読み込みします。"
+
 #, message
 msgid "Reloaded {file}: it changed on disk."
 msgstr "{file}を再読み込みしました: ディスク上で変更されました。"
@@ -4224,6 +4319,9 @@ msgstr "初期設定に戻す"
 
 msgid "Restore panel"
 msgstr "パネルを元に戻す"
+
+msgid "Results are snapshots at each pair's check time. Rescan to refresh them."
+msgstr "結果は各ペアの確認時点の状態です。更新するには再スキャンしてください。"
 
 msgid "Return"
 msgstr "リターン"
@@ -4433,6 +4531,22 @@ msgstr "スケールと線"
 msgid "Scales text"
 msgstr "スケールの文字"
 
+msgid "Scan market"
+msgstr "市場をスキャン"
+
+msgid "Scan settings"
+msgstr "スキャン設定"
+
+msgid "Scan stopped."
+msgstr "スキャンを停止しました。"
+
+#, message
+msgid "Scan {tf} failed: {e}"
+msgstr "{tf} のスキャンに失敗: {e}"
+
+msgid "Scanned {done}/{total} · {matches} matches"
+msgstr "確認済み {done}/{total} · 一致 {matches} 件"
+
 msgid "Screener"
 msgstr "スクリーナー"
 
@@ -4502,11 +4616,29 @@ msgstr "秒"
 msgid "Secret key"
 msgstr "シークレットキー"
 
+msgid "Select a Pine indicator from your indicators folder."
+msgstr "インジケーターフォルダーから Pine インジケーターを選択してください。"
+
+msgid "Select a signal from this indicator."
+msgstr "このインジケーターのシグナルを選択してください。"
+
+msgid "Select a supported exchange."
+msgstr "対応する取引所を選択してください。"
+
 msgid "Select all"
 msgstr "すべて選択"
 
+msgid "Select an indicator, not a strategy or library."
+msgstr "ストラテジーやライブラリーではなく、インジケーターを選択してください。"
+
+msgid "Select at least one timeframe."
+msgstr "時間足を一つ以上選択してください。"
+
 msgid "Select bar"
 msgstr "足を選択"
+
+msgid "Select indicator"
+msgstr "インジケーターを選択"
 
 msgid "Select layout"
 msgstr "レイアウトを選択"
@@ -4564,6 +4696,9 @@ msgstr "セッション出来高プロファイル"
 
 msgid "Settings"
 msgstr "設定"
+
+msgid "Settings changed. Run the scan again."
+msgstr "設定が変更されました。再度スキャンしてください。"
 
 msgid "Settings → Export and import → Import → Receive"
 msgstr "設定 → エクスポートとインポート → インポート → 受信"
@@ -4789,6 +4924,9 @@ msgstr "分割または無償交付"
 msgid "Sports Day"
 msgstr "スポーツの日"
 
+msgid "Spot"
+msgstr "現物"
+
 msgid "Spring Bank Holiday"
 msgstr "春の銀行休業日"
 
@@ -4892,6 +5030,9 @@ msgstr "ストップロス"
 msgid "Stop price"
 msgstr "逆指値価格"
 
+msgid "Stop scan"
+msgstr "スキャンを停止"
+
 msgid "Stop using as default"
 msgstr "既定から外す"
 
@@ -4903,6 +5044,9 @@ msgstr "停止中"
 
 msgid "Stopped."
 msgstr "停止しました。"
+
+msgid "Stopping scan…"
+msgstr "スキャンを停止中…"
 
 msgid "Stop|order"
 msgstr "逆指値"
@@ -5212,8 +5356,17 @@ msgstr ""
 msgid "The gateway URL should look like https://localhost:5000"
 msgstr "ゲートウェイURLは https://localhost:5000 の形式です"
 
+msgid "The indicator changed. Restart the scan to use the new version."
+msgstr "インジケーターが変更されました。新しい版で再スキャンしてください。"
+
+msgid "The indicator's external data requests could not be resolved."
+msgstr "インジケーターが必要とする外部データを取得できませんでした。"
+
 msgid "The install command tries again when a connection drops, and downloads somewhere else when the temporary folder is full."
 msgstr "インストールコマンドは接続が切れると再試行し、一時フォルダーがいっぱいのときは別の場所にダウンロードします。"
+
+msgid "The latest closed candle is missing or stale."
+msgstr "最新の確定足がないか、データが古くなっています。"
 
 #, message
 msgid "The operating system could not show the notification. Check notification permissions."
@@ -5235,6 +5388,9 @@ msgstr ""
 
 msgid "The same, and it also starts when you log in to your computer, so alerts keep working after a restart."
 msgstr "同じ動作に加え、コンピューターへのログイン時にも起動するため、再起動後もアラートが続きます。"
+
+msgid "The scan stopped after an indicator error."
+msgstr "インジケーターのエラーによりスキャンを停止しました。"
 
 msgid "The script crashed."
 msgstr "スクリプトがクラッシュしました。"
@@ -5327,6 +5483,9 @@ msgstr "このファイルにはPythonスクリプトが{0}個あります"
 msgid "This file was made by a newer version of Opentern. Update Opentern to import it."
 msgstr "このファイルは新しいバージョンのOpenternで作られています。Openternを更新するとインポートできます。"
 
+msgid "This indicator needs an alertcondition() for the signal to scan."
+msgstr "スキャン対象のシグナルを alertcondition() で定義する必要があります。"
+
 msgid "This is a library: import it from another script."
 msgstr "これはライブラリです。別のスクリプトからインポートしてください。"
 
@@ -5364,6 +5523,9 @@ msgstr "時間加重平均価格"
 
 msgid "Timeframe"
 msgstr "時間枠"
+
+msgid "Timeframes"
+msgstr "時間足"
 
 msgid "Timezone"
 msgstr "タイムゾーン"
@@ -5625,6 +5787,9 @@ msgstr "上昇トレンドの強調"
 msgid "Use Exponential MA"
 msgstr "指数MAを使う"
 
+msgid "Use current chart inputs"
+msgstr "現在のチャートの設定を使用"
+
 msgid "Use for new charts"
 msgstr "新しいチャートに使う"
 
@@ -5654,6 +5819,9 @@ msgstr "指数を使いました"
 
 msgid "Used the screener"
 msgstr "スクリーナーを使いました"
+
+msgid "Uses the selected indicator's inputs from the active chart. Otherwise uses its default inputs."
+msgstr "選択したインジケーターの現在のチャートの設定を使用します。未選択時は既定値を使用します。"
 
 #, message
 msgid "Using {0}."

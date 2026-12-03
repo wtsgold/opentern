@@ -15,6 +15,27 @@ mod tests {
     #[test]
     fn exchange_replies() {
         json_target(
+            "gate candles",
+            json!([["1700000000", "15", "1.5", "2", "0.5", "1", "10", "true"]]),
+            |v| {
+                let _ = crate::gate::parse_candles(v);
+            },
+        );
+        json_target(
+            "gate instruments",
+            json!([{"base":"BTC","quote":"USDT","precision":2,"amount_precision":4,"trade_status":"tradable"}]),
+            |v| {
+                let _ = crate::gate::parse_symbols(v);
+            },
+        );
+        json_target(
+            "gate ws",
+            json!({"channel":"spot.candlesticks","event":"update","result":{"t":"1700000000","o":"1","h":"2","l":"0.5","c":"1.5","a":"10"}}),
+            |v| {
+                let _ = crate::gate::parse_ws(v);
+            },
+        );
+        json_target(
             "binance klines",
             json!([[
                 1700000000000i64,

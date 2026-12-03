@@ -135,7 +135,7 @@ impl Providers {
                 ui,
                 t,
                 tr(
-                    "Crypto (Binance, Bybit, OKX, Coinbase, Kraken) and Yahoo need nothing. Add a key to use a source \
+                    "Crypto (Binance, Gate, Bybit, OKX, Coinbase, Kraken) and Yahoo need nothing. Add a key to use a source \
                  that needs an account. Keys stay in your system keychain.",
                 ),
             );
@@ -248,7 +248,7 @@ impl Providers {
             ui,
             t,
             tr(
-                "Crypto (Binance, Bybit, OKX, Coinbase, Kraken) and Yahoo need nothing. Add a key to use a source \
+                "Crypto (Binance, Gate, Bybit, OKX, Coinbase, Kraken) and Yahoo need nothing. Add a key to use a source \
              that needs an account. Keys stay in your system keychain.",
             ),
         );

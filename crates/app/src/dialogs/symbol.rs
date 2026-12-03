@@ -307,6 +307,7 @@ impl SymbolSearch {
                         ("COINBASE", "Coinbase"),
                         ("BYBIT", "Bybit"),
                         ("OKX", "OKX"),
+                        ("GATE", "Gate"),
                         ("KRAKEN", "Kraken"),
                     ];
                     if crate::widgets::segmented(ui, t, &mut self.exchange, &exchanges) {

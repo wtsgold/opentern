@@ -76,6 +76,7 @@ pub struct App {
     pub alerts: crate::alerts::Alerts,
     pub editor: crate::editor::Editor,
     pub screener: crate::screener::Screener,
+    pub(crate) market_scan: crate::market_scan::Scanner,
     pub seasonal: crate::seasonal::Seasonal,
     pub indices: crate::indices::Indices,
     /// The market overview's state (`overview.rs`).
@@ -261,6 +262,7 @@ impl App {
             alerts,
             editor: Default::default(),
             screener: Default::default(),
+            market_scan: Default::default(),
             seasonal: Default::default(),
             indices,
             overview,
@@ -393,7 +395,7 @@ impl App {
                 // exchange, a stock elsewhere).
                 let crypto = matches!(
                     id.split(':').next(),
-                    Some("BINANCE" | "BYBIT" | "OKX" | "COINBASE" | "KRAKEN")
+                    Some("BINANCE" | "BYBIT" | "OKX" | "GATE" | "COINBASE" | "KRAKEN")
                 );
                 let s = opentern_core::starter_watchlist()
                     .into_iter()
@@ -1536,6 +1538,7 @@ impl App {
         phase(Phase::OtherCharts);
         self.poll_other_charts();
         self.poll_screener();
+        self.poll_market_scan();
         // An index whose weights are being built again (after an edit or
         // an upgrade) fetches its members' data even with its tab shut, so
         // its chart comes back.

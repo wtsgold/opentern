@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Add a Multi-timeframe scan panel below Agent on the right rail. Scan every
+  active spot pair on selected exchanges with a user's Pine indicator and inputs;
+  require the selected signal on every selected interval's latest closed candle.
+  Show progress, per-pair check times, incomplete coverage and failed evaluations,
+  with cancellation, optional repeat scans and chart links for matching pairs.
+- Add Gate spot search, historical candles, live candles and order-book data.
+  Accept Gate.io and OKEx search aliases, and align resampled crypto intervals
+  to UTC midnight even when downloaded history starts partway through a day.
 - Honor Pine `alert()` frequencies for live and background alerts. Changing a
   signal's price no longer repeats once-per-bar messages; close-only calls wait
   for bar close, and the alert dialog's frequency also limits script events.

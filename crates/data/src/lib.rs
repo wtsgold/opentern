@@ -17,6 +17,7 @@ pub mod feeds;
 pub mod fundamentals;
 #[cfg(test)]
 mod fuzz;
+pub mod gate;
 pub mod hub;
 pub mod ibkr;
 pub mod kraken;

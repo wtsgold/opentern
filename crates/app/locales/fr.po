@@ -97,6 +97,9 @@ msgstr "1 symbole"
 msgid "1 week"
 msgstr "1 semaine"
 
+msgid "15 minutes"
+msgstr "15 minutes"
+
 msgid "1M return"
 msgstr "Rendement 1M"
 
@@ -120,6 +123,9 @@ msgstr "Volume 24 h"
 
 msgid "3M return"
 msgstr "Rendement 3M"
+
+msgid "5 minutes"
+msgstr "5 minutes"
 
 msgid "5-hour limit"
 msgstr "Limite de 5 heures"
@@ -263,6 +269,9 @@ msgstr "Ajouter un filtre"
 
 msgid "Add section"
 msgstr "Ajouter une section"
+
+msgid "Add this indicator to the current chart to use its inputs, or choose default inputs."
+msgstr "Ajoutez cet indicateur au graphique actif pour utiliser ses paramètres ou choisissez les valeurs par défaut."
 
 msgid "Add to chart"
 msgstr "Ajouter au graphique"
@@ -502,6 +511,9 @@ msgstr "Extension Fib auto"
 
 msgid "Auto Fib Retracement"
 msgstr "Retracement Fib auto"
+
+msgid "Auto refresh"
+msgstr "Actualisation automatique"
 
 msgid "Average"
 msgstr "Moyenne"
@@ -1207,6 +1219,9 @@ msgstr "Impossible d'ouvrir le presse-papiers : {e}"
 msgid "Couldn't paste it: {e}"
 msgstr "Collage impossible : {e}"
 
+msgid "Couldn't prepare the indicator."
+msgstr "Impossible de préparer l’indicateur."
+
 #, message
 msgid "Couldn't reach Yahoo."
 msgstr "Yahoo est injoignable."
@@ -1321,8 +1336,8 @@ msgstr "Croise à la hausse"
 msgid "Crypto"
 msgstr "Crypto"
 
-msgid "Crypto (Binance, Bybit, OKX, Coinbase, Kraken) and Yahoo need nothing. Add a key to use a source that needs an account. Keys stay in your system keychain."
-msgstr "La crypto (Binance, Bybit, OKX, Coinbase, Kraken) et Yahoo ne demandent rien. Ajoutez une clé pour utiliser une source qui exige un compte. Les clés restent dans le trousseau du système."
+msgid "Crypto (Binance, Gate, Bybit, OKX, Coinbase, Kraken) and Yahoo need nothing. Add a key to use a source that needs an account. Keys stay in your system keychain."
+msgstr "Crypto (Binance, Gate, Bybit, OKX, Coinbase, Kraken) et Yahoo ne demandent aucune clé. Ajoutez une clé pour les sources avec compte. Les clés restent dans le trousseau du système."
 
 msgid "Crypto majors"
 msgstr "Principales cryptos"
@@ -1777,6 +1792,9 @@ msgstr "Tous les indices (Échap)"
 msgid "Every result has its price and day change. Star one into your watchlist, and find coins by name (\"bitcoin\") even with a typo."
 msgstr "Chaque résultat affiche son prix et sa variation du jour. Ajoutez-en un à votre liste avec l'étoile, et trouvez les cryptos par nom (« bitcoin »), même avec une faute de frappe."
 
+msgid "Every selected timeframe must match on its latest closed candle."
+msgstr "Chaque unité de temps sélectionnée doit correspondre sur sa dernière bougie clôturée."
+
 msgid "Every stock starts with the same weight."
 msgstr "Chaque action commence avec le même poids."
 
@@ -1852,6 +1870,9 @@ msgstr "Facteur"
 
 msgid "Failed"
 msgstr ""
+
+msgid "Failed pairs: {n}"
+msgstr "Paires en échec : {n}"
 
 msgid "Family Day"
 msgstr "Family Day"
@@ -2018,6 +2039,34 @@ msgstr ""
 msgid "Gann and Fibonacci tools"
 msgstr "Outils de Gann et Fibonacci"
 
+#, message
+msgid "Gate has no {0} bars"
+msgstr "Gate ne propose pas de bougies {0}"
+
+#, message
+msgid "Gate perpetuals are not supported."
+msgstr "Les contrats perpétuels Gate ne sont pas pris en charge."
+
+#, message
+msgid "Gate: candle has no valid base volume or OHLC data."
+msgstr "Gate : volume de base ou données OHLC invalides."
+
+#, message
+msgid "Gate: invalid currency pair."
+msgstr "Gate : paire de devises invalide."
+
+#, message
+msgid "Gate: unexpected candle reply."
+msgstr "Gate : réponse de bougies inattendue."
+
+#, message
+msgid "Gate: unexpected instrument reply."
+msgstr "Gate : réponse d’instruments inattendue."
+
+#, message
+msgid "Gate: unknown currency pair."
+msgstr "Gate : paire de devises inconnue."
+
 msgid "Gateway URL"
 msgstr "URL de la passerelle"
 
@@ -2122,6 +2171,12 @@ msgstr "Volatilité historique"
 
 msgid "History"
 msgstr "Historique"
+
+msgid "History bars"
+msgstr "Bougies historiques"
+
+msgid "History bars: {n}"
+msgstr "Bougies historiques : {n}"
 
 msgid "History {0}"
 msgstr "Historique {0}"
@@ -2230,6 +2285,9 @@ msgstr "P&L dans l'échantillon"
 msgid "In-sample bars"
 msgstr "Barres dans l'échantillon"
 
+msgid "Incomplete market coverage"
+msgstr "Couverture du marché incomplète"
+
 msgid "Increment"
 msgstr "Incrément"
 
@@ -2247,6 +2305,9 @@ msgstr "Marchés indiens"
 
 msgid "Indian large caps"
 msgstr "Grandes valeurs indiennes"
+
+msgid "Indicator"
+msgstr "Indicateur"
 
 msgid "Indicator inputs"
 msgstr "Paramètres des indicateurs"
@@ -2427,6 +2488,9 @@ msgstr "Plus grosse transaction gagnante, % du profit brut"
 msgid "Last"
 msgstr "Dernier"
 
+msgid "Last checked: {time}"
+msgstr "Dernière vérification : {time}"
+
 #, message
 msgid "Last rebalanced {0}."
 msgstr "Dernier rééquilibrage : {0}."
@@ -2556,6 +2620,9 @@ msgstr "Lig. {line}, Col. {col}      Espaces : {0}      UTF-8      {1}"
 #, message
 msgid "Loaded {0} of {1}…"
 msgstr "{0} sur {1} chargés…"
+
+msgid "Loading market list…"
+msgstr "Chargement des marchés…"
 
 msgid "Loading models"
 msgstr "Chargement des modèles"
@@ -2842,6 +2909,9 @@ msgstr "Martin Luther King Jr. Day"
 msgid "Mass Index"
 msgstr "Mass Index"
 
+msgid "Match the chart's history length for consistent stateful indicator results. More history takes longer."
+msgstr "Utilisez la même longueur d’historique que le graphique pour des résultats cohérents. Un historique plus long demande plus de temps."
+
 msgid "Max"
 msgstr "Maximal"
 
@@ -3051,6 +3121,9 @@ msgstr ""
 msgid "Muhurat trading"
 msgstr "Séance Muhurat"
 
+msgid "Multi-timeframe scan"
+msgstr "Analyse multi-unités de temps"
+
 msgid "Multiplier"
 msgstr "Multiplicateur"
 
@@ -3211,6 +3284,9 @@ msgstr "Aucun chat n'en parle."
 msgid "No chats yet"
 msgstr "Aucun chat"
 
+msgid "No closed candles are available."
+msgstr "Aucune bougie clôturée disponible."
+
 msgid "No closed trades yet."
 msgstr "Aucune transaction clôturée."
 
@@ -3224,6 +3300,10 @@ msgstr "Pas de fondamentaux pour ce marché."
 
 msgid "No daily history for this symbol."
 msgstr "Pas d'historique quotidien pour ce symbole."
+
+#, message
+msgid "No data for {text}."
+msgstr "Aucune donnée pour {text}."
 
 #, message
 msgid "No email password is saved in the keychain."
@@ -3259,6 +3339,9 @@ msgstr "Aucun résultat"
 
 msgid "No matching messages"
 msgstr ""
+
+msgid "No matching pairs"
+msgstr "Aucune paire correspondante"
 
 msgid "No monthly history"
 msgstr "Pas d'historique mensuel"
@@ -3848,6 +3931,9 @@ msgstr "Ligne de prix avant/après marché"
 msgid "Precision"
 msgstr "Précision"
 
+msgid "Preparing indicator…"
+msgstr "Préparation de l’indicateur…"
+
 msgid "Press Enter for {0}"
 msgstr "Appuyez sur Entrée pour {0}"
 
@@ -3958,6 +4044,9 @@ msgstr "Trimestre"
 
 msgid "Quarterly"
 msgstr "Trimestriel"
+
+msgid "Quote currency"
+msgstr "Devise de cotation"
 
 msgid "RCI"
 msgstr ""
@@ -4113,6 +4202,12 @@ msgstr "Relative Volatility Index"
 msgid "Release notes"
 msgstr "Notes de version"
 
+msgid "Reload"
+msgstr "Recharger"
+
+msgid "Reload the indicator after editing its file."
+msgstr "Rechargez l’indicateur après avoir modifié son fichier."
+
 #, message
 msgid "Reloaded {file}: it changed on disk."
 msgstr "{file} rechargé : il a changé sur le disque."
@@ -4224,6 +4319,9 @@ msgstr "Rétablir les réglages d'usine"
 
 msgid "Restore panel"
 msgstr "Restaurer le panneau"
+
+msgid "Results are snapshots at each pair's check time. Rescan to refresh them."
+msgstr "Les résultats reflètent l’instant de vérification de chaque paire. Relancez l’analyse pour les actualiser."
 
 msgid "Return"
 msgstr "Rendement"
@@ -4433,6 +4531,22 @@ msgstr "Échelles et lignes"
 msgid "Scales text"
 msgstr "Texte des échelles"
 
+msgid "Scan market"
+msgstr "Analyser le marché"
+
+msgid "Scan settings"
+msgstr "Paramètres d’analyse"
+
+msgid "Scan stopped."
+msgstr "Analyse arrêtée."
+
+#, message
+msgid "Scan {tf} failed: {e}"
+msgstr "Échec de l’analyse {tf} : {e}"
+
+msgid "Scanned {done}/{total} · {matches} matches"
+msgstr "Analysées : {done}/{total} · {matches} résultats"
+
 msgid "Screener"
 msgstr "Filtre de valeurs"
 
@@ -4502,11 +4616,29 @@ msgstr "Secondes"
 msgid "Secret key"
 msgstr "Clé secrète"
 
+msgid "Select a Pine indicator from your indicators folder."
+msgstr "Sélectionnez un indicateur Pine dans votre dossier d’indicateurs."
+
+msgid "Select a signal from this indicator."
+msgstr "Sélectionnez un signal de cet indicateur."
+
+msgid "Select a supported exchange."
+msgstr "Sélectionnez une plateforme prise en charge."
+
 msgid "Select all"
 msgstr "Tout sélectionner"
 
+msgid "Select an indicator, not a strategy or library."
+msgstr "Sélectionnez un indicateur, pas une stratégie ni une bibliothèque."
+
+msgid "Select at least one timeframe."
+msgstr "Sélectionnez au moins une unité de temps."
+
 msgid "Select bar"
 msgstr "Choisir une barre"
+
+msgid "Select indicator"
+msgstr "Choisir un indicateur"
 
 msgid "Select layout"
 msgstr "Choisir une disposition"
@@ -4564,6 +4696,9 @@ msgstr "Profil de volume par séance"
 
 msgid "Settings"
 msgstr "Paramètres"
+
+msgid "Settings changed. Run the scan again."
+msgstr "Les paramètres ont changé. Relancez l’analyse."
 
 msgid "Settings → Export and import → Import → Receive"
 msgstr "Paramètres → Exporter et importer → Importer → Recevoir"
@@ -4789,6 +4924,9 @@ msgstr "Division ou bonus"
 msgid "Sports Day"
 msgstr "Jour du sport"
 
+msgid "Spot"
+msgstr "Comptant"
+
 msgid "Spring Bank Holiday"
 msgstr "Spring Bank Holiday"
 
@@ -4892,6 +5030,9 @@ msgstr "Stop loss"
 msgid "Stop price"
 msgstr "Prix stop"
 
+msgid "Stop scan"
+msgstr "Arrêter l’analyse"
+
 msgid "Stop using as default"
 msgstr "Ne plus utiliser par défaut"
 
@@ -4903,6 +5044,9 @@ msgstr "Arrêtée"
 
 msgid "Stopped."
 msgstr "Arrêté."
+
+msgid "Stopping scan…"
+msgstr "Arrêt de l’analyse…"
 
 msgid "Stop|order"
 msgstr "Stop"
@@ -5212,8 +5356,17 @@ msgstr ""
 msgid "The gateway URL should look like https://localhost:5000"
 msgstr "L'URL de la passerelle doit ressembler à https://localhost:5000"
 
+msgid "The indicator changed. Restart the scan to use the new version."
+msgstr "L’indicateur a changé. Relancez l’analyse pour utiliser la nouvelle version."
+
+msgid "The indicator's external data requests could not be resolved."
+msgstr "Impossible de résoudre les demandes de données externes de l’indicateur."
+
 msgid "The install command tries again when a connection drops, and downloads somewhere else when the temporary folder is full."
 msgstr "La commande d'installation réessaie quand la connexion se coupe et télécharge ailleurs quand le dossier temporaire est plein."
+
+msgid "The latest closed candle is missing or stale."
+msgstr "La dernière bougie clôturée est absente ou obsolète."
 
 #, message
 msgid "The operating system could not show the notification. Check notification permissions."
@@ -5235,6 +5388,9 @@ msgstr ""
 
 msgid "The same, and it also starts when you log in to your computer, so alerts keep working after a restart."
 msgstr "Pareil, et il démarre aussi à l'ouverture de votre session, pour que les alertes continuent après un redémarrage."
+
+msgid "The scan stopped after an indicator error."
+msgstr "L’analyse s’est arrêtée suite à une erreur de l’indicateur."
 
 msgid "The script crashed."
 msgstr "Le script a planté."
@@ -5327,6 +5483,9 @@ msgstr "Ce fichier contient {0} scripts Python"
 msgid "This file was made by a newer version of Opentern. Update Opentern to import it."
 msgstr "Ce fichier vient d'une version plus récente d'Opentern. Mettez Opentern à jour pour l'importer."
 
+msgid "This indicator needs an alertcondition() for the signal to scan."
+msgstr "L’indicateur doit définir le signal à analyser avec alertcondition()."
+
 msgid "This is a library: import it from another script."
 msgstr "C'est une bibliothèque : importez-la depuis un autre script."
 
@@ -5364,6 +5523,9 @@ msgstr "Prix moyen pondéré par le temps"
 
 msgid "Timeframe"
 msgstr "Unité de temps"
+
+msgid "Timeframes"
+msgstr "Unités de temps"
 
 msgid "Timezone"
 msgstr "Fuseau horaire"
@@ -5625,6 +5787,9 @@ msgstr "Surligneur de tendance haussière"
 msgid "Use Exponential MA"
 msgstr "Utiliser la moyenne exponentielle"
 
+msgid "Use current chart inputs"
+msgstr "Utiliser les paramètres du graphique actif"
+
 msgid "Use for new charts"
 msgstr "Utiliser pour les nouveaux graphiques"
 
@@ -5654,6 +5819,9 @@ msgstr "A utilisé les indices"
 
 msgid "Used the screener"
 msgstr "A utilisé le filtre de valeurs"
+
+msgid "Uses the selected indicator's inputs from the active chart. Otherwise uses its default inputs."
+msgstr "Utilise les paramètres de l’indicateur choisi sur le graphique actif, sinon ses valeurs par défaut."
 
 #, message
 msgid "Using {0}."

@@ -3,6 +3,13 @@
 Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current: update it in the same commit as the code.
 
 ## Phase 5 (done): scripting + Python
+`Env::dynamic_symbol` and `Script::with_symbol_env` allow the market scanner to
+compile once and bind each symbol's metadata/feeds without leaking a new static
+study metadata record for every pair. Dynamic `syminfo` follows the bound symbol;
+literal external symbols remain fixed. Ordinary chart compilation keeps its
+existing same-symbol request specialization. Closed-candle scans use `PineStudy::run`
+on closed-only history: `Instance` intentionally treats its last candle as forming.
+
 - Indicators → My indicators lists existing script files recursively and toggles
   them on the active chart; its folder picker shares `scripts_dir` with Settings
   and the editor. The library refreshes once a second, including outside edits.

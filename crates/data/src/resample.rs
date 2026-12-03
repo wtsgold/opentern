@@ -70,6 +70,16 @@ pub(crate) fn calendar_bucket(t: i64, tf: Timeframe) -> i64 {
 /// Resamples `base` (oldest first) into `tf`. `tz` is the exchange
 /// timezone, used for the start of each intraday day.
 pub fn resample(base: &[Bar], tf: Timeframe, tz: &TimeZone) -> Vec<Bar> {
+    resample_with_anchor(base, tf, tz, false)
+}
+
+/// Round-the-clock markets use the UTC day grid even when downloaded
+/// history starts partway through a day.
+pub fn resample_crypto(base: &[Bar], tf: Timeframe) -> Vec<Bar> {
+    resample_with_anchor(base, tf, &TimeZone::UTC, true)
+}
+
+fn resample_with_anchor(base: &[Bar], tf: Timeframe, tz: &TimeZone, midnight: bool) -> Vec<Bar> {
     let mut out: Vec<Bar> = Vec::new();
     let len = tf.millis();
     let mut day = i64::MIN;
@@ -79,7 +89,7 @@ pub fn resample(base: &[Bar], tf: Timeframe, tz: &TimeZone) -> Vec<Bar> {
             let d = local_day(b.time, tz);
             if d != day {
                 day = d;
-                anchor = b.time;
+                anchor = if midnight { b.time.div_euclid(DAY) * DAY } else { b.time };
             }
             let len = len.unwrap_or(60_000);
             anchor + (b.time - anchor).div_euclid(len) * len
@@ -127,6 +137,7 @@ pub fn choose_base(tf: Timeframe, natives: &[Timeframe]) -> Option<Timeframe> {
     }
     let fits = |b: &Timeframe| match (tf.unit, b.unit) {
         (Unit::Month, Unit::Month) => tf.count.is_multiple_of(b.count),
+        (Unit::Month, Unit::Day) => b.count == 1,
         (Unit::Month, _) => false,
         (Unit::Week, Unit::Week) => tf.count.is_multiple_of(b.count),
         (Unit::Week | Unit::Day, Unit::Day) => {
@@ -154,6 +165,31 @@ pub fn to_utc_midnight(t: i64, tz: &TimeZone) -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn crypto_partial_history_keeps_three_minute_utc_boundaries() {
+        let bars: Vec<Bar> = (7..16)
+            .map(|m| Bar {
+                time: m * 60_000,
+                open: m as f64,
+                high: m as f64 + 1.0,
+                low: m as f64 - 1.0,
+                close: m as f64 + 0.5,
+                volume: 1.0,
+            })
+            .collect();
+        let tf = Timeframe::parse("3m").unwrap();
+        let out = resample_crypto(&bars, tf);
+        assert_eq!(
+            out.iter().map(|b| b.time / 60_000).collect::<Vec<_>>(),
+            vec![6, 9, 12, 15]
+        );
+        assert_eq!(out[1].volume, 3.0);
+        assert_eq!(out[1].open, 9.0);
+        assert_eq!(out[1].close, 11.5);
+        // Appending a streamed minute uses the same full-history grid.
+        assert_eq!(resample_crypto(&bars[3..], tf).last(), out.last());
+    }
 
     fn bar(time: i64, o: f64, h: f64, l: f64, c: f64, v: f64) -> Bar {
         Bar {
@@ -286,5 +322,7 @@ mod tests {
         assert_eq!(choose_base(tf("2W"), &natives), Some(tf("1W")));
         assert_eq!(choose_base(tf("3M"), &natives), Some(tf("1M")));
         assert_eq!(choose_base(tf("4h"), &natives), Some(tf("4h")));
+        assert_eq!(choose_base(tf("1M"), &[tf("1m"), tf("1D")]), Some(tf("1D")));
+        assert_eq!(choose_base(tf("1M"), &[tf("2D")]), None);
     }
 }

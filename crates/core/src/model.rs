@@ -149,7 +149,10 @@ fn utc() -> String {
 impl Symbol {
     /// A symbol known only by its id, until its details load.
     pub fn bare(id: &str) -> Symbol {
-        let crypto = id.starts_with("BINANCE:");
+        let crypto = matches!(
+            id.split(':').next(),
+            Some("BINANCE" | "BYBIT" | "OKX" | "GATE" | "COINBASE" | "KRAKEN")
+        );
         Symbol {
             id: id.to_string(),
             description: String::new(),

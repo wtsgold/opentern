@@ -48,6 +48,7 @@ export function adaptSource(path, source) {
   if (path === 'src/services/clerk.ts') {
     replace('return import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;', 'return undefined; // Local fork has no hosted account workflow.');
   }
+  if(path==='src/services/tab-focus.ts')replace('return hasTabFocusForAccount();','void hasTabFocusForAccount; return true; // Local personal filters only; no hosted team/data entitlement.');
   if (path === 'src/App.ts') {
     replace('showProBanner(this.state.container);', 'void showProBanner; // No subscription promotion in the local dashboard.');
   }
@@ -124,4 +125,4 @@ export async function buildLocalDashboard(root) {
   } finally { process.chdir(previousCwd);if(owned(staging)&&existsSync(staging))rmSync(staging,{recursive:true,force:true}); }
 }
 
-export const ADAPTED_PATHS=['src/main.ts','src/config/map-layer-definitions.ts','src/services/clerk.ts','src/App.ts','src/config/panels.ts','src/components/Map.ts','src/app/panel-layout.ts','src/components/NewsPanel.ts','vite.config.ts'];
+export const ADAPTED_PATHS=['src/main.ts','src/config/map-layer-definitions.ts','src/services/clerk.ts','src/services/tab-focus.ts','src/App.ts','src/config/panels.ts','src/components/Map.ts','src/app/panel-layout.ts','src/components/NewsPanel.ts','vite.config.ts'];

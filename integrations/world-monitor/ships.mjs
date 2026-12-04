@@ -7,14 +7,15 @@ export function distanceMeters(a,b){
 }
 const stamp=value=>typeof value==='number'?(value<1e12?value*1000:value):Date.parse(value);
 export function createDwellTracker({now=Date.now}={}){
-  let enabled=false,minMinutes=30,radiusM=250,startedAt=null;
+  let enabled=false,minMinutes=30,radiusM=250,startedAt=null,source='iran';
   const tracks=new Map();
   function configure(config){
     if(typeof config?.enabled!=='boolean')throw Object.assign(new Error('Invalid ship settings'),{status:400});
     const minutes=Number(config.minMinutes ?? minMinutes),radius=Number(config.radiusM ?? radiusM);
+    const nextSource=config.source??source;if(!['iran','baltic'].includes(nextSource))throw Object.assign(new Error('Invalid AIS source'),{status:400});
     if(!Number.isFinite(minutes)||minutes<5||minutes>1440||!Number.isFinite(radius)||radius<50||radius>2000)throw Object.assign(new Error('Invalid ship settings'),{status:400});
-    if(minutes!==minMinutes||radius!==radiusM||enabled!==config.enabled){tracks.clear();startedAt=config.enabled?new Date(now()).toISOString():null;}
-    enabled=config.enabled;minMinutes=minutes;radiusM=radius;
+    if(minutes!==minMinutes||radius!==radiusM||enabled!==config.enabled||nextSource!==source){tracks.clear();startedAt=config.enabled?new Date(now()).toISOString():null;}
+    enabled=config.enabled;minMinutes=minutes;radiusM=radius;source=nextSource;
   }
   function observe(reports){
     if(!enabled)return;
@@ -33,7 +34,8 @@ export function createDwellTracker({now=Date.now}={}){
   function snapshot(){
     const fresh=[...tracks.values()].filter(ship=>now()-ship.lastAt<=10*MINUTE);
     const stationary=fresh.filter(ship=>ship.slow&&ship.samples>=3&&ship.lastAt-ship.firstAt>=minMinutes*MINUTE).map(({anchor,slow,...ship})=>({...ship,dwellMinutes:Math.floor((ship.lastAt-ship.firstAt)/MINUTE),firstObservedAt:new Date(ship.firstAt).toISOString(),lastObservedAt:new Date(ship.lastAt).toISOString()}));
-    return {enabled,minMinutes,radiusM,startedAt,maxGapMinutes:10,observed:fresh.length,stationaryCount:fresh.length?stationary.length:null,stationary,waiting:fresh.filter(s=>s.slow && s.lastAt-s.firstAt<minMinutes*MINUTE).length,scope:'Observed AIS positions in the configured regions; not a global vessel census',fetchedAt:new Date(now()).toISOString()};
+    const reported=fresh.filter(s=>s.slow&&[1,5].includes(s.navStatus)).map(({anchor,slow,...s})=>({...s,kind:'reported',dwellMinutes:null,lastObservedAt:new Date(s.lastAt).toISOString()}));
+    return {enabled,source,minMinutes,radiusM,startedAt,maxGapMinutes:10,observed:fresh.length,stationaryCount:fresh.length?stationary.length:null,stationary,reported,reportedCount:fresh.length?reported.length:null,waiting:fresh.filter(s=>s.slow && s.lastAt-s.firstAt<minMinutes*MINUTE).length,scope:'Observed AIS positions in the selected region; not a global vessel census',fetchedAt:new Date(now()).toISOString()};
   }
   return {configure,observe,snapshot};
 }

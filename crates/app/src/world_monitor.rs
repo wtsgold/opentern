@@ -1,8 +1,8 @@
-//! An independent, locally hosted World Monitor dashboard in a native child
+//! Independent, locally hosted dashboards in separate native child
 //! webview. There is no privileged bridge from web content into Opentern.
 use crate::{
     app::App,
-    i18n::{msg, nt, tr, trm},
+    i18n::{msg, nt, tr, trf, trm},
     shell::Widget,
     theme::Theme,
     widgets as w,
@@ -19,6 +19,43 @@ struct Installation {
     node: PathBuf,
     root: PathBuf,
     server: PathBuf,
+    #[serde(default = "default_entry_marker")]
+    entry_marker: PathBuf,
+}
+fn default_entry_marker() -> PathBuf {
+    "dist/dashboard.html".into()
+}
+
+#[derive(Clone, Copy)]
+pub(crate) enum Dashboard {
+    WorldMonitor,
+    Osiris,
+}
+impl Dashboard {
+    fn widget(self) -> Widget {
+        match self {
+            Self::WorldMonitor => Widget::WorldMonitor,
+            Self::Osiris => Widget::Osiris,
+        }
+    }
+    fn folder(self) -> &'static str {
+        match self {
+            Self::WorldMonitor => "world-monitor",
+            Self::Osiris => "osiris",
+        }
+    }
+    fn key(self) -> &'static str {
+        match self {
+            Self::WorldMonitor => "world_monitor_folder",
+            Self::Osiris => "osiris_folder",
+        }
+    }
+    fn title(self) -> &'static str {
+        match self {
+            Self::WorldMonitor => "World Monitor",
+            Self::Osiris => "OSIRIS",
+        }
+    }
 }
 
 #[derive(Deserialize)]
@@ -56,7 +93,7 @@ fn start(dir: &Path, ctx: egui::Context) -> Result<Runtime, String> {
         serde_json::from_slice(&data).map_err(|_| nt!("The World Monitor installation is incomplete.").to_string())?;
     if install.schema != 1
         || !install.node.is_file()
-        || !install.root.join("dist/dashboard.html").is_file()
+        || !install.root.join(&install.entry_marker).is_file()
         || !install.server.is_file()
     {
         return Err(nt!("The World Monitor installation is incomplete.").into());
@@ -204,54 +241,82 @@ impl Monitor {
 }
 
 impl App {
-    fn world_monitor_folder(&self) -> PathBuf {
-        self.world_monitor
+    fn dashboard(&self, kind: Dashboard) -> &Monitor {
+        match kind {
+            Dashboard::WorldMonitor => &self.world_monitor,
+            Dashboard::Osiris => &self.osiris,
+        }
+    }
+    fn dashboard_mut(&mut self, kind: Dashboard) -> &mut Monitor {
+        match kind {
+            Dashboard::WorldMonitor => &mut self.world_monitor,
+            Dashboard::Osiris => &mut self.osiris,
+        }
+    }
+    fn dashboard_folder(&self, kind: Dashboard) -> PathBuf {
+        self.dashboard(kind)
             .folder
             .clone()
-            .unwrap_or_else(|| self.store.dir().join("integrations/world-monitor"))
+            .unwrap_or_else(|| self.store.dir().join("integrations").join(kind.folder()))
     }
     pub(crate) fn world_monitor_page(&mut self, ui: &mut egui::Ui, t: &Theme) {
-        if !self.world_monitor.loaded {
-            self.world_monitor.folder = self.store.value("world_monitor_folder").map(PathBuf::from);
-            self.world_monitor.loaded = true;
+        self.dashboard_page(ui, t, Dashboard::WorldMonitor);
+    }
+    pub(crate) fn dashboard_page(&mut self, ui: &mut egui::Ui, t: &Theme, kind: Dashboard) {
+        if !self.dashboard(kind).loaded {
+            let folder = self.store.value(kind.key()).map(PathBuf::from);
+            let m = self.dashboard_mut(kind);
+            m.folder = folder;
+            m.loaded = true;
         }
-        self.world_monitor.rect = Some(ui.available_rect_before_wrap());
+        self.dashboard_mut(kind).rect = Some(ui.available_rect_before_wrap());
         ui.vertical_centered(|ui| {
             ui.add_space(30.0);
-            if let Some(e) = &self.world_monitor.error {
-                ui.colored_label(t.neg, trm(e));
-                if w::secondary(ui, tr("Select World Monitor folder")).clicked()
+            if let Some(e) = &self.dashboard(kind).error {
+                ui.colored_label(
+                    t.neg,
+                    if matches!(kind, Dashboard::Osiris) {
+                        tr("The local dashboard could not start. Check its installation.").to_owned()
+                    } else {
+                        trm(e).to_string()
+                    },
+                );
+                if w::secondary(ui, &trf!("Select {name} folder", name = kind.title())).clicked()
                     && let Some(folder) = rfd::FileDialog::new().pick_folder()
                 {
-                    self.world_monitor.folder = Some(folder.clone());
-                    let _ = self.store.set_value("world_monitor_folder", &folder.to_string_lossy());
-                    self.world_monitor.reset();
+                    self.dashboard_mut(kind).folder = Some(folder.clone());
+                    let _ = self.store.set_value(kind.key(), &folder.to_string_lossy());
+                    self.dashboard_mut(kind).reset();
                 }
                 if w::secondary(ui, tr("Try again")).clicked() {
-                    self.world_monitor.reset();
+                    self.dashboard_mut(kind).reset();
                 }
-            } else if !self.world_monitor.shown {
+            } else if !self.dashboard(kind).shown {
                 ui.spinner();
-                ui.label(tr("Starting World Monitor…"));
+                ui.label(trf!("Starting {name}…", name = kind.title()));
             }
         });
     }
 
     pub(crate) fn sync_world_monitor(&mut self, frame: &eframe::Frame) {
-        let selected = self.layout.widget == Some(Widget::WorldMonitor);
+        self.sync_dashboard(frame, Dashboard::WorldMonitor);
+        self.sync_dashboard(frame, Dashboard::Osiris);
+    }
+    fn sync_dashboard(&mut self, frame: &eframe::Frame, kind: Dashboard) {
+        let selected = self.layout.widget == Some(kind.widget());
         if !selected {
             // Keep this session's page, map, scroll and data caches alive.
             // Monitor and its owned host are dropped when Opentern exits.
-            self.world_monitor.hide();
+            self.dashboard_mut(kind).hide();
             return;
         }
-        let dir = self.world_monitor_folder();
+        let dir = self.dashboard_folder(kind);
         let ctx = self.egui_ctx.clone();
         let blocked = self.modal.is_some() || self.settings.is_some() || egui::Popup::is_any_open(&ctx);
         let lang = crate::i18n::current().code();
         let lang = if lang == "zh-Hans" { "zh" } else { lang };
         let dark = self.t().dark;
-        let m = &mut self.world_monitor;
+        let m = self.dashboard_mut(kind);
         if m.runtime.is_none() && m.error.is_none() {
             match start(&dir, ctx.clone()) {
                 Ok(r) => m.runtime = Some(r),
@@ -390,6 +455,10 @@ fn rail_hint_script(hint: Option<(&str, f32)>) -> String {
 #[cfg(windows)]
 #[allow(deprecated)]
 pub fn verify_native(folder: &Path, report: &Path) -> Result<(), String> {
+    let osiris = std::fs::read(folder.join("runtime.json"))
+        .ok()
+        .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
+        .is_some_and(|v| v["application"] == "osiris");
     use winit::{
         application::ApplicationHandler,
         event::WindowEvent,
@@ -437,7 +506,15 @@ pub fn verify_native(folder: &Path, report: &Path) -> Result<(), String> {
         if last.elapsed() > Duration::from_millis(500) {
             last = Instant::now();
             let tx = tx.clone();
-            view.evaluate_script_with_callback("({title:document.title,language:document.documentElement.lang,panels:document.querySelectorAll('#panelsGrid .panel[data-panel]').length,width:innerWidth,height:innerHeight,sourceLink:!!document.querySelector('#ot-source-notice a[download]'),languagePicker:!!document.querySelector('#ot-language'),sessionProbe:window.__openternSessionProbe===true,railHint:document.getElementById('ot-native-rail-hint')?.textContent})",move|s|{let _=tx.try_send(s);}).map_err(|e|e.to_string())?;
+            let probe = if osiris {
+                "({title:document.title,language:document.documentElement.lang,panels:document.querySelectorAll('.maplibregl-canvas').length,width:innerWidth,height:innerHeight,sourceLink:!!document.querySelector('#ot-osiris-source a'),languagePicker:false,sessionProbe:window.__openternSessionProbe===true,railHint:document.getElementById('ot-native-rail-hint')?.textContent})"
+            } else {
+                "({title:document.title,language:document.documentElement.lang,panels:document.querySelectorAll('#panelsGrid .panel[data-panel]').length,width:innerWidth,height:innerHeight,sourceLink:!!document.querySelector('#ot-source-notice a[download]'),languagePicker:!!document.querySelector('#ot-language'),sessionProbe:window.__openternSessionProbe===true,railHint:document.getElementById('ot-native-rail-hint')?.textContent})"
+            };
+            view.evaluate_script_with_callback(probe, move |s| {
+                let _ = tx.try_send(s);
+            })
+            .map_err(|e| e.to_string())?;
         }
         while let Ok(text) = rx.try_recv() {
             let parsed = serde_json::from_str::<serde_json::Value>(&text).ok();
@@ -449,12 +526,16 @@ pub fn verify_native(folder: &Path, report: &Path) -> Result<(), String> {
                 }
             });
             if let Some(value) = value.filter(|v| {
-                v["panels"].as_u64().unwrap_or(0) > 0 && v["title"].as_str().unwrap_or("").contains("World Monitor")
+                v["panels"].as_u64().unwrap_or(0) > 0
+                    && v["title"]
+                        .as_str()
+                        .unwrap_or("")
+                        .contains(if osiris { "OSIRIS" } else { "World Monitor" })
             }) {
                 if cycled {
                     if value["sessionProbe"] != true
                         || value["railHint"] != "Chart home"
-                        || value["languagePicker"] != true
+                        || !osiris && value["languagePicker"] != true
                         || value["sourceLink"] != true
                     {
                         continue;
@@ -486,6 +567,27 @@ pub fn verify_native(folder: &Path, report: &Path) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn independent_dashboard_panels_keep_their_own_state_and_chart_workspace() {
+        let mut d = crate::drive::Driver::new("independent-dashboard-layout");
+        let symbol = d.app.chart.symbol.id.clone();
+        let alerts = d.app.alerts.list.len();
+        d.app.layout.widget = Some(Widget::Osiris);
+        d.texts();
+        assert!(d.app.osiris.rect.is_some());
+        assert!(d.app.world_monitor.rect.is_none());
+        d.app.layout.widget = Some(Widget::WorldMonitor);
+        d.texts();
+        assert!(d.app.world_monitor.rect.is_some());
+        assert!(d.app.osiris.rect.is_none());
+        assert_eq!(d.app.chart.symbol.id, symbol);
+        assert_eq!(d.app.alerts.list.len(), alerts);
+        assert_ne!(Dashboard::Osiris.key(), Dashboard::WorldMonitor.key());
+        assert_ne!(
+            d.app.dashboard_folder(Dashboard::Osiris),
+            d.app.dashboard_folder(Dashboard::WorldMonitor)
+        );
+    }
     #[test]
     fn loopback_ready_record_rejects_remote_hosts_and_malformed_tokens() {
         let ready = |url: &str, token: String| Ready { url: url.into(), token };

@@ -36,7 +36,7 @@ if(!existsSync(node) || fileHash(process.execPath)!==fileHash(node)) copyFileSyn
 if(process.platform!=='win32') chmodSync(node,0o755);
 const nodeLicense=join(dirname(process.execPath),'LICENSE');
 if(existsSync(nodeLicense)) copyFileSync(nodeLicense,join(target,'NODE-LICENSE.txt'));
-const integrationFiles=['server.mjs','transport.mjs','translation.mjs','ais.mjs','addon.mjs','addon.css','local-build.mjs','ships.mjs','whales.mjs','social.mjs','voices.json','polymarket.mjs','ui.mjs','market-panels.mjs','map-ships.mjs','monitor-panel.ts','market-news.mjs','panel-titles.mjs','panel-titles.json'];
+const integrationFiles=['server.mjs','transport.mjs','translation.mjs','ais.mjs','addon.mjs','addon.css','local-build.mjs','ships.mjs','whales.mjs','social.mjs','voices.json','polymarket.mjs','ui.mjs','market-panels.mjs','map-ships.mjs','monitor-panel.ts','market-news.mjs','panel-titles.mjs','panel-titles.json','read-state.mjs','open-ais.mjs'];
 for(const file of integrationFiles) copyFileSync(join(repo,'integrations/world-monitor',file),join(target,file));
 copyFileSync(join(source,'LICENSE'),join(target,'LICENSE'));
 // The AGPL application and this local host's complete corresponding source

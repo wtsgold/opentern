@@ -3,6 +3,17 @@
 Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current: update it in the same commit as the code.
 
 ## Phase 4 (done): drawings, layouts, watchlists
+- **Independent dashboards:** World Monitor and OSIRIS share the native webview
+  lifecycle, with separate installation folders, contexts and owned hosts. Both
+  reclaim the full workspace and retain state on switching. The optional manifest
+  `entry_marker` defaults to World Monitor's HTML; OSIRIS uses `.next/BUILD_ID`.
+  Both mirror rail hints above web content. The hidden-window verifier accepts
+  either application's real DOM, tests visibility/resize and preserves a page probe.
+- **Global finance filter and local Focus:** market selection sits between the
+  search header and the whole right information area, outside cards. It filters
+  every news feed and local statement/prediction records. The local country,
+  neighbours and date editor narrows existing data without hosted account gates.
+  Panels that do not support the geographic scope retain their scope notices.
 - **Dashboard information panels:** Finance is the first view each session.
   Market news leads its initial layout and offers market filters without losing
   the original feed. The three local monitoring panels use normal upstream Panel

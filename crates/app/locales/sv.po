@@ -6638,3 +6638,15 @@ msgstr "{w} fönster × {p} körningar på diagrammets {n} staplar."
 
 msgid "{w}px"
 msgstr ""
+
+msgid "Select {name} folder"
+msgstr "Välj mapp för {name}"
+
+msgid "Starting {name}…"
+msgstr "Startar {name}…"
+
+msgid "The local dashboard could not start. Check its installation."
+msgstr "Den lokala panelen kunde inte startas. Kontrollera installationen."
+
+msgid "OSIRIS"
+msgstr "OSIRIS"

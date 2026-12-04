@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import {t,node,button,number,date,money,link,request,field,metric,textRecord} from '/opentern-ui.mjs';
+import {t,node,button,number,date,money,link,request,field,metric,textRecord,icon} from '/opentern-ui.mjs';
+import {createReadState} from '/opentern-read-state.mjs';
+import {newsMarkets} from '/opentern-news-filter.mjs';
 const controllers=new WeakMap();
 const note=(parent,key)=>parent.append(node('p',t(key),'ot-note'));
 function stateLine(parent,status){parent.append(node('p',t(status),'ot-source-status'));}
@@ -7,8 +9,17 @@ function makeController(body,key){
   const toolbar=node('div',undefined,'ot-monitor-toolbar'),status=node('div'),content=node('div',undefined,'ot-monitor-records');
   const settings=node('details',undefined,'ot-monitor-settings');settings.append(node('summary',t('settings')));
   body.append(toolbar,settings,status,content);
-  let busy=false,data,visible=true,limit=20;
-  const update=async()=>{if(busy)return;busy=true;try{data=await request(key);status.replaceChildren();render(data);}catch{status.replaceChildren(node('p',t('unavailable'),'ot-note'));}finally{busy=false;}};
+  let busy=false,data,limit=20,signature='';
+  const panel=body.closest('.panel'),header=panel?.querySelector('.panel-header-left');header?.prepend(icon(key));
+  const badge=node('span',undefined,'panel-new-badge ot-unread-badge');badge.hidden=true;header?.append(badge);
+  let saved=[];try{saved=JSON.parse(localStorage.getItem('ot-read-'+key)||'[]');}catch{}const reads=createReadState(Array.isArray(saved)?saved:[]);
+  const currentIds=()=>[...new Set([...(data?.rows||[]),...(data?.media||[])].map(r=>String(r.id)))];
+  function countUnread(){const n=reads.count(currentIds());badge.hidden=!n;badge.textContent=number(n)+' '+t('new');panel?.classList.toggle('has-new',n>0);}
+  function mark(card){const id=card.dataset.eventId;reads.mark(id);card.classList.remove('ot-unread');card.querySelector('.ot-item-new')?.remove();try{localStorage.setItem('ot-read-'+key,JSON.stringify(reads.snapshot()));}catch{}countUnread();}
+  const readObserver=new IntersectionObserver(entries=>{for(const {target,isIntersecting,intersectionRatio} of entries){target.dataset.readVisible=String(isIntersecting&&intersectionRatio>=.5);if(isIntersecting&&intersectionRatio>=.5)setTimeout(()=>{if(target.isConnected&&target.dataset.readVisible==='true'&&!document.hidden)mark(target);},1200);}},{threshold:[0,.5]});
+  function decorate(){readObserver.disconnect();for(const card of content.querySelectorAll('[data-event-id]'))if(!reads.has(card.dataset.eventId)){card.classList.add('ot-unread');card.prepend(node('span',t('new'),'ot-item-new'));card.addEventListener('click',()=>mark(card),{once:true});readObserver.observe(card);}countUnread();}
+  const automatic=node('span',t('autoRefresh'),'ot-auto-refresh');toolbar.append(automatic);
+  const update=async()=>{if(busy)return;busy=true;try{data=await request(key);const next=JSON.stringify(data,(k,v)=>['fetchedAt','nextReadAt'].includes(k)?undefined:v);if(next!==signature){signature=next;render(data);}automatic.title=t('time')+': '+date(new Date().toISOString());automatic.classList.remove('ot-refresh-error');}catch{status.replaceChildren(node('p',t('unavailable'),'ot-note'));automatic.classList.add('ot-refresh-error');}finally{busy=false;}};
   toolbar.append(button('refresh',update));
   let render=()=>{};
   if(key==='whales'){
@@ -22,6 +33,7 @@ function makeController(body,key){
     toolbar.prepend(button('start',async()=>{try{await request(key,{enabled:true});await update();}catch{status.replaceChildren(node('p',t('requestFailed')));}}),button('stop',async()=>{await request(key,{enabled:false});await update();}));
     render=value=>{
       content.replaceChildren();status.replaceChildren();stateLine(status,(value.enabled?'connected':'off'));note(content,'whaleNote');
+      panel?.classList.toggle('ot-market-empty',!['all','crypto'].includes(window.openternNewsMarket||'all'));
       metric(content,'records',number(value.rows.length));metric(content,'source','BTC: '+t(value.btcStatus)+' · Whale Alert: '+t(value.paidStatus));
       for(const coverage of value.coverage ?? [])content.append(node('small',`${coverage.symbol}: ${coverage.available?`${t('partial')} · ${number(coverage.observed)} · ${date(coverage.oldestAt)} – ${date(coverage.newestAt)}`:t('unavailable')}`,'ot-coverage'));
       const totals=node('details');totals.append(node('summary',t('flowTotals')));
@@ -60,7 +72,7 @@ function makeController(body,key){
       content.append(node('small',t('time')+': '+date(value.lastRead),'ot-coverage'));
       const ranking=node('details');ranking.append(node('summary',`${t('rank')}: ${value.registry.asOf} · 20`),link(t('source'),value.registry.rankingSource),node('p',t('rankingNote'),'ot-note'));if(value.registry.rankingRetrievedAt)metric(ranking,'rankingRead',date(value.registry.rankingRetrievedAt));if(value.registry.rankingStale)note(ranking,'stale');
       for(const company of value.registry.companies){const row=node('p');row.append(node('span',`${company.rank}. ${company.company} · ${company.ceo} · ${t(company.kind==='unconfirmed'?'unconfirmed_account':company.kind)}`),link(' ↗',company.source));ranking.append(row);}content.append(ranking);
-      const selected=rows=>rows.filter(r=>(group.value==='all'||r.group===group.value)&&(!check.checked||r.relevant));
+      const selected=rows=>rows.filter(r=>(group.value==='all'||r.group===group.value)&&(!check.checked||r.relevant)&&(!window.openternNewsMarket||window.openternNewsMarket==='all'||newsMarkets({title:r.text}).includes(window.openternNewsMarket)));
       function records(rows,secondHand=false){
         for(const row of selected(rows).slice(0,limit)){
           const card=node('article',undefined,'ot-card ot-voice-record');card.dataset.eventId=row.id;card.append(node('strong',row.name+(row.handle?' @'+row.handle:'')));
@@ -81,7 +93,7 @@ function makeController(body,key){
     render=value=>{
       content.replaceChildren();status.replaceChildren();if(!value.available){note(content,'unavailable');return;}if(value.stale)note(status,'stale');if(value.partial)note(status,'partial');if(value.watch)watched=new Set(value.watch);note(content,'predictionsNote');
       content.append(node('small',t('time')+': '+date(value.fetchedAt)+' · '+value.rows.length+' / 50','ot-coverage'));
-      let rows=value.rows;if(group.value==='watched')rows=rows.filter(r=>watched.has(r.id));if(group.value==='finance')rows=rows.filter(r=>/econom|politic|business|finance|crypto|world|geopolit|tech/i.test(r.tags.join(' ')) || /fed|bitcoin|ethereum|oil|inflation|rate|election|president|trump|china|war/i.test(r.title));
+      let rows=value.rows;if(group.value==='watched')rows=rows.filter(r=>watched.has(r.id));if(group.value==='finance')rows=rows.filter(r=>/econom|politic|business|finance|crypto|world|geopolit|tech/i.test(r.tags.join(' ')) || /fed|bitcoin|ethereum|oil|inflation|rate|election|president|trump|china|war/i.test(r.title));if(window.openternNewsMarket&&window.openternNewsMarket!=='all')rows=rows.filter(r=>newsMarkets({title:r.title+' '+r.markets.map(m=>m.question).join(' ')}).includes(window.openternNewsMarket));
       for(const event of rows.slice(0,limit)){
         const card=node('article',undefined,'ot-card ot-prediction-record');card.dataset.eventId=event.id;const title=textRecord(card,event.title);title.append(link(t('original'),event.url));
         card.append(button(watched.has(event.id)?'unwatch':'watch',async()=>{const next=new Set(watched);if(next.has(event.id))next.delete(event.id);else next.add(event.id);try{await request(key,{watch:[...next]});watched=next;localStorage.setItem('ot-prediction-watch',JSON.stringify([...watched]));await update();}catch{status.replaceChildren(node('p',t('requestFailed')));}}));
@@ -93,8 +105,10 @@ function makeController(body,key){
       if(!rows.length)note(content,'none');if(rows.length>limit)content.append(button('more',()=>{limit+=20;render(value);}));
     };
   }
-  const observer=new IntersectionObserver(entries=>{visible=entries[0]?.isIntersecting??false;if(visible)update();},{rootMargin:'80px'});observer.observe(body);
-  const interval=setInterval(()=>{if(visible&&!document.hidden&&body.isConnected)update();if(!body.isConnected){clearInterval(interval);observer.disconnect();}},30_000);
+  const renderContent=render;render=value=>{renderContent(value);decorate();};
+  const marketChange=()=>data&&render(data);window.addEventListener('opentern:news-market-change',marketChange);
+  const visible=()=>{if(!document.hidden)update();};document.addEventListener('visibilitychange',visible);update();
+  const interval=setInterval(()=>{if(!document.hidden&&body.isConnected)update();if(!body.isConnected){clearInterval(interval);readObserver.disconnect();document.removeEventListener('visibilitychange',visible);window.removeEventListener('opentern:news-market-change',marketChange);}},30_000);
   return {update};
 }
 function install(){for(const body of document.querySelectorAll('[data-ot-monitor]'))if(!controllers.has(body)){controllers.set(body,makeController(body,body.dataset.otMonitor.replace('local-','')));}}

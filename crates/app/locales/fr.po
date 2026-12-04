@@ -6638,3 +6638,15 @@ msgstr "{w} fenêtres × {p} essais sur les {n} barres du graphique."
 
 msgid "{w}px"
 msgstr ""
+
+msgid "Select {name} folder"
+msgstr "Sélectionner le dossier {name}"
+
+msgid "Starting {name}…"
+msgstr "Démarrage de {name}…"
+
+msgid "The local dashboard could not start. Check its installation."
+msgstr "Impossible de démarrer le tableau de bord local. Vérifiez son installation."
+
+msgid "OSIRIS"
+msgstr "OSIRIS"

@@ -15,6 +15,7 @@ import { createDwellTracker } from './ships.mjs';
 import { createWhaleService } from './whales.mjs';
 import { createSocialService } from './social.mjs';
 import { createPredictionService } from './polymarket.mjs';
+import { createOpenAis } from './open-ais.mjs';
 
 // Capture Node's fetch before the upstream sidecar installs its own SSRF guard.
 // These calls use fixed provider URLs, never a browser-supplied destination.
@@ -87,7 +88,7 @@ export async function startHost({root, state, port = 0, parentInput = process.st
     return new WebSocket(url,{perMessageDeflate:true,handshakeTimeout:10000,maxPayload:1024*1024});
   });
   const dwell=createDwellTracker();
-  const ais=createAisMonitor({createSocket:socketFactory,onPosition:ship=>dwell.observe([ship])});
+  const ais=createAisMonitor({createSocket:socketFactory,onPosition:ship=>{if(dwell.snapshot().source==='iran')dwell.observe([ship]);}});
   const transport = createTransportService({fetchJson,
     snapshot:async()=>{
       if(ais.status()!=='not_configured')return ais.snapshot();
@@ -107,7 +108,9 @@ export async function startHost({root, state, port = 0, parentInput = process.st
   const social=createSocialService({fetchJson,ranking:fetchRanking,news:()=>localJson('/api/news/v1/list-feed-digest?variant=finance&lang=en'),registry,initialProfiles,onProfiles:profiles=>writeFileSync(profileFile,JSON.stringify(profiles),{mode:0o600})});
   const predictionFile=join(state,'prediction-watch.json');let initialWatch=[];try{initialWatch=JSON.parse(readFileSync(predictionFile,'utf8'));if(!Array.isArray(initialWatch))initialWatch=[];}catch{}
   const predictions=createPredictionService({fetchJson,initialWatch,onWatch:ids=>writeFileSync(predictionFile,JSON.stringify(ids),{mode:0o600})});
+  const openAis=createOpenAis({fetchJson});
   async function collectShips(){
+    if(dwell.snapshot().source==='baltic'){const data=await openAis();dwell.observe(data.ships);return {...dwell.snapshot(),provider:{...data,ships:undefined}};}
     const data=await transport();
     dwell.observe(data.tankers?.regions?.flatMap(region=>region.vessels ?? []) ?? []);
     return dwell.snapshot();
@@ -177,7 +180,7 @@ export async function startHost({root, state, port = 0, parentInput = process.st
       }
       if (!['GET','HEAD'].includes(req.method)) return fail(res,405,'Method not allowed');
       if(url.pathname==='/opentern-panel-titles'){res.writeHead(200,{'content-type':'application/json; charset=utf-8','cache-control':'no-cache'});return res.end(req.method==='HEAD'?'':panelTitles);}
-      const addons = {'/opentern-addon.mjs':'addon.mjs','/opentern-addon.css':'addon.css','/opentern-markets.mjs':'market-panels.mjs','/opentern-ships.mjs':'map-ships.mjs','/opentern-ui.mjs':'ui.mjs','/opentern-news-filter.mjs':'market-news.mjs','/opentern-panel-titles.mjs':'panel-titles.mjs'};
+      const addons = {'/opentern-addon.mjs':'addon.mjs','/opentern-addon.css':'addon.css','/opentern-markets.mjs':'market-panels.mjs','/opentern-ships.mjs':'map-ships.mjs','/opentern-ui.mjs':'ui.mjs','/opentern-news-filter.mjs':'market-news.mjs','/opentern-panel-titles.mjs':'panel-titles.mjs','/opentern-read-state.mjs':'read-state.mjs'};
       if (addons[url.pathname]) {
         const file=join(dirname(fileURLToPath(import.meta.url)),addons[url.pathname]);
         res.writeHead(200,{'content-type':MIME[extname(file)],'cache-control':'no-cache'});

@@ -49,10 +49,11 @@ pub enum Widget {
     Claude,
     MarketScan,
     WorldMonitor,
+    Osiris,
 }
 
 impl Widget {
-    pub const ALL: [Widget; 11] = [
+    pub const ALL: [Widget; 12] = [
         Widget::Watchlist,
         Widget::Alerts,
         Widget::ObjectTree,
@@ -64,6 +65,7 @@ impl Widget {
         Widget::Claude,
         Widget::MarketScan,
         Widget::WorldMonitor,
+        Widget::Osiris,
     ];
 
     fn icon(self) -> &'static str {
@@ -79,6 +81,7 @@ impl Widget {
             Widget::Claude => ph::SPARKLE,
             Widget::MarketScan => ph::FUNNEL,
             Widget::WorldMonitor => ph::GLOBE,
+            Widget::Osiris => ph::BINOCULARS,
         }
     }
 
@@ -95,6 +98,7 @@ impl Widget {
             Widget::Claude => nt!("Agent"),
             Widget::MarketScan => nt!("Multi-timeframe scan"),
             Widget::WorldMonitor => nt!("World Monitor"),
+            Widget::Osiris => nt!("OSIRIS"),
         }
     }
 }
@@ -207,7 +211,7 @@ impl App {
     /// take the full width or height.
     pub(crate) fn shell(&mut self, ui: &mut Ui) {
         let t = self.t();
-        if self.layout.widget != Some(Widget::WorldMonitor) {
+        if !matches!(self.layout.widget, Some(Widget::WorldMonitor | Widget::Osiris)) {
             egui::Panel::top("top-bar")
                 .exact_size(TOP_H)
                 .resizable(false)
@@ -223,14 +227,18 @@ impl App {
             .frame(egui::Frame::new().fill(t.sidebar).inner_margin(Margin::symmetric(0, 6)))
             .show(ui, |ui| self.rail(ui, &t));
 
-        if self.layout.widget == Some(Widget::WorldMonitor) {
+        if matches!(self.layout.widget, Some(Widget::WorldMonitor | Widget::Osiris)) {
             egui::CentralPanel::no_frame()
                 .frame(egui::Frame::new().fill(t.bg))
                 .show(ui, |ui| {
                     if self.settings.is_some() {
                         self.settings_page(ui, &t);
                     } else {
-                        self.world_monitor_page(ui, &t);
+                        if self.layout.widget == Some(Widget::Osiris) {
+                            self.dashboard_page(ui, &t, crate::world_monitor::Dashboard::Osiris);
+                        } else {
+                            self.world_monitor_page(ui, &t);
+                        }
                     }
                 });
             return;
@@ -968,10 +976,13 @@ impl App {
                 t,
                 ph::HOUSE,
                 tr("Chart home"),
-                self.layout.widget != Some(Widget::WorldMonitor) && !self.layout.overview && self.settings.is_none(),
+                !matches!(self.layout.widget, Some(Widget::WorldMonitor | Widget::Osiris))
+                    && !self.layout.overview
+                    && self.settings.is_none(),
                 34.0,
             );
             self.world_monitor.rail_hint(&home, tr("Chart home"));
+            self.osiris.rail_hint(&home, tr("Chart home"));
             if home.clicked() {
                 self.chart_home();
             }
@@ -983,6 +994,7 @@ impl App {
                     w::tool_button(ui, t, wd.icon(), tr(wd.title()), active, 34.0)
                 };
                 self.world_monitor.rail_hint(&resp, tr(wd.title()));
+                self.osiris.rail_hint(&resp, tr(wd.title()));
                 // An agent waiting for an answer, or done meanwhile.
                 if wd == Widget::Claude
                     && let Some(c) = self.claude.dot(t)
@@ -1018,6 +1030,7 @@ impl App {
                 };
                 let theme = w::tool_button(ui, t, if dark { ph::SUN } else { ph::MOON }, tip, false, 34.0);
                 self.world_monitor.rail_hint(&theme, tip);
+                self.osiris.rail_hint(&theme, tip);
                 if theme.clicked() {
                     self.toggle_dark(ui.ctx());
                 }
@@ -1027,6 +1040,7 @@ impl App {
                     .is_some_and(|s| s.cat == crate::settings::Cat::Shortcuts);
                 let shortcuts = w::tool_button(ui, t, ph::KEYBOARD, tr("Keyboard shortcuts"), on, 34.0);
                 self.world_monitor.rail_hint(&shortcuts, tr("Keyboard shortcuts"));
+                self.osiris.rail_hint(&shortcuts, tr("Keyboard shortcuts"));
                 if shortcuts.clicked() {
                     self.open_settings(crate::settings::Cat::Shortcuts);
                 }
@@ -1183,6 +1197,7 @@ impl App {
                     Widget::Claude => self.claude_widget(ui, t),
                     Widget::MarketScan => self.market_scan_widget(ui, t),
                     Widget::WorldMonitor => self.world_monitor_page(ui, t),
+                    Widget::Osiris => self.dashboard_page(ui, t, crate::world_monitor::Dashboard::Osiris),
                     Widget::Hotlists => self.hotlists_widget(ui, t),
                     Widget::Dom => self.dom_widget(ui, t),
                     Widget::News => self.news_widget(ui, t),

@@ -9,8 +9,10 @@ hides the child webview. Chart home on the right rail returns to charts. The
 extra native top toolbar is removed; rail hints paint above the web content.
 
 The first entry in each application session defaults to Finance. Switching views
-thereafter retains the chosen variant. Finance's Market news card has All, Crypto,
-Stocks, FX/bonds, Commodities, Macro and Other filters; headlines can match more
+thereafter retains the chosen variant. A shared selector above the right information
+area has All, Crypto, Stocks, FX/bonds, Commodities, Macro and Other filters. It applies
+to every news feed and the local voice/event readers; unrelated empty news cards
+are hidden. It is outside individual cards. Headlines can match more
 than one market. Filtering reuses the original feed, not another request. English
 panel headings receive Chinese alongside the original using a local catalog.
 The header's personal social credit links to the fork owner's GitHub; upstream
@@ -101,12 +103,33 @@ Market voices and Polymarket events. Settings and watchlists remain local. Provi
 keys are opt-in, memory-only, cleared on disconnect/exit and never returned by the
 HTTP API, written to disk, or included in source archives.
 
+Panels poll automatically every 30 seconds while the page is active, including
+offscreen panels. Provider caches and quota intervals still apply. Unchanged data
+does not replace the cards. New record IDs receive a themed NEW tag/count; clicking
+or reading at least half a visible card for 1.2 seconds acknowledges it. A bounded
+local read state preserves that acknowledgement across refresh/restart.
+Source buttons, icons and cards use the upstream theme's text/accent/border colors.
+
+The local Focus editor is available without an account: countries, neighbours and
+date windows filter already available local data, with normal per-panel scope
+notices. This changes only the client-side personal filter. Hosted team publishing,
+provider authentication and remote data permissions remain independent.
+
 - Stationary ships is a left map layer with projected map icons, clustered counts
   and details. It needs at least three distinct fresh AIS reports, speed <=0.5kn,
   a bounded radius (default 250m), and continuous duration (default 30 minutes).
   A gap over ten minutes or movement resets accumulation. Re-reading cached points
   does not advance it. Session-only history and limited regional AIS coverage do
   not establish anchorage, a blocked route, or a global vessel census.
+  A selectable Fintraffic Digitraffic source provides fresh open AIS positions in
+  Finland/Baltic waters (CC BY 4.0), including names and navigation status. The map
+  separately labels low-speed AIS-reported anchorage/mooring immediately and
+  locally observed continuous dwell. Reported status never invents a duration.
+  Red SVG icons use the same 10px type scale as the layer controls. Iranian coverage
+  is kept separate; no fresh covered source means unknown, never another region's
+  ships or zero activity. Global Fishing Watch's Events API is an additional open
+  historical-event option requiring an independently obtained API token and subject
+  to its non-commercial terms, not a keyless realtime Hormuz feed.
 - Whale flows covers BTC, ETH and Ethereum's actual USDT/USDC contract addresses.
   Public mode uses Blockchain.com's unconfirmed BTC stream (gross outputs include
   change) and Blockscout's latest 50 observations per ETH/token endpoint each minute.
@@ -139,7 +162,7 @@ https://docs.polymarket.com/market-data/discover-markets .
 Transport requests coalesce/cache for two minutes, bound response sizes/timeouts
 and disclose independent failures. Tests use synthetic fixtures, with separate
 live smoke checks. The complete source ZIP is under About this local version at
-the page bottom. `local-build.mjs` adapts nine pinned files and one local panel
+the page bottom. `local-build.mjs` adapts ten pinned files and one local panel
 component using Vite transforms; builds stage before replacing the served assets;
 the upstream checkout remains clean. Exact anchors/stale-build checks fail closed.
 The archive contains actual adapted files at upstream paths, plus the complete

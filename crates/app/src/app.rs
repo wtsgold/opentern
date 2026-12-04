@@ -78,6 +78,7 @@ pub struct App {
     pub screener: crate::screener::Screener,
     pub(crate) market_scan: crate::market_scan::Scanner,
     pub(crate) world_monitor: crate::world_monitor::Monitor,
+    pub(crate) osiris: crate::world_monitor::Monitor,
     pub seasonal: crate::seasonal::Seasonal,
     pub indices: crate::indices::Indices,
     /// The market overview's state (`overview.rs`).
@@ -265,6 +266,7 @@ impl App {
             screener: Default::default(),
             market_scan: Default::default(),
             world_monitor: Default::default(),
+            osiris: Default::default(),
             seasonal: Default::default(),
             indices,
             overview,
@@ -1475,6 +1477,7 @@ impl App {
 
     pub(crate) fn frame(&mut self, ui: &mut egui::Ui) {
         self.world_monitor.begin_frame();
+        self.osiris.begin_frame();
         use crate::diag::{Phase, phase};
         let ctx = ui.ctx().clone();
         self.theme.tick(&ctx);

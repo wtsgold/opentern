@@ -6638,3 +6638,15 @@ msgstr "在图表的 {n} 根 K 线上，{w} 个窗口 × {p} 次运行。"
 
 msgid "{w}px"
 msgstr ""
+
+msgid "Select {name} folder"
+msgstr "选择 {name} 文件夹"
+
+msgid "Starting {name}…"
+msgstr "正在启动 {name}…"
+
+msgid "The local dashboard could not start. Check its installation."
+msgstr "本地信息面板无法启动，请检查安装。"
+
+msgid "OSIRIS"
+msgstr "OSIRIS"

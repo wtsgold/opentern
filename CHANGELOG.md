@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Add an independently hosted OSIRIS entry on the right rail, with a pinned MIT
+  source build, local authentication, public basemap, and retained page state.
+  Keep it separate from World Monitor, chart data and alert settings.
+- Move finance market selection above the entire right information area and apply
+  it across news modules. Enable local country/date Focus filters without accounts.
+  Match monitor links/icons/colors to the dashboard theme; automatically poll
+  offscreen monitors and retain per-record NEW/read state across refreshes.
+- Add selectable Fintraffic open AIS coverage for Finland/Baltic waters. Distinguish
+  low-speed reported anchorage/mooring from locally timed continuous dwell, and
+  use small red SVG ship markers. Keep missing Iranian AIS coverage explicit.
+
 - Default the local global dashboard to Finance per session, add Chinese alongside
   English panel titles, link the personal header credit to the fork owner's GitHub,
   and filter Market news by crypto, stocks, FX/bonds, commodities, macro or other.

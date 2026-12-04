@@ -6638,3 +6638,15 @@ msgstr "チャートの{n}本で、{w}期間 × {p}回。"
 
 msgid "{w}px"
 msgstr ""
+
+msgid "Select {name} folder"
+msgstr "{name} のフォルダーを選択"
+
+msgid "Starting {name}…"
+msgstr "{name} を起動中…"
+
+msgid "The local dashboard could not start. Check its installation."
+msgstr "ローカルダッシュボードを起動できませんでした。インストールを確認してください。"
+
+msgid "OSIRIS"
+msgstr "OSIRIS"

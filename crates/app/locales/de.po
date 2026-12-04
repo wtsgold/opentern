@@ -6638,3 +6638,15 @@ msgstr "{w} Fenster × {p} Läufe auf den {n} Balken des Charts."
 
 msgid "{w}px"
 msgstr ""
+
+msgid "Select {name} folder"
+msgstr "Ordner von {name} auswählen"
+
+msgid "Starting {name}…"
+msgstr "{name} wird gestartet…"
+
+msgid "The local dashboard could not start. Check its installation."
+msgstr "Das lokale Dashboard konnte nicht gestartet werden. Prüfe die Installation."
+
+msgid "OSIRIS"
+msgstr "OSIRIS"

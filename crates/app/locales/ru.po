@@ -6638,3 +6638,15 @@ msgstr "Окон: {w} × прогонов: {p}, баров на графике: 
 
 msgid "{w}px"
 msgstr ""
+
+msgid "Select {name} folder"
+msgstr "Выбрать папку {name}"
+
+msgid "Starting {name}…"
+msgstr "Запуск {name}…"
+
+msgid "The local dashboard could not start. Check its installation."
+msgstr "Не удалось запустить локальную панель. Проверьте установку."
+
+msgid "OSIRIS"
+msgstr "OSIRIS"

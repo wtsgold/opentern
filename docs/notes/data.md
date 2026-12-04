@@ -3,6 +3,14 @@
 Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current: update it in the same commit as the code.
 
 ## How data flows
+Fintraffic's public AIS reader is a selectable regional source, covering Finnish/
+Baltic waterways (CC BY 4.0), with two-minute position caching, daily metadata and
+bounded provider cooldowns. Positions must be under ten minutes old. Reported
+navigation status plus low speed can show an anchored/moored marker immediately;
+it never supplies a fabricated dwell duration. Local continuous-dwell observations
+remain separate. Switching region/source resets accumulation. Neither this nor
+OSIRIS's static port/chokepoint references establish live Iranian ship coverage.
+
 The optional local World Monitor host owns the stationary AIS tracker, whale
 samples, public-figure watchlist and prediction-market reader independently of
 the chart/scanner workers. Fixed provider routes, bounded caches and explicit

@@ -6638,3 +6638,15 @@ msgstr "चार्ट के {n} बार पर {w} विंडो × {p} �
 
 msgid "{w}px"
 msgstr ""
+
+msgid "Select {name} folder"
+msgstr "{name} का फ़ोल्डर चुनें"
+
+msgid "Starting {name}…"
+msgstr "{name} शुरू हो रहा है…"
+
+msgid "The local dashboard could not start. Check its installation."
+msgstr "स्थानीय डैशबोर्ड शुरू नहीं हो सका। उसकी स्थापना जाँचें।"
+
+msgid "OSIRIS"
+msgstr "OSIRIS"

@@ -8,7 +8,15 @@ import {createSocialService,normalizeXResponse,classifyStatement,validateProfile
 import {normalizePredictionEvents,createPredictionService} from './polymarket.mjs';
 import {newsMarkets,filterMarketNews} from './market-news.mjs';
 import {readFileSync} from 'node:fs';
+import {createReadState} from './read-state.mjs';
+import {normalizeOpenAis,createOpenAis} from './open-ais.mjs';
 const base=Date.parse('2026-01-15T12:00:00Z');
+test('read state survives refresh, counts unique unread items and stays bounded',()=>{const state=createReadState(['old']);assert.equal(state.count(['old','new','new']),1);state.mark('new');assert.equal(state.count(['old','new']),0);assert.equal(createReadState(state.snapshot()).has('new'),true);for(let i=0;i<5000;i++)state.mark(String(i));assert.equal(state.snapshot().length,4000);});
+test('open AIS preserves attribution, rejects stale/bad positions and separates reported anchors from observed duration',async()=>{
+ const point={mmsi:999000003,geometry:{type:'Point',coordinates:[23,60]},properties:{mmsi:999000003,timestampExternal:base,sog:0,navStat:1}},data={features:[point,{...point,properties:{...point.properties,timestampExternal:base-660000}}]};
+ const rows=normalizeOpenAis(data,[{mmsi:999000003,name:'Fixture vessel',shipType:80}],base);assert.equal(rows.length,1);assert.equal(rows[0].name,'Fixture vessel');const tracker=createDwellTracker({now:()=>base});tracker.configure({enabled:true,source:'baltic'});tracker.observe(rows);assert.equal(tracker.snapshot().stationaryCount,0);assert.equal(tracker.snapshot().reportedCount,1);assert.equal(tracker.snapshot().reported[0].dwellMinutes,null);tracker.configure({enabled:true,source:'iran'});assert.equal(tracker.snapshot().observed,0);
+ let calls=0;const get=createOpenAis({now:()=>base,fetchJson:async url=>{calls++;return url.endsWith('vessels')?[]:data;}});await get();await get();assert.equal(calls,2);
+});
 test('market news supports overlapping topics and restores the original set without fetching',()=>{
   const rows=[{title:'Bitcoin ETF earnings boost Coinbase shares'},{title:'Apple earnings beat estimates',tickers:['AAPL']},{title:'Oil rises after OPEC cuts'},{title:'美联储降息，国债收益率走低'},{title:'Local museum opens'}];
   assert.deepEqual(newsMarkets(rows[0]),['crypto','stocks']);assert.equal(filterMarketNews(rows,'crypto').length,1);assert.equal(filterMarketNews(rows,'stocks').length,2);assert.equal(filterMarketNews(rows,'fx').length,1);assert.equal(filterMarketNews(rows,'macro').length,1);assert.equal(filterMarketNews(rows,'other').length,1);assert.equal(filterMarketNews(rows,'all'),rows);assert.equal(rows.length,5);

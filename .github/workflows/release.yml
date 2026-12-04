@@ -7,9 +7,9 @@ name: Release
 # Asset names are a contract with install.sh, install.ps1 and the in-app
 # updater (crates/core/src/update.rs):
 #   opentern-<target>.tar.gz (Linux, holding opentern-<target>/opentern)
-#   Opentern-macos-universal.zip (Opentern.app) and .dmg
-#   Opentern-windows-{x64,arm64}.zip (opentern.exe at the root) and
-#   Opentern-windows-setup.exe, plus SHA256SUMS.
+#   wantotrading-macos-universal.zip (wantotrading.app) and .dmg
+#   wantotrading-windows-{x64,arm64}.zip (opentern.exe at the root) and
+#   wantotrading-windows-setup.exe, plus SHA256SUMS.
 on:
   push:
     tags: ["v*"]
@@ -46,8 +46,8 @@ jobs:
       - run: ./scripts/package-linux.sh ${{ matrix.target }}
       - name: The tarball runs
         run: |
-          tar -xzf dist/opentern-${{ matrix.target }}.tar.gz -C "$RUNNER_TEMP"
-          "$RUNNER_TEMP/opentern-${{ matrix.target }}/opentern" --version
+          tar -xzf dist/wantotrading-${{ matrix.target }}.tar.gz -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/wantotrading-${{ matrix.target }}/opentern" --version
       - uses: actions/upload-artifact@v7
         with:
           name: linux-${{ matrix.target }}
@@ -65,13 +65,13 @@ jobs:
           key: release-macos
       - run: ./scripts/bundle-macos.sh "${GITHUB_REF_NAME#v}"
       - name: The app runs
-        run: dist/Opentern.app/Contents/MacOS/opentern --version
+        run: dist/wantotrading.app/Contents/MacOS/opentern --version
       - uses: actions/upload-artifact@v7
         with:
           name: macos
           path: |
-            dist/Opentern-macos-universal.dmg
-            dist/Opentern-macos-universal.zip
+            dist/wantotrading-macos-universal.dmg
+            dist/wantotrading-macos-universal.zip
 
   windows:
     runs-on: windows-latest
@@ -97,7 +97,7 @@ jobs:
         run: |
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           foreach ($arch in 'x64', 'arm64') {
-            $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path "dist/Opentern-windows-$arch.zip"))
+            $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path "dist/wantotrading-windows-$arch.zip"))
             $names = @($zip.Entries.FullName); $zip.Dispose()
             Write-Host "${arch}: $($names -join ', ')"
             if ($names -notcontains 'opentern.exe') { throw "opentern.exe isn't at the root of the $arch zip" }
@@ -111,9 +111,9 @@ jobs:
         with:
           name: windows
           path: |
-            dist/Opentern-windows-setup.exe
-            dist/Opentern-windows-x64.zip
-            dist/Opentern-windows-arm64.zip
+            dist/wantotrading-windows-setup.exe
+            dist/wantotrading-windows-x64.zip
+            dist/wantotrading-windows-arm64.zip
 
   publish:
     needs: [linux, macos, windows]

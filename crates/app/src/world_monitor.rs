@@ -1,5 +1,5 @@
 //! Independent, locally hosted dashboards in separate native child
-//! webview. There is no privileged bridge from web content into Opentern.
+//! webview. There is no privileged bridge from web content into wantotrading.
 use crate::{
     app::App,
     i18n::{msg, nt, tr, trf, trm},
@@ -30,30 +30,48 @@ fn default_entry_marker() -> PathBuf {
 pub(crate) enum Dashboard {
     WorldMonitor,
     Osiris,
+    TickStock,
+    OpenStock,
 }
 impl Dashboard {
+    #[cfg(any(target_os = "windows", target_os = "macos"))]
+    fn path(self) -> &'static str {
+        if matches!(self, Self::TickStock) {
+            "/"
+        } else {
+            "/dashboard"
+        }
+    }
     fn widget(self) -> Widget {
         match self {
             Self::WorldMonitor => Widget::WorldMonitor,
             Self::Osiris => Widget::Osiris,
+            Self::TickStock => Widget::TickStock,
+            Self::OpenStock => Widget::OpenStock,
         }
     }
     fn folder(self) -> &'static str {
         match self {
             Self::WorldMonitor => "world-monitor",
             Self::Osiris => "osiris",
+            Self::TickStock => "tick-stock-panel",
+            Self::OpenStock => "openstock",
         }
     }
     fn key(self) -> &'static str {
         match self {
             Self::WorldMonitor => "world_monitor_folder",
             Self::Osiris => "osiris_folder",
+            Self::TickStock => "tick_stock_folder",
+            Self::OpenStock => "open_stock_folder",
         }
     }
     fn title(self) -> &'static str {
         match self {
-            Self::WorldMonitor => "World Monitor",
-            Self::Osiris => "OSIRIS",
+            Self::WorldMonitor => "wantotrading",
+            Self::Osiris => "wantotrading",
+            Self::TickStock => "wantotrading",
+            Self::OpenStock => "wantotrading",
         }
     }
 }
@@ -73,8 +91,8 @@ impl Ready {
             && self.token.bytes().all(|c| c.is_ascii_hexdigit())
     }
     #[cfg(any(target_os = "windows", target_os = "macos"))]
-    fn entry(&self, lang: &str) -> String {
-        format!("{}/dashboard?lang={lang}&_opentern_token={}", self.url, self.token)
+    fn entry(&self, path: &str, lang: &str) -> String {
+        format!("{}{path}?lang={lang}&_opentern_token={}", self.url, self.token)
     }
 }
 
@@ -169,7 +187,7 @@ fn start(dir: &Path, ctx: egui::Context) -> Result<Runtime, String> {
                     if child.try_wait().ok().flatten().is_some() {
                         break;
                     }
-                    if began.elapsed() > Duration::from_secs(3) {
+                    if began.elapsed() > Duration::from_secs(15) {
                         let _ = child.kill();
                         let _ = child.wait();
                         break;
@@ -245,12 +263,16 @@ impl App {
         match kind {
             Dashboard::WorldMonitor => &self.world_monitor,
             Dashboard::Osiris => &self.osiris,
+            Dashboard::TickStock => &self.tick_stock,
+            Dashboard::OpenStock => &self.open_stock,
         }
     }
     fn dashboard_mut(&mut self, kind: Dashboard) -> &mut Monitor {
         match kind {
             Dashboard::WorldMonitor => &mut self.world_monitor,
             Dashboard::Osiris => &mut self.osiris,
+            Dashboard::TickStock => &mut self.tick_stock,
+            Dashboard::OpenStock => &mut self.open_stock,
         }
     }
     fn dashboard_folder(&self, kind: Dashboard) -> PathBuf {
@@ -275,7 +297,7 @@ impl App {
             if let Some(e) = &self.dashboard(kind).error {
                 ui.colored_label(
                     t.neg,
-                    if matches!(kind, Dashboard::Osiris) {
+                    if !matches!(kind, Dashboard::WorldMonitor) {
                         tr("The local dashboard could not start. Check its installation.").to_owned()
                     } else {
                         trm(e).to_string()
@@ -301,12 +323,14 @@ impl App {
     pub(crate) fn sync_world_monitor(&mut self, frame: &eframe::Frame) {
         self.sync_dashboard(frame, Dashboard::WorldMonitor);
         self.sync_dashboard(frame, Dashboard::Osiris);
+        self.sync_dashboard(frame, Dashboard::TickStock);
+        self.sync_dashboard(frame, Dashboard::OpenStock);
     }
     fn sync_dashboard(&mut self, frame: &eframe::Frame, kind: Dashboard) {
         let selected = self.layout.widget == Some(kind.widget());
         if !selected {
             // Keep this session's page, map, scroll and data caches alive.
-            // Monitor and its owned host are dropped when Opentern exits.
+            // Monitor and its owned host are dropped when wantotrading exits.
             self.dashboard_mut(kind).hide();
             return;
         }
@@ -397,7 +421,7 @@ impl App {
                         }
                         wry::NewWindowResponse::Deny
                     })
-                    .with_url(ready.entry(lang));
+                    .with_url(ready.entry(kind.path(), lang));
                 match builder.build_as_child(frame) {
                     Ok(view) => {
                         m.view = Some(view);
@@ -427,7 +451,7 @@ impl App {
                     m.painted_hint = m.rail_hint.clone();
                 }
                 if m.language != lang {
-                    let url = serde_json::to_string(&format!("{}/dashboard?lang={lang}", ready.url)).unwrap();
+                    let url = serde_json::to_string(&format!("{}{}?lang={lang}", ready.url, kind.path())).unwrap();
                     let _ = view.evaluate_script(&format!("location.replace({url});"));
                     m.language = lang.into();
                 }
@@ -455,10 +479,13 @@ fn rail_hint_script(hint: Option<(&str, f32)>) -> String {
 #[cfg(windows)]
 #[allow(deprecated)]
 pub fn verify_native(folder: &Path, report: &Path) -> Result<(), String> {
-    let osiris = std::fs::read(folder.join("runtime.json"))
+    let application = std::fs::read(folder.join("runtime.json"))
         .ok()
         .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
-        .is_some_and(|v| v["application"] == "osiris");
+        .and_then(|v| v["application"].as_str().map(str::to_owned))
+        .unwrap_or_default();
+    let osiris = application == "osiris";
+    let stock = matches!(application.as_str(), "tick-stock-panel" | "openstock");
     use winit::{
         application::ApplicationHandler,
         event::WindowEvent,
@@ -474,7 +501,7 @@ pub fn verify_native(folder: &Path, report: &Path) -> Result<(), String> {
     let runtime = start(folder, egui::Context::default())?;
     let ready = runtime
         .ready
-        .recv_timeout(Duration::from_secs(20))
+        .recv_timeout(Duration::from_secs(if stock { 90 } else { 20 }))
         .map_err(|e| e.to_string())??;
     let mut events = EventLoop::new().map_err(|e| e.to_string())?;
     let window = events
@@ -493,7 +520,14 @@ pub fn verify_native(folder: &Path, report: &Path) -> Result<(), String> {
         .with_initialization_script(
             "localStorage.setItem('worldmonitor-theme','dark');localStorage.setItem('worldmonitor-variant','full');",
         )
-        .with_url(ready.entry("zh"))
+        .with_url(ready.entry(
+            if application == "tick-stock-panel" {
+                "/"
+            } else {
+                "/dashboard"
+            },
+            "zh",
+        ))
         .build_as_child(&window)
         .map_err(|e| e.to_string())?;
     let began = Instant::now();
@@ -506,7 +540,9 @@ pub fn verify_native(folder: &Path, report: &Path) -> Result<(), String> {
         if last.elapsed() > Duration::from_millis(500) {
             last = Instant::now();
             let tx = tx.clone();
-            let probe = if osiris {
+            let probe = if stock {
+                "({title:document.title,language:document.documentElement.lang,panels:document.querySelectorAll('[data-wanto-market-widget],#root>*').length,width:innerWidth,height:innerHeight,sourceLink:!!document.querySelector('#wanto-source a'),languagePicker:false,sessionProbe:window.__openternSessionProbe===true,railHint:document.getElementById('ot-native-rail-hint')?.textContent})"
+            } else if osiris {
                 "({title:document.title,language:document.documentElement.lang,panels:document.querySelectorAll('.maplibregl-canvas').length,width:innerWidth,height:innerHeight,sourceLink:!!document.querySelector('#ot-osiris-source a'),languagePicker:false,sessionProbe:window.__openternSessionProbe===true,railHint:document.getElementById('ot-native-rail-hint')?.textContent})"
             } else {
                 "({title:document.title,language:document.documentElement.lang,panels:document.querySelectorAll('#panelsGrid .panel[data-panel]').length,width:innerWidth,height:innerHeight,sourceLink:!!document.querySelector('#ot-source-notice a[download]'),languagePicker:!!document.querySelector('#ot-language'),sessionProbe:window.__openternSessionProbe===true,railHint:document.getElementById('ot-native-rail-hint')?.textContent})"
@@ -526,16 +562,12 @@ pub fn verify_native(folder: &Path, report: &Path) -> Result<(), String> {
                 }
             });
             if let Some(value) = value.filter(|v| {
-                v["panels"].as_u64().unwrap_or(0) > 0
-                    && v["title"]
-                        .as_str()
-                        .unwrap_or("")
-                        .contains(if osiris { "OSIRIS" } else { "World Monitor" })
+                v["panels"].as_u64().unwrap_or(0) > 0 && v["title"].as_str().unwrap_or("").contains("wantotrading")
             }) {
                 if cycled {
                     if value["sessionProbe"] != true
                         || value["railHint"] != "Chart home"
-                        || !osiris && value["languagePicker"] != true
+                        || !osiris && !stock && value["languagePicker"] != true
                         || value["sourceLink"] != true
                     {
                         continue;
@@ -572,14 +604,21 @@ mod tests {
         let mut d = crate::drive::Driver::new("independent-dashboard-layout");
         let symbol = d.app.chart.symbol.id.clone();
         let alerts = d.app.alerts.list.len();
-        d.app.layout.widget = Some(Widget::Osiris);
-        d.texts();
-        assert!(d.app.osiris.rect.is_some());
-        assert!(d.app.world_monitor.rect.is_none());
-        d.app.layout.widget = Some(Widget::WorldMonitor);
-        d.texts();
-        assert!(d.app.world_monitor.rect.is_some());
-        assert!(d.app.osiris.rect.is_none());
+        let kinds = [
+            Dashboard::WorldMonitor,
+            Dashboard::Osiris,
+            Dashboard::TickStock,
+            Dashboard::OpenStock,
+        ];
+        let mut folders = std::collections::HashSet::new();
+        for kind in kinds {
+            d.app.layout.widget = Some(kind.widget());
+            d.texts();
+            for other in kinds {
+                assert_eq!(d.app.dashboard(other).rect.is_some(), kind.key() == other.key());
+            }
+            assert!(folders.insert(d.app.dashboard_folder(kind)));
+        }
         assert_eq!(d.app.chart.symbol.id, symbol);
         assert_eq!(d.app.alerts.list.len(), alerts);
         assert_ne!(Dashboard::Osiris.key(), Dashboard::WorldMonitor.key());

@@ -321,7 +321,7 @@ impl App {
         self.alert_settings(ui, t);
     }
 
-    /// What happens to alerts when Opentern is closed: one plain choice
+    /// What happens to alerts when wantotrading is closed: one plain choice
     /// (pause them; keep checking them; keep checking them, also after a
     /// restart), instead of two linked checkboxes.
     fn alert_settings(&mut self, ui: &mut Ui, t: &Theme) {
@@ -334,16 +334,20 @@ impl App {
             (true, true) => 2,
         };
         let mut pick = was;
-        ui.label(egui::RichText::new(tr("When Opentern is closed")).color(t.text2));
+        ui.label(egui::RichText::new(tr("When wantotrading is closed")).color(t.text2));
         ui.add_space(4.0);
         let choices: [(u8, &str, &str); 3] = [
-            (0, nt!("Pause alerts"), nt!("Alerts only fire while Opentern is open.")),
+            (
+                0,
+                nt!("Pause alerts"),
+                nt!("Alerts only fire while wantotrading is open."),
+            ),
             (
                 1,
                 nt!("Keep checking alerts"),
                 nt!(
                     "A small helper keeps checking your alerts and notifies you. It stops when you open \
-                 Opentern again, or when no alert is left."
+                 wantotrading again, or when no alert is left."
                 ),
             ),
             (
@@ -373,7 +377,7 @@ impl App {
                     }
                     Err(e) => {
                         ui.data_mut(|d| {
-                            d.insert_temp(err_id, msg!("Couldn't set Opentern to start at login: {e}"));
+                            d.insert_temp(err_id, msg!("Couldn't set wantotrading to start at login: {e}"));
                         });
                     }
                 }
@@ -766,14 +770,14 @@ impl App {
 
     fn about(&mut self, ui: &mut Ui, t: &Theme) {
         use crate::updater::Phase;
-        // Logo, then the version and what Opentern is (wrapping in a narrow pane).
+        // Logo, then the version and what wantotrading is (wrapping in a narrow pane).
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 16.0;
             ui.add(egui::Image::new(&app_logo(ui.ctx())).fit_to_exact_size(vec2(56.0, 56.0)));
             ui.vertical(|ui| {
                 ui.add_space(4.0);
                 ui.label(
-                    egui::RichText::new(trf!("Opentern {}", env!("CARGO_PKG_VERSION")))
+                    egui::RichText::new(trf!("wantotrading {}", env!("CARGO_PKG_VERSION")))
                         .font(theme::semibold(16.0))
                         .color(t.text),
                 );
@@ -834,10 +838,13 @@ impl App {
                     ui.label(subtle(trm(why).into_owned()));
                 }
                 Phase::Ready(r) => {
-                    if crate::widgets::primary(ui, tr("Restart Opentern")).clicked() {
+                    if crate::widgets::primary(ui, tr("Restart wantotrading")).clicked() {
                         self.update_action(ui.ctx());
                     }
-                    ui.label(subtle(trf!("Opentern {} is installed. Restart to use it.", r.version)));
+                    ui.label(subtle(trf!(
+                        "wantotrading {} is installed. Restart to use it.",
+                        r.version
+                    )));
                 }
                 _ => {
                     let checking = phase == Phase::Checking;
@@ -851,7 +858,7 @@ impl App {
                     }
                     match &phase {
                         Phase::UpToDate => {
-                            ui.label(subtle(tr("Opentern is up to date").into()));
+                            ui.label(subtle(tr("wantotrading is up to date").into()));
                         }
                         Phase::Failed(m) => {
                             ui.label(subtle(trm(m).into_owned()));
@@ -863,7 +870,7 @@ impl App {
         });
         ui.add_space(10.0);
         let mut on = self.store.settings().check_updates;
-        if crate::widgets::checkbox(ui, &mut on, tr("Check for updates when Opentern starts")).changed() {
+        if crate::widgets::checkbox(ui, &mut on, tr("Check for updates when wantotrading starts")).changed() {
             let s = opentern_core::store::Settings {
                 check_updates: on,
                 ..self.store.settings().clone()
@@ -881,17 +888,17 @@ impl App {
                 )));
             }
             if crate::widgets::secondary(ui, tr("Release notes")).clicked() {
-                crate::app::open_url("https://github.com/ahaan-shah/opentern/releases");
+                crate::app::open_url("https://github.com/wtsgold/wantotrading/releases");
             }
             if crate::widgets::secondary(ui, tr("Source code")).clicked() {
-                crate::app::open_url("https://github.com/ahaan-shah/opentern");
+                crate::app::open_url("https://github.com/wtsgold/wantotrading");
             }
         });
     }
 }
 
 impl App {
-    /// The keyboard shortcuts sheet: TradingView's, plus Opentern's own.
+    /// The keyboard shortcuts sheet: TradingView's, plus wantotrading's own.
     /// A pencil (or a click on the keys) waits for new keys: Delete takes
     /// them off, Esc keeps what was there. A changed one gets a reset
     /// beside it; keys two shortcuts share are edged in orange with a "!".

@@ -403,7 +403,7 @@ fn python_notice(ui: &mut Ui, t: &Theme) -> Done {
         ui.add_space(4.0);
         ui.label(
             egui::RichText::new(tr(
-                "Pine, Luau and JavaScript scripts stay sealed inside Opentern. They are safer alternatives.",
+                "Pine, Luau and JavaScript scripts stay sealed inside wantotrading. They are safer alternatives.",
             ))
             .color(t.text2),
         );

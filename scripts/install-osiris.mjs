@@ -13,7 +13,7 @@ if(execFileSync('git',['-C',root,'rev-parse','HEAD'],{encoding:'utf8'}).trim()!=
 if(args.includes('--build')){
  const original=path=>execFileSync('git',['-C',source,'show','HEAD:'+path],{encoding:'utf8'});
  let config=original('next.config.ts');config=config.replace("output: process.env.VERCEL ? undefined : 'standalone',","output: undefined,\n  async rewrites(){return [{source:'/dashboard',destination:'/'}];},");writeFileSync(join(root,'next.config.ts'),config);
- let layout=original('src/app/layout.tsx').replace('<body className="antialiased">','<body className="antialiased">\n<script type="module" src="/opentern-addon.mjs" />');writeFileSync(join(root,'src/app/layout.tsx'),layout);
+ let layout=original('src/app/layout.tsx').replaceAll('OSIRIS','wantotrading').replace('https://osirisai.live','https://github.com/wtsgold/wantotrading').replace('<body className="antialiased">','<body className="antialiased">\n<script type="module" src="/opentern-addon.mjs" />');writeFileSync(join(root,'src/app/layout.tsx'),layout);
  const map=original('src/components/OsirisMap.tsx').replace('const styleUrl = `${origin}/api/basemap/style`;','const styleUrl = \'https://tiles.openfreemap.org/styles/dark\';');writeFileSync(join(root,'src/components/OsirisMap.tsx'),map);
  let page=original('src/app/page.tsx').replace("const OsirisMap = dynamic(() => import('@/components/OsirisMap'), { ssr: false });","const OsirisMap = dynamic(() => Promise.resolve(LocalOsirisMap), { ssr: false });").replace("import dynamic from 'next/dynamic';","import dynamic from 'next/dynamic';\nimport LocalOsirisMap from '@/components/OsirisMap';");if(!page.includes('Promise.resolve(LocalOsirisMap)')||!page.includes("import LocalOsirisMap"))throw Error('Pinned OSIRIS map import changed');
  page=page.replace('const [mapReady, setMapReady] = useState(false);',`const [mapReady, setMapReady] = useState(false);
@@ -22,7 +22,9 @@ if(args.includes('--build')){
   useEffect(()=>{if(mapReady)releaseLocalMap.current?.();},[mapReady]);`)
  .replace("if (skipWhenHidden && typeof document !== 'undefined' && document.hidden) return false;","if (skipWhenHidden && typeof document !== 'undefined' && document.hidden) return false;\n    await localMapGate.current;")
  .replace('if (!activeLayers.cctv) return;','if (!mapReady || !activeLayers.cctv) return;').replace('}, [activeLayers.cctv]);','}, [activeLayers.cctv,mapReady]);');
- if(!page.includes('await localMapGate.current;'))throw Error('Pinned OSIRIS feed gate changed');writeFileSync(join(root,'src/app/page.tsx'),page);
+ if(!page.includes('await localMapGate.current;'))throw Error('Pinned OSIRIS feed gate changed');
+ page=page.replaceAll('OSIRIS','wantotrading').replace('text-4xl md:text-5xl font-bold tracking-[0.5em]','text-2xl md:text-4xl font-bold tracking-[0.1em]').replace('tracking-[0.4em] text-[#D4AF37]','tracking-[0.08em] text-[#D4AF37]');
+ writeFileSync(join(root,'src/app/page.tsx'),page);
  const middleware=original('src/middleware.ts');writeFileSync(join(root,'src/middleware.ts'),"import {NextResponse} from 'next/server';\nexport function middleware(){return NextResponse.next();}\n"+middleware.slice(middleware.indexOf('export const config =')));
  if(!existsSync(join(root,'node_modules'))){if(existsSync(join(source,'node_modules')))symlinkSync(join(source,'node_modules'),join(root,'node_modules'),process.platform==='win32'?'junction':'dir');else execFileSync(process.platform==='win32'?'npm.cmd':'npm',['ci','--ignore-scripts','--no-audit','--no-fund'],{cwd:root,stdio:'inherit',shell:process.platform==='win32'});}
  const env={...process.env,NEXT_TELEMETRY_DISABLED:'1',NODE_OPTIONS:'--max-old-space-size=4096',SHARED_SEARCH_URL:'off'};

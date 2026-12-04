@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="packaging/linux/opentern.svg" width="128" alt="Opentern icon">
+<img src="packaging/linux/opentern.svg" width="128" alt="wantotrading icon">
 
-# Opentern
+# wantotrading
 
 **A fast, local-first market analysis terminal.**
 
@@ -12,11 +12,15 @@ TradingView's Strategy Report, alerts, paper trading and a coding agent beside
 the chart. It's for analysis: it never places real orders. A native Rust app for Linux, macOS and Windows, with no account and no
 telemetry. Your data stays on your computer.
 
-[Website](https://ahaan-shah.github.io/opentern/) · [Install](#install) · [Features](#features) · [Scripting](#scripting) · [Keyboard](#keyboard) · [Your data](#your-data) · [Building](#building-from-source)
+[Website](https://github.com/wtsgold/wantotrading) · [Install](#install) · [Features](#features) · [Scripting](#scripting) · [Keyboard](#keyboard) · [Your data](#your-data) · [Building](#building-from-source)
 
-<img src="site/media/home-dark.webp" alt="Opentern's chart with Bollinger Bands, RSI, a strategy and the watchlist" width="900">
+<img src="site/media/home-dark.webp" alt="wantotrading's chart with Bollinger Bands, RSI, a strategy and the watchlist" width="900">
 
 </div>
+
+This fork is branded **wantotrading**, based on [Opentern](https://github.com/ahaan-shah/opentern). Optional global and intelligence dashboards retain their separate upstream licenses and source credits. Internal SDK and workspace identifiers remain compatible with existing installations.
+
+The right rail also opens independently installed global, intelligence, stock-research and market-heatmap workspaces. See [stock workspace setup and data coverage](integrations/stock-panels/README.md); optional provider keys and data-source setup are separate from the desktop chart.
 
 ## Features
 
@@ -66,8 +70,8 @@ strategy, explain an indicator or read your backtest. It sees the chart, writes
 scripts in your scripts folder, checks they compile, puts them on the chart and
 reads the Strategy Report. Pick your agent the first time you open the panel and
 switch any time; each keeps its own chats. With more than one Claude Code or
-Codex account on your computer, pick which one it uses. Opentern starts the CLI already on your
-computer, so it uses your own sign-in and plan. Opentern has no key of its own,
+Codex account on your computer, pick which one it uses. wantotrading starts the CLI already on your
+computer, so it uses your own sign-in and plan. wantotrading has no key of its own,
 and nothing runs until you send a message.
 
 <table>
@@ -83,7 +87,7 @@ and nothing runs until you send a message.
 
 <img src="site/media/indices.webp" alt="A custom Nifty Auto index: its own numbers, then every member's" width="900">
 
-**Your own indices.** Pick any stocks, or a whole watchlist, and Opentern
+**Your own indices.** Pick any stocks, or a whole watchlist, and wantotrading
 builds an index the way NSE builds its own: weighted by free-float market cap
 (or full market cap, or equally), starting at 1000, and rebalanced on 1 April
 and 1 October without the level jumping. Chart it like any symbol, with
@@ -111,7 +115,7 @@ order's tag, or from the depth-of-market ladder.
 
 **Alerts.** Alerts can watch a price, a drawn line, an indicator plot or a
 script's `alert()`. They reach you as a desktop notification with sound, a
-webhook, Telegram or email, and can keep running when Opentern is closed, even
+webhook, Telegram or email, and can keep running when wantotrading is closed, even
 after a restart.
 
 **Markets.**
@@ -144,7 +148,7 @@ choose to add a paid provider.
   right-hand widgets.
 - Named layouts, chart templates and indicator templates, all of which you can
   export and import as JSON.
-- Opentern updates itself: a quiet **Update available** appears on the right,
+- wantotrading updates itself: a quiet **Update available** appears on the right,
   and nothing happens until you click it.
 
 ## Install
@@ -152,41 +156,41 @@ choose to add a paid provider.
 ### Linux & macOS (one line)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ahaan-shah/opentern/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/wtsgold/wantotrading/main/install.sh | sh
 ```
 
 What the script does on each platform:
 - **Linux:** installs `opentern` into `~/.local/bin`, and adds a desktop entry and
-  icon so Opentern shows up in your app launcher. x86-64 and ARM64.
-- **macOS:** installs `Opentern.app` (universal, Apple Silicon + Intel) into `/Applications`.
+  icon so wantotrading shows up in your app launcher. x86-64 and ARM64.
+- **macOS:** installs `wantotrading.app` (universal, Apple Silicon + Intel) into `/Applications`.
 
 The script checks every download against the release's `SHA256SUMS`. To pin a
 version, set `OPENTERN_VERSION=0.3.7`.
 
 The app isn't notarized yet. If macOS refuses to open it the first time,
 right-click the app and choose **Open**, or run
-`xattr -dr com.apple.quarantine /Applications/Opentern.app`.
+`xattr -dr com.apple.quarantine /Applications/wantotrading.app`.
 
 ### Windows (one line)
 
 In PowerShell:
 
 ```powershell
-irm https://raw.githubusercontent.com/ahaan-shah/opentern/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/wtsgold/wantotrading/main/install.ps1 | iex
 ```
 
-This installs Opentern just for you (no admin prompt) into
-`%LOCALAPPDATA%\Programs\Opentern` and adds it to the Start menu, on x64 and
+This installs wantotrading just for you (no admin prompt) into
+`%LOCALAPPDATA%\Programs\wantotrading` and adds it to the Start menu, on x64 and
 ARM64 PCs. To pin a version, run `$env:OPENTERN_VERSION = "0.2.3"` first.
 
 Prefer a regular installer? Download
-[`Opentern-windows-setup.exe`](https://github.com/ahaan-shah/opentern/releases/latest/download/Opentern-windows-setup.exe)
+[`wantotrading-windows-setup.exe`](https://github.com/wtsgold/wantotrading/releases/latest/download/wantotrading-windows-setup.exe)
 and run it. It isn't code-signed yet, so SmartScreen may say "Windows protected
 your PC". Click **More info**, then **Run anyway**.
 
 ### Other downloads
 
-The [latest release](https://github.com/ahaan-shah/opentern/releases/latest)
+The [latest release](https://github.com/wtsgold/wantotrading/releases/latest)
 also has portable archives (`.tar.gz` for Linux x86-64 and ARM64, `.zip` for
 Windows x64 and ARM64) and the macOS disk image.
 
@@ -257,7 +261,7 @@ On macOS, use `Cmd` instead of `Ctrl`.
 ## Your data
 
 Everything stays on your computer. There's no account, no sign-in and no
-telemetry. Opentern only goes online for the market data providers you use, a
+telemetry. wantotrading only goes online for the market data providers you use, a
 check for a new release on GitHub (you can turn it off in Settings), symbol
 logos (also optional), and the agent CLI you choose, when you send it a message.
 The market overview, while it's open, also fetches the S&P 500 and NIFTY 500
@@ -278,7 +282,7 @@ made-up prices. It doesn't go online and doesn't touch your real data.
 ## Building from source
 
 ```bash
-git clone https://github.com/ahaan-shah/opentern.git
+git clone https://github.com/wtsgold/wantotrading.git
 cd opentern
 cargo run --release
 ```
@@ -292,22 +296,22 @@ libgl1-mesa-dev libgtk-3-dev`). For day-to-day work, `cargo run --profile fast
 
 [MIT](LICENSE). Indicators ported from MPL-2.0 Pine scripts stay MPL-2.0 file
 by file, with their authors credited in [docs/indicators.md](docs/indicators.md).
-The licenses of everything Opentern includes are in
+The licenses of everything wantotrading includes are in
 [THIRD-PARTY-LICENSES.txt](THIRD-PARTY-LICENSES.txt) (`opentern --licenses`).
 
 **Scripts and agents run on your computer.** Python scripts run in your own
 Python interpreter with the same access to your files, network and computer as
-any program you start; Opentern doesn't sandbox them. The agent panel starts
+any program you start; wantotrading doesn't sandbox them. The agent panel starts
 Claude Code or Codex, which can read and write files, run commands and run
 scripts on your computer, within the permissions you give it (Ask first or
 Auto). Read a script before you run it, and only give an agent the access you'd
-give any program. Opentern holds back Python scripts that arrive in an imported
+give any program. wantotrading holds back Python scripts that arrive in an imported
 workspace until you run them by hand, but it can't tell whether a script is
-safe. As the [license](LICENSE) says, Opentern comes with no warranty, and you
-use scripts, agents and their results at your own risk. Nothing in Opentern is
+safe. As the [license](LICENSE) says, wantotrading comes with no warranty, and you
+use scripts, agents and their results at your own risk. Nothing in wantotrading is
 financial advice.
 
 Pine Script® and TradingView® are trademarks of TradingView, Inc. Claude and the
 Claude logo are trademarks of Anthropic. OpenAI, Codex and the OpenAI logo are
-trademarks of OpenAI. Opentern is an independent project, not affiliated with or
+trademarks of OpenAI. wantotrading is an independent project, not affiliated with or
 endorsed by any of them.

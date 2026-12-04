@@ -8,7 +8,7 @@ $tempRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\')
 $qaRoot = Join-Path $tempRoot ('.opentern-install-test-' + [Guid]::NewGuid().ToString('N'))
 $app = Join-Path $qaRoot 'app'
 $data = Join-Path $qaRoot 'workspace'
-$shortcut = Join-Path $qaRoot 'Opentern test.lnk'
+$shortcut = Join-Path $qaRoot 'wantotrading test.lnk'
 $arguments = @{
     Package=$Package; InstallDirectory=$app; DataDirectory=$data
     PythonExecutable=$PythonExecutable; TempDirectory=(Join-Path $qaRoot 'temp'); Shortcuts=@($shortcut)
@@ -19,7 +19,7 @@ try {
     $sentinel = Join-Path $data 'untouched.txt'
     [IO.File]::WriteAllText($sentinel, 'workspace untouched')
     & $installer @arguments
-    $exe = Join-Path $app 'Opentern.exe'
+    $exe = Join-Path $app 'opentern.exe'
     $first = (Get-FileHash -LiteralPath $exe).Hash
     & $installer @arguments
     if ((Get-FileHash -LiteralPath $exe).Hash -ne $first) { throw 'Repeated install changed executable' }

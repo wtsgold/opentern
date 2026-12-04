@@ -59,7 +59,7 @@ if ($Local) {
     Invoke-Cargo -CargoArguments @('rustc', '-p', 'opentern', '--bin', 'opentern', '--locked', '--',
         '-C', 'opt-level=2', '-C', 'debuginfo=0', '-C', 'debug-assertions=no', '-C', 'strip=debuginfo')
     if (!$BinaryPath) { $BinaryPath = Join-Path $targetDir 'debug/opentern.exe' }
-    Invoke-Package $BinaryPath (Join-Path $OutputDirectory 'Opentern-windows-x64.zip') $true
+    Invoke-Package $BinaryPath (Join-Path $OutputDirectory 'wantotrading-windows-x64.zip') $true
     exit 0
 }
 $Version = $Version.TrimStart('v')
@@ -73,7 +73,7 @@ foreach ($arch in $targets.Keys) {
     $exe = Join-Path $targetDir "$target/release/opentern.exe"
     $native = ($arch -eq 'x64' -and $env:PROCESSOR_ARCHITECTURE -eq 'AMD64') -or
               ($arch -eq 'arm64' -and $env:PROCESSOR_ARCHITECTURE -eq 'ARM64')
-    Invoke-Package $exe (Join-Path $OutputDirectory "Opentern-windows-$arch.zip") $native
+    Invoke-Package $exe (Join-Path $OutputDirectory "wantotrading-windows-$arch.zip") $native
 }
 $iscc = (Get-Command iscc -ErrorAction SilentlyContinue).Source
 if (!$iscc) { $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6/ISCC.exe' }

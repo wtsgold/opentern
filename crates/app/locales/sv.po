@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Opentern\n"
+"Project-Id-Version: wantotrading\n"
 "Language: sv\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -161,8 +161,8 @@ msgstr "En ny agentpanel"
 msgid "A sharper, calmer look"
 msgstr "Ett skarpare, lugnare utseende"
 
-msgid "A small helper keeps checking your alerts and notifies you. It stops when you open Opentern again, or when no alert is left."
-msgstr "En liten hjälpare fortsätter bevaka dina larm och meddelar dig. Den slutar när du öppnar Opentern igen eller när inga larm finns kvar."
+msgid "A small helper keeps checking your alerts and notifies you. It stops when you open wantotrading again, or when no alert is left."
+msgstr "En liten hjälpare fortsätter bevaka dina larm och meddelar dig. Den slutar när du öppnar wantotrading igen eller när inga larm finns kvar."
 
 msgid "A special session"
 msgstr "En särskild handelsdag"
@@ -345,8 +345,8 @@ msgstr "Larm i den här filen skickas till {0}."
 msgid "Alerts log"
 msgstr "Larmlogg"
 
-msgid "Alerts only fire while Opentern is open."
-msgstr "Larm utlöses bara när Opentern är öppet."
+msgid "Alerts only fire while wantotrading is open."
+msgstr "Larm utlöses bara när wantotrading är öppet."
 
 #, message
 msgid "Alerts: {0}"
@@ -395,8 +395,8 @@ msgstr "Används också av {0}"
 msgid "Americas"
 msgstr "Amerika"
 
-msgid "An alert fired while Opentern was closed"
-msgstr "Ett larm utlöstes medan Opentern var stängt"
+msgid "An alert fired while wantotrading was closed"
+msgstr "Ett larm utlöstes medan wantotrading var stängt"
 
 msgid "An app password, not your login"
 msgstr "Ett applösenord, inte din inloggning"
@@ -779,8 +779,8 @@ msgstr "Kalender"
 msgid "Camarilla"
 msgstr ""
 
-msgid "Can't find your other device. Keep its code showing, and check that both are on the same network and no firewall is blocking Opentern."
-msgstr "Hittar inte din andra enhet. Låt koden visas där och kontrollera att båda är på samma nätverk och att ingen brandvägg blockerar Opentern."
+msgid "Can't find your other device. Keep its code showing, and check that both are on the same network and no firewall is blocking wantotrading."
+msgstr "Hittar inte din andra enhet. Låt koden visas där och kontrollera att båda är på samma nätverk och att ingen brandvägg blockerar wantotrading."
 
 #, message
 msgid "Can't reach the IBKR gateway. Start the Client Portal gateway and log in, then try again."
@@ -928,8 +928,8 @@ msgstr "Kontrollera igen"
 msgid "Check for updates"
 msgstr "Sök efter uppdateringar"
 
-msgid "Check for updates when Opentern starts"
-msgstr "Sök efter uppdateringar när Opentern startar"
+msgid "Check for updates when wantotrading starts"
+msgstr "Sök efter uppdateringar när wantotrading startar"
 
 #, message
 msgid "Check {0}"
@@ -1277,8 +1277,8 @@ msgid "Couldn't save: {e}"
 msgstr "Det gick inte att spara: {e}"
 
 #, message
-msgid "Couldn't set Opentern to start at login: {e}"
-msgstr "Det gick inte att låta Opentern starta vid inloggning: {e}"
+msgid "Couldn't set wantotrading to start at login: {e}"
+msgstr "Det gick inte att låta wantotrading starta vid inloggning: {e}"
 
 #, message
 msgid "Couldn't start World Monitor: {e}"
@@ -1730,9 +1730,6 @@ msgstr "Avsluta reprisen"
 msgid "Ended the replay"
 msgstr "Avslutade reprisen"
 
-msgid "Enter Opentern"
-msgstr "Gå in i Opentern"
-
 #, message
 msgid "Enter a price."
 msgstr "Ange ett pris."
@@ -1760,6 +1757,9 @@ msgstr "Ange koden från din andra enhet"
 
 msgid "Enter this code on your other device"
 msgstr "Ange den här koden på din andra enhet"
+
+msgid "Enter wantotrading"
+msgstr "Gå in i wantotrading"
 
 msgid "Enterprise value over trailing EBITDA. For the index: total EV over total EBITDA"
 msgstr "Företagsvärde genom EBITDA för tolv månader. För indexet: totalt EV genom totalt EBITDA"
@@ -1849,8 +1849,8 @@ msgstr "Exportera och importera"
 msgid "Export: save the list of trades as a CSV file"
 msgstr "Exportera: spara affärslistan som CSV-fil"
 
-msgid "Exported {when} · Opentern {0}"
-msgstr "Exporterad {when} · Opentern {0}"
+msgid "Exported {when} · wantotrading {0}"
+msgstr "Exporterad {when} · wantotrading {0}"
 
 msgid "Exporting"
 msgstr "Exporterar"
@@ -2364,6 +2364,9 @@ msgstr "Installera {0}"
 
 msgid "Installing {0}"
 msgstr "Installerar {0}"
+
+msgid "Intelligence hub"
+msgstr "Underrättelsecenter"
 
 msgid "Interactive Brokers"
 msgstr ""
@@ -2910,6 +2913,9 @@ msgstr "Börsvärdena laddades inte, så alla rutor är lika stora"
 
 msgid "Market closed{when}"
 msgstr "Marknaden stängd{when}"
+
+msgid "Market heatmap"
+msgstr "Marknadskarta"
 
 msgid "Market holiday"
 msgstr "Börsfri dag"
@@ -3626,47 +3632,6 @@ msgstr "Öppnade {0}"
 msgid "Opened {0} in the editor"
 msgstr "Öppnade {0} i redigeraren"
 
-msgid "Opentern couldn't start"
-msgstr "Opentern kunde inte starta"
-
-msgid "Opentern export"
-msgstr "Opentern-export"
-
-msgid "Opentern in your language"
-msgstr "Opentern på ditt språk"
-
-msgid "Opentern is open in another window. Close it, then import."
-msgstr "Opentern är öppet i ett annat fönster. Stäng det och importera sedan."
-
-msgid "Opentern is up to date"
-msgstr "Opentern är uppdaterat"
-
-msgid "Opentern isn't allowed to replace itself where it's installed."
-msgstr "Opentern får inte ersätta sig själv där den är installerad."
-
-msgid "Opentern {0}"
-msgstr ""
-
-msgid "Opentern {0} is available. Click to update."
-msgstr "Opentern {0} finns. Klicka för att uppdatera."
-
-msgid "Opentern {0} is available. {why}."
-msgstr "Opentern {0} finns. {why}."
-
-msgid "Opentern {0} is installed. Click to restart."
-msgstr "Opentern {0} är installerat. Klicka för att starta om."
-
-#, message
-msgid "Opentern {0} is installed. Restart to use it."
-msgstr "Opentern {0} är installerat. Starta om för att använda det."
-
-#, message
-msgid "Opentern {0} is ready to install from the rail."
-msgstr "Opentern {0} kan installeras från sidofältet."
-
-msgid "Opentern {version}"
-msgstr ""
-
 msgid "Open|price"
 msgstr "Öppning"
 
@@ -3879,8 +3844,8 @@ msgstr "Välj din agent"
 msgid "Pick your first chart"
 msgstr "Välj ditt första diagram"
 
-msgid "Pine, Luau and JavaScript scripts stay sealed inside Opentern. They are safer alternatives."
-msgstr "Pine-, Luau- och JavaScript-skript hålls inneslutna i Opentern. De är säkrare alternativ."
+msgid "Pine, Luau and JavaScript scripts stay sealed inside wantotrading. They are safer alternatives."
+msgstr "Pine-, Luau- och JavaScript-skript hålls inneslutna i wantotrading. De är säkrare alternativ."
 
 msgid "Pitchfork"
 msgstr "Högaffel"
@@ -4044,8 +4009,8 @@ msgstr "Python-skriptet startades inte"
 msgid "Python scripts run on your computer"
 msgstr "Python-skript körs på din dator"
 
-msgid "Python scripts' alerts need Opentern open."
-msgstr "Larm från Python-skript kräver att Opentern är öppet."
+msgid "Python scripts' alerts need wantotrading open."
+msgstr "Larm från Python-skript kräver att wantotrading är öppet."
 
 msgid "Python strategies run in their own process, so the lab can't rerun them yet. Pine, Luau and JavaScript strategies work."
 msgstr "Python-strategier körs i en egen process, så labbet kan inte köra om dem än. Pine-, Luau- och JavaScript-strategier fungerar."
@@ -4329,8 +4294,8 @@ msgstr "Återställ diagramvyn"
 msgid "Respect for the Aged Day"
 msgstr "De äldres dag"
 
-msgid "Restart Opentern"
-msgstr "Starta om Opentern"
+msgid "Restart wantotrading"
+msgstr "Starta om wantotrading"
 
 msgid "Restore chart layout"
 msgstr ""
@@ -4637,9 +4602,6 @@ msgstr "Sekunder"
 msgid "Secret key"
 msgstr "Hemlig nyckel"
 
-msgid "Select World Monitor folder"
-msgstr "Välj World Monitor-mapp"
-
 msgid "Select a Pine indicator from your indicators folder."
 msgstr "Välj en Pine-indikator från indikatormappen."
 
@@ -4669,6 +4631,9 @@ msgstr "Välj layout"
 
 msgid "Select none"
 msgstr "Avmarkera alla"
+
+msgid "Select {name} folder"
+msgstr "Välj mapp för {name}"
 
 msgid "Sell"
 msgstr "Sälj"
@@ -4991,11 +4956,11 @@ msgstr "Startade en hjälpare: {0}"
 msgid "Started a replay at {0}"
 msgstr "Startade en repris vid {0}"
 
-msgid "Starting World Monitor…"
-msgstr "Startar World Monitor…"
-
 msgid "Starting capital"
 msgstr "Startkapital"
+
+msgid "Starting {name}…"
+msgstr "Startar {name}…"
 
 msgid "Status"
 msgstr "Status"
@@ -5032,6 +4997,9 @@ msgstr "Stokastiskt momentumindex"
 
 msgid "Stochastic RSI"
 msgstr "Stokastisk RSI"
+
+msgid "Stock research"
+msgstr "Aktieanalys"
 
 msgid "Stocks"
 msgstr "Aktier"
@@ -5274,7 +5242,7 @@ msgstr ""
 msgid "Telegram returned error {code}."
 msgstr ""
 
-msgid "Telegram sends directly from Opentern. Leave Webhook off unless you also need a separate HTTP notification. No Telegram JSON is required."
+msgid "Telegram sends directly from wantotrading. Leave Webhook off unless you also need a separate HTTP notification. No Telegram JSON is required."
 msgstr ""
 
 msgid "Template  {0}"
@@ -5304,8 +5272,8 @@ msgid "That file is too big to import."
 msgstr "Filen är för stor för att importeras."
 
 #, message
-msgid "That isn't an Opentern export file."
-msgstr "Det är ingen exportfil från Opentern."
+msgid "That isn't an wantotrading export file."
+msgstr ""
 
 msgid "That list has no symbols."
 msgstr "Listan har inga symboler."
@@ -5398,12 +5366,15 @@ msgstr "Installationskommandot försöker igen när en anslutning bryts och ladd
 msgid "The latest closed candle is missing or stale."
 msgstr "Den senaste stängda stapeln saknas eller är för gammal."
 
+msgid "The local dashboard could not start. Check its installation."
+msgstr "Den lokala panelen kunde inte startas. Kontrollera installationen."
+
 #, message
 msgid "The operating system could not show the notification. Check notification permissions."
 msgstr ""
 
-msgid "The other device runs a different version of Opentern. Update both, then try again."
-msgstr "Den andra enheten kör en annan version av Opentern. Uppdatera båda och försök igen."
+msgid "The other device runs a different version of wantotrading. Update both, then try again."
+msgstr "Den andra enheten kör en annan version av wantotrading. Uppdatera båda och försök igen."
 
 msgid "The port should be a number, usually 587 or 465."
 msgstr "Porten ska vara ett tal, oftast 587 eller 465."
@@ -5510,8 +5481,8 @@ msgid "This file has {0} Python scripts"
 msgstr "Filen innehåller {0} Python-skript"
 
 #, message
-msgid "This file was made by a newer version of Opentern. Update Opentern to import it."
-msgstr "Filen skapades av en nyare version av Opentern. Uppdatera Opentern för att importera den."
+msgid "This file was made by a newer version of wantotrading. Update wantotrading to import it."
+msgstr ""
 
 msgid "This indicator needs an alertcondition() for the signal to scan."
 msgstr "Indikatorn behöver alertcondition() för signalen som ska sökas."
@@ -6023,14 +5994,14 @@ msgstr "Det som fanns är sparat i mappen för säkerhetskopior."
 msgid "What's new"
 msgstr "Nyheter"
 
-msgid "When Opentern is closed"
-msgstr "När Opentern är stängt"
-
 msgid "When it's"
 msgstr "När det är"
 
 msgid "When the price is"
 msgstr "När priset är"
+
+msgid "When wantotrading is closed"
+msgstr "När wantotrading är stängt"
 
 msgid "Which plot to show (0 is the first)"
 msgstr "Vilken plott som visas (0 är den första)"
@@ -6278,8 +6249,8 @@ msgstr "log"
 msgid "low"
 msgstr "lägsta"
 
-msgid "macOS asks once. If Opentern isn't allowed, turn it on here, then try again."
-msgstr "macOS frågar en gång. Om Opentern inte är tillåtet, slå på det här och försök igen."
+msgid "macOS asks once. If wantotrading isn't allowed, turn it on here, then try again."
+msgstr "macOS frågar en gång. Om wantotrading inte är tillåtet, slå på det här och försök igen."
 
 msgid "ohlc4"
 msgstr ""
@@ -6308,6 +6279,47 @@ msgstr "mot SMA 200 %"
 
 msgid "vs SMA 50 %"
 msgstr "mot SMA 50 %"
+
+msgid "wantotrading couldn't start"
+msgstr "wantotrading kunde inte starta"
+
+msgid "wantotrading export"
+msgstr "wantotrading-export"
+
+msgid "wantotrading in your language"
+msgstr "wantotrading på ditt språk"
+
+msgid "wantotrading is open in another window. Close it, then import."
+msgstr "wantotrading är öppet i ett annat fönster. Stäng det och importera sedan."
+
+msgid "wantotrading is up to date"
+msgstr "wantotrading är uppdaterat"
+
+msgid "wantotrading isn't allowed to replace itself where it's installed."
+msgstr "wantotrading får inte ersätta sig själv där den är installerad."
+
+msgid "wantotrading {0}"
+msgstr ""
+
+msgid "wantotrading {0} is available. Click to update."
+msgstr "wantotrading {0} finns. Klicka för att uppdatera."
+
+msgid "wantotrading {0} is available. {why}."
+msgstr "wantotrading {0} finns. {why}."
+
+msgid "wantotrading {0} is installed. Click to restart."
+msgstr "wantotrading {0} är installerat. Klicka för att starta om."
+
+#, message
+msgid "wantotrading {0} is installed. Restart to use it."
+msgstr "wantotrading {0} är installerat. Starta om för att använda det."
+
+#, message
+msgid "wantotrading {0} is ready to install from the rail."
+msgstr "wantotrading {0} kan installeras från sidofältet."
+
+msgid "wantotrading {version}"
+msgstr ""
 
 msgid "your other device"
 msgstr "din andra enhet"
@@ -6554,8 +6566,8 @@ msgid "{name} stopped: {err}"
 msgstr "{name} avslutades: {err}"
 
 #, message
-msgid "{n} alerts fired while Opentern was closed"
-msgstr "{n} larm utlöstes medan Opentern var stängt"
+msgid "{n} alerts fired while wantotrading was closed"
+msgstr "{n} larm utlöstes medan wantotrading var stängt"
 
 msgid "{n} charts"
 msgstr "{n} diagram"
@@ -6638,15 +6650,3 @@ msgstr "{w} fönster × {p} körningar på diagrammets {n} staplar."
 
 msgid "{w}px"
 msgstr ""
-
-msgid "Select {name} folder"
-msgstr "Välj mapp för {name}"
-
-msgid "Starting {name}…"
-msgstr "Startar {name}…"
-
-msgid "The local dashboard could not start. Check its installation."
-msgstr "Den lokala panelen kunde inte startas. Kontrollera installationen."
-
-msgid "OSIRIS"
-msgstr "OSIRIS"

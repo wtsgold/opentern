@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Opentern\n"
+"Project-Id-Version: wantotrading\n"
 "Language: \n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -161,7 +161,7 @@ msgstr ""
 msgid "A sharper, calmer look"
 msgstr ""
 
-msgid "A small helper keeps checking your alerts and notifies you. It stops when you open Opentern again, or when no alert is left."
+msgid "A small helper keeps checking your alerts and notifies you. It stops when you open wantotrading again, or when no alert is left."
 msgstr ""
 
 msgid "A special session"
@@ -345,7 +345,7 @@ msgstr ""
 msgid "Alerts log"
 msgstr ""
 
-msgid "Alerts only fire while Opentern is open."
+msgid "Alerts only fire while wantotrading is open."
 msgstr ""
 
 #, message
@@ -395,7 +395,7 @@ msgstr ""
 msgid "Americas"
 msgstr ""
 
-msgid "An alert fired while Opentern was closed"
+msgid "An alert fired while wantotrading was closed"
 msgstr ""
 
 msgid "An app password, not your login"
@@ -779,7 +779,7 @@ msgstr ""
 msgid "Camarilla"
 msgstr ""
 
-msgid "Can't find your other device. Keep its code showing, and check that both are on the same network and no firewall is blocking Opentern."
+msgid "Can't find your other device. Keep its code showing, and check that both are on the same network and no firewall is blocking wantotrading."
 msgstr ""
 
 #, message
@@ -928,7 +928,7 @@ msgstr ""
 msgid "Check for updates"
 msgstr ""
 
-msgid "Check for updates when Opentern starts"
+msgid "Check for updates when wantotrading starts"
 msgstr ""
 
 #, message
@@ -1277,7 +1277,7 @@ msgid "Couldn't save: {e}"
 msgstr ""
 
 #, message
-msgid "Couldn't set Opentern to start at login: {e}"
+msgid "Couldn't set wantotrading to start at login: {e}"
 msgstr ""
 
 #, message
@@ -1730,9 +1730,6 @@ msgstr ""
 msgid "Ended the replay"
 msgstr ""
 
-msgid "Enter Opentern"
-msgstr ""
-
 #, message
 msgid "Enter a price."
 msgstr ""
@@ -1759,6 +1756,9 @@ msgid "Enter the code from your other device"
 msgstr ""
 
 msgid "Enter this code on your other device"
+msgstr ""
+
+msgid "Enter wantotrading"
 msgstr ""
 
 msgid "Enterprise value over trailing EBITDA. For the index: total EV over total EBITDA"
@@ -1849,7 +1849,7 @@ msgstr ""
 msgid "Export: save the list of trades as a CSV file"
 msgstr ""
 
-msgid "Exported {when} · Opentern {0}"
+msgid "Exported {when} · wantotrading {0}"
 msgstr ""
 
 msgid "Exporting"
@@ -2363,6 +2363,9 @@ msgid "Install {0}"
 msgstr ""
 
 msgid "Installing {0}"
+msgstr ""
+
+msgid "Intelligence hub"
 msgstr ""
 
 msgid "Interactive Brokers"
@@ -2909,6 +2912,9 @@ msgid "Market caps didn't load, so every tile is the same size"
 msgstr ""
 
 msgid "Market closed{when}"
+msgstr ""
+
+msgid "Market heatmap"
 msgstr ""
 
 msgid "Market holiday"
@@ -3626,47 +3632,6 @@ msgstr ""
 msgid "Opened {0} in the editor"
 msgstr ""
 
-msgid "Opentern couldn't start"
-msgstr ""
-
-msgid "Opentern export"
-msgstr ""
-
-msgid "Opentern in your language"
-msgstr ""
-
-msgid "Opentern is open in another window. Close it, then import."
-msgstr ""
-
-msgid "Opentern is up to date"
-msgstr ""
-
-msgid "Opentern isn't allowed to replace itself where it's installed."
-msgstr ""
-
-msgid "Opentern {0}"
-msgstr ""
-
-msgid "Opentern {0} is available. Click to update."
-msgstr ""
-
-msgid "Opentern {0} is available. {why}."
-msgstr ""
-
-msgid "Opentern {0} is installed. Click to restart."
-msgstr ""
-
-#, message
-msgid "Opentern {0} is installed. Restart to use it."
-msgstr ""
-
-#, message
-msgid "Opentern {0} is ready to install from the rail."
-msgstr ""
-
-msgid "Opentern {version}"
-msgstr ""
-
 msgid "Open|price"
 msgstr ""
 
@@ -3879,7 +3844,7 @@ msgstr ""
 msgid "Pick your first chart"
 msgstr ""
 
-msgid "Pine, Luau and JavaScript scripts stay sealed inside Opentern. They are safer alternatives."
+msgid "Pine, Luau and JavaScript scripts stay sealed inside wantotrading. They are safer alternatives."
 msgstr ""
 
 msgid "Pitchfork"
@@ -4044,7 +4009,7 @@ msgstr ""
 msgid "Python scripts run on your computer"
 msgstr ""
 
-msgid "Python scripts' alerts need Opentern open."
+msgid "Python scripts' alerts need wantotrading open."
 msgstr ""
 
 msgid "Python strategies run in their own process, so the lab can't rerun them yet. Pine, Luau and JavaScript strategies work."
@@ -4329,7 +4294,7 @@ msgstr ""
 msgid "Respect for the Aged Day"
 msgstr ""
 
-msgid "Restart Opentern"
+msgid "Restart wantotrading"
 msgstr ""
 
 msgid "Restore chart layout"
@@ -4637,9 +4602,6 @@ msgstr ""
 msgid "Secret key"
 msgstr ""
 
-msgid "Select World Monitor folder"
-msgstr ""
-
 msgid "Select a Pine indicator from your indicators folder."
 msgstr ""
 
@@ -4668,6 +4630,9 @@ msgid "Select layout"
 msgstr ""
 
 msgid "Select none"
+msgstr ""
+
+msgid "Select {name} folder"
 msgstr ""
 
 msgid "Sell"
@@ -4991,10 +4956,10 @@ msgstr ""
 msgid "Started a replay at {0}"
 msgstr ""
 
-msgid "Starting World Monitor…"
+msgid "Starting capital"
 msgstr ""
 
-msgid "Starting capital"
+msgid "Starting {name}…"
 msgstr ""
 
 msgid "Status"
@@ -5031,6 +4996,9 @@ msgid "Stochastic Momentum Index"
 msgstr ""
 
 msgid "Stochastic RSI"
+msgstr ""
+
+msgid "Stock research"
 msgstr ""
 
 msgid "Stocks"
@@ -5274,7 +5242,7 @@ msgstr ""
 msgid "Telegram returned error {code}."
 msgstr ""
 
-msgid "Telegram sends directly from Opentern. Leave Webhook off unless you also need a separate HTTP notification. No Telegram JSON is required."
+msgid "Telegram sends directly from wantotrading. Leave Webhook off unless you also need a separate HTTP notification. No Telegram JSON is required."
 msgstr ""
 
 msgid "Template  {0}"
@@ -5304,7 +5272,7 @@ msgid "That file is too big to import."
 msgstr ""
 
 #, message
-msgid "That isn't an Opentern export file."
+msgid "That isn't an wantotrading export file."
 msgstr ""
 
 msgid "That list has no symbols."
@@ -5398,11 +5366,14 @@ msgstr ""
 msgid "The latest closed candle is missing or stale."
 msgstr ""
 
+msgid "The local dashboard could not start. Check its installation."
+msgstr ""
+
 #, message
 msgid "The operating system could not show the notification. Check notification permissions."
 msgstr ""
 
-msgid "The other device runs a different version of Opentern. Update both, then try again."
+msgid "The other device runs a different version of wantotrading. Update both, then try again."
 msgstr ""
 
 msgid "The port should be a number, usually 587 or 465."
@@ -5510,7 +5481,7 @@ msgid "This file has {0} Python scripts"
 msgstr ""
 
 #, message
-msgid "This file was made by a newer version of Opentern. Update Opentern to import it."
+msgid "This file was made by a newer version of wantotrading. Update wantotrading to import it."
 msgstr ""
 
 msgid "This indicator needs an alertcondition() for the signal to scan."
@@ -6023,13 +5994,13 @@ msgstr ""
 msgid "What's new"
 msgstr ""
 
-msgid "When Opentern is closed"
-msgstr ""
-
 msgid "When it's"
 msgstr ""
 
 msgid "When the price is"
+msgstr ""
+
+msgid "When wantotrading is closed"
 msgstr ""
 
 msgid "Which plot to show (0 is the first)"
@@ -6278,7 +6249,7 @@ msgstr ""
 msgid "low"
 msgstr ""
 
-msgid "macOS asks once. If Opentern isn't allowed, turn it on here, then try again."
+msgid "macOS asks once. If wantotrading isn't allowed, turn it on here, then try again."
 msgstr ""
 
 msgid "ohlc4"
@@ -6307,6 +6278,47 @@ msgid "vs SMA 200 %"
 msgstr ""
 
 msgid "vs SMA 50 %"
+msgstr ""
+
+msgid "wantotrading couldn't start"
+msgstr ""
+
+msgid "wantotrading export"
+msgstr ""
+
+msgid "wantotrading in your language"
+msgstr ""
+
+msgid "wantotrading is open in another window. Close it, then import."
+msgstr ""
+
+msgid "wantotrading is up to date"
+msgstr ""
+
+msgid "wantotrading isn't allowed to replace itself where it's installed."
+msgstr ""
+
+msgid "wantotrading {0}"
+msgstr ""
+
+msgid "wantotrading {0} is available. Click to update."
+msgstr ""
+
+msgid "wantotrading {0} is available. {why}."
+msgstr ""
+
+msgid "wantotrading {0} is installed. Click to restart."
+msgstr ""
+
+#, message
+msgid "wantotrading {0} is installed. Restart to use it."
+msgstr ""
+
+#, message
+msgid "wantotrading {0} is ready to install from the rail."
+msgstr ""
+
+msgid "wantotrading {version}"
 msgstr ""
 
 msgid "your other device"
@@ -6554,7 +6566,7 @@ msgid "{name} stopped: {err}"
 msgstr ""
 
 #, message
-msgid "{n} alerts fired while Opentern was closed"
+msgid "{n} alerts fired while wantotrading was closed"
 msgstr ""
 
 msgid "{n} charts"

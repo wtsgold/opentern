@@ -39,3 +39,5 @@ html.wm-pro-banner-reserved .pro-banner-slot { min-height:0; }
 .ot-market-empty { display:none!important; } #ot-global-market-filter { position:fixed;z-index:450;height:32px;box-sizing:border-box;margin:0;background:var(--bg);border:1px solid var(--border);font:11px var(--font-mono,monospace);padding:4px 10px;gap:8px; } #ot-global-market-filter select { color:var(--text);background:var(--surface);border-color:var(--border);font:inherit;padding:2px 6px; }
 #ot-global-market-filter[hidden] { display:none!important; }
 html[data-variant="finance"][data-ot-news-market]:not([data-ot-news-market="all"]) #panelsGrid .panel:is([data-panel="live-news"],[data-panel="live-webcams"]) { display:none!important; }
+/* The shared product wordmark fits both desktop and compact headers. */
+.logo,.logo-mobile{font-size:15px!important;letter-spacing:.06em!important;text-transform:none!important}

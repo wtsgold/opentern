@@ -586,7 +586,7 @@ impl Alerts {
         };
         let d = Delivery {
             id: 0,
-            title: format!("Opentern: {name}"),
+            title: format!("wantotrading: {name}"),
             body,
             notify: a.notify,
             sound: a.sound,
@@ -954,9 +954,9 @@ impl App {
         }
         let _ = self.store.set_value(key, "0");
         let title = if n == 1 {
-            nt!("An alert fired while Opentern was closed").to_string()
+            nt!("An alert fired while wantotrading was closed").to_string()
         } else {
-            msg!("{n} alerts fired while Opentern was closed")
+            msg!("{n} alerts fired while wantotrading was closed")
         };
         self.notify(crate::icons::ph::ALARM, &title, "", None, true);
     }

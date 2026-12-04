@@ -1,5 +1,5 @@
 //! Keyboard shortcuts that can be changed (Settings → Keyboard shortcuts):
-//! the actions, their default chords (TradingView's, plus Opentern's own)
+//! the actions, their default chords (TradingView's, plus wantotrading's own)
 //! and the user's changes. The changes are kept in the workspace
 //! (`shortcuts` in settings, `{"<action>": "Alt T" | ""}`), read once at
 //! launch; frames only look them up.

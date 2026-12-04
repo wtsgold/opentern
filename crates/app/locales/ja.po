@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Opentern\n"
+"Project-Id-Version: wantotrading\n"
 "Language: ja\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -161,8 +161,8 @@ msgstr "新しいエージェントパネル"
 msgid "A sharper, calmer look"
 msgstr "よりくっきり、落ち着いた見た目"
 
-msgid "A small helper keeps checking your alerts and notifies you. It stops when you open Opentern again, or when no alert is left."
-msgstr "小さなヘルパーがアラートの監視を続けて通知します。Openternを再び開くか、アラートがなくなると停止します。"
+msgid "A small helper keeps checking your alerts and notifies you. It stops when you open wantotrading again, or when no alert is left."
+msgstr "小さなヘルパーがアラートの監視を続けて通知します。wantotradingを再び開くか、アラートがなくなると停止します。"
 
 msgid "A special session"
 msgstr "特別セッション"
@@ -345,8 +345,8 @@ msgstr "このファイルのアラートは{0}に送信されます。"
 msgid "Alerts log"
 msgstr "アラートログ"
 
-msgid "Alerts only fire while Opentern is open."
-msgstr "アラートはOpenternを開いている間だけ発動します。"
+msgid "Alerts only fire while wantotrading is open."
+msgstr "アラートはwantotradingを開いている間だけ発動します。"
 
 #, message
 msgid "Alerts: {0}"
@@ -395,8 +395,8 @@ msgstr "{0}でも使用中"
 msgid "Americas"
 msgstr "南北アメリカ"
 
-msgid "An alert fired while Opentern was closed"
-msgstr "Opentern終了中にアラートが発動しました"
+msgid "An alert fired while wantotrading was closed"
+msgstr "wantotrading終了中にアラートが発動しました"
 
 msgid "An app password, not your login"
 msgstr "ログイン用ではなくアプリパスワード"
@@ -779,8 +779,8 @@ msgstr "カレンダー"
 msgid "Camarilla"
 msgstr "カマリラ"
 
-msgid "Can't find your other device. Keep its code showing, and check that both are on the same network and no firewall is blocking Opentern."
-msgstr "もう一方のデバイスが見つかりません。コードを表示したまま、両方が同じネットワークにあり、ファイアウォールがOpenternをブロックしていないか確認してください。"
+msgid "Can't find your other device. Keep its code showing, and check that both are on the same network and no firewall is blocking wantotrading."
+msgstr "もう一方のデバイスが見つかりません。コードを表示したまま、両方が同じネットワークにあり、ファイアウォールがwantotradingをブロックしていないか確認してください。"
 
 #, message
 msgid "Can't reach the IBKR gateway. Start the Client Portal gateway and log in, then try again."
@@ -928,8 +928,8 @@ msgstr "再確認"
 msgid "Check for updates"
 msgstr "更新を確認"
 
-msgid "Check for updates when Opentern starts"
-msgstr "Openternの起動時に更新を確認"
+msgid "Check for updates when wantotrading starts"
+msgstr "wantotradingの起動時に更新を確認"
 
 #, message
 msgid "Check {0}"
@@ -1277,8 +1277,8 @@ msgid "Couldn't save: {e}"
 msgstr "保存できません: {e}"
 
 #, message
-msgid "Couldn't set Opentern to start at login: {e}"
-msgstr "ログイン時にOpenternを起動する設定ができません: {e}"
+msgid "Couldn't set wantotrading to start at login: {e}"
+msgstr "ログイン時にwantotradingを起動する設定ができません: {e}"
 
 #, message
 msgid "Couldn't start World Monitor: {e}"
@@ -1730,9 +1730,6 @@ msgstr "リプレイを終了"
 msgid "Ended the replay"
 msgstr "リプレイを終了しました"
 
-msgid "Enter Opentern"
-msgstr "Openternに入る"
-
 #, message
 msgid "Enter a price."
 msgstr "価格を入力してください。"
@@ -1760,6 +1757,9 @@ msgstr "もう一方のデバイスのコードを入力"
 
 msgid "Enter this code on your other device"
 msgstr "もう一方のデバイスでこのコードを入力"
+
+msgid "Enter wantotrading"
+msgstr "wantotradingに入る"
 
 msgid "Enterprise value over trailing EBITDA. For the index: total EV over total EBITDA"
 msgstr "企業価値 ÷ 直近12か月のEBITDA。指数では合計EV ÷ 合計EBITDA"
@@ -1849,8 +1849,8 @@ msgstr "エクスポートとインポート"
 msgid "Export: save the list of trades as a CSV file"
 msgstr "エクスポート: トレード一覧をCSVで保存"
 
-msgid "Exported {when} · Opentern {0}"
-msgstr "{when} エクスポート · Opentern {0}"
+msgid "Exported {when} · wantotrading {0}"
+msgstr "{when} エクスポート · wantotrading {0}"
 
 msgid "Exporting"
 msgstr "エクスポート中"
@@ -2364,6 +2364,9 @@ msgstr "{0}をインストール"
 
 msgid "Installing {0}"
 msgstr "{0} をインストールしています"
+
+msgid "Intelligence hub"
+msgstr "情報センター"
 
 msgid "Interactive Brokers"
 msgstr ""
@@ -2910,6 +2913,9 @@ msgstr "時価総額を読み込めなかったため、すべて同じ大きさ
 
 msgid "Market closed{when}"
 msgstr "市場は閉場{when}"
+
+msgid "Market heatmap"
+msgstr "市場ヒートマップ"
 
 msgid "Market holiday"
 msgstr "市場休業日"
@@ -3626,47 +3632,6 @@ msgstr "{0}を開きました"
 msgid "Opened {0} in the editor"
 msgstr "{0}をエディターで開きました"
 
-msgid "Opentern couldn't start"
-msgstr "Openternを起動できませんでした"
-
-msgid "Opentern export"
-msgstr "Openternエクスポート"
-
-msgid "Opentern in your language"
-msgstr "あなたの言語で使える Opentern"
-
-msgid "Opentern is open in another window. Close it, then import."
-msgstr "Openternが別のウィンドウで開いています。閉じてからインポートしてください。"
-
-msgid "Opentern is up to date"
-msgstr "Openternは最新です"
-
-msgid "Opentern isn't allowed to replace itself where it's installed."
-msgstr "Opentern はインストール先で自分自身を置き換える権限がありません。"
-
-msgid "Opentern {0}"
-msgstr ""
-
-msgid "Opentern {0} is available. Click to update."
-msgstr "Opentern {0}が利用できます。クリックで更新します。"
-
-msgid "Opentern {0} is available. {why}."
-msgstr "Opentern {0}が利用できます。{why}。"
-
-msgid "Opentern {0} is installed. Click to restart."
-msgstr "Opentern {0}をインストールしました。クリックで再起動します。"
-
-#, message
-msgid "Opentern {0} is installed. Restart to use it."
-msgstr "Opentern {0}をインストールしました。再起動すると使えます。"
-
-#, message
-msgid "Opentern {0} is ready to install from the rail."
-msgstr "Opentern {0}はサイドのバーからインストールできます。"
-
-msgid "Opentern {version}"
-msgstr ""
-
 msgid "Open|price"
 msgstr "始値"
 
@@ -3879,8 +3844,8 @@ msgstr "エージェントを選択"
 msgid "Pick your first chart"
 msgstr "最初のチャートを選択"
 
-msgid "Pine, Luau and JavaScript scripts stay sealed inside Opentern. They are safer alternatives."
-msgstr "Pine、Luau、JavaScriptのスクリプトはOpentern内に隔離されます。より安全な選択肢です。"
+msgid "Pine, Luau and JavaScript scripts stay sealed inside wantotrading. They are safer alternatives."
+msgstr "Pine、Luau、JavaScriptのスクリプトはwantotrading内に隔離されます。より安全な選択肢です。"
 
 msgid "Pitchfork"
 msgstr "ピッチフォーク"
@@ -4044,8 +4009,8 @@ msgstr "Pythonスクリプトは開始されていません"
 msgid "Python scripts run on your computer"
 msgstr "Pythonスクリプトはこのコンピューターで動きます"
 
-msgid "Python scripts' alerts need Opentern open."
-msgstr "Pythonスクリプトのアラートには、Openternを開いておく必要があります。"
+msgid "Python scripts' alerts need wantotrading open."
+msgstr "Pythonスクリプトのアラートには、wantotradingを開いておく必要があります。"
 
 msgid "Python strategies run in their own process, so the lab can't rerun them yet. Pine, Luau and JavaScript strategies work."
 msgstr "Pythonのストラテジーは別プロセスで動くため、ラボではまだ再実行できません。Pine、Luau、JavaScriptは使えます。"
@@ -4329,8 +4294,8 @@ msgstr "チャート表示をリセット"
 msgid "Respect for the Aged Day"
 msgstr "敬老の日"
 
-msgid "Restart Opentern"
-msgstr "Openternを再起動"
+msgid "Restart wantotrading"
+msgstr "wantotradingを再起動"
 
 msgid "Restore chart layout"
 msgstr ""
@@ -4637,9 +4602,6 @@ msgstr "秒"
 msgid "Secret key"
 msgstr "シークレットキー"
 
-msgid "Select World Monitor folder"
-msgstr "World Monitor フォルダーを選択"
-
 msgid "Select a Pine indicator from your indicators folder."
 msgstr "インジケーターフォルダーから Pine インジケーターを選択してください。"
 
@@ -4669,6 +4631,9 @@ msgstr "レイアウトを選択"
 
 msgid "Select none"
 msgstr "選択を解除"
+
+msgid "Select {name} folder"
+msgstr "{name} のフォルダーを選択"
 
 msgid "Sell"
 msgstr "売り"
@@ -4991,11 +4956,11 @@ msgstr "ヘルパーを起動しました: {0}"
 msgid "Started a replay at {0}"
 msgstr "{0}からリプレイを開始しました"
 
-msgid "Starting World Monitor…"
-msgstr "World Monitor を起動中…"
-
 msgid "Starting capital"
 msgstr "開始資金"
+
+msgid "Starting {name}…"
+msgstr "{name} を起動中…"
 
 msgid "Status"
 msgstr "状態"
@@ -5032,6 +4997,9 @@ msgstr "ストキャスティクスモメンタム指数"
 
 msgid "Stochastic RSI"
 msgstr "ストキャスティクスRSI"
+
+msgid "Stock research"
+msgstr "株式リサーチ"
 
 msgid "Stocks"
 msgstr "株式"
@@ -5274,7 +5242,7 @@ msgstr ""
 msgid "Telegram returned error {code}."
 msgstr ""
 
-msgid "Telegram sends directly from Opentern. Leave Webhook off unless you also need a separate HTTP notification. No Telegram JSON is required."
+msgid "Telegram sends directly from wantotrading. Leave Webhook off unless you also need a separate HTTP notification. No Telegram JSON is required."
 msgstr ""
 
 msgid "Template  {0}"
@@ -5304,8 +5272,8 @@ msgid "That file is too big to import."
 msgstr "ファイルが大きすぎてインポートできません。"
 
 #, message
-msgid "That isn't an Opentern export file."
-msgstr "Openternのエクスポートファイルではありません。"
+msgid "That isn't an wantotrading export file."
+msgstr ""
 
 msgid "That list has no symbols."
 msgstr "そのリストに銘柄がありません。"
@@ -5398,12 +5366,15 @@ msgstr "インストールコマンドは接続が切れると再試行し、一
 msgid "The latest closed candle is missing or stale."
 msgstr "最新の確定足がないか、データが古くなっています。"
 
+msgid "The local dashboard could not start. Check its installation."
+msgstr "ローカルダッシュボードを起動できませんでした。インストールを確認してください。"
+
 #, message
 msgid "The operating system could not show the notification. Check notification permissions."
 msgstr ""
 
-msgid "The other device runs a different version of Opentern. Update both, then try again."
-msgstr "もう一方のデバイスのOpenternはバージョンが異なります。両方を更新して再度お試しください。"
+msgid "The other device runs a different version of wantotrading. Update both, then try again."
+msgstr "もう一方のデバイスのwantotradingはバージョンが異なります。両方を更新して再度お試しください。"
 
 msgid "The port should be a number, usually 587 or 465."
 msgstr "ポートは数字です。通常は587か465です。"
@@ -5510,8 +5481,8 @@ msgid "This file has {0} Python scripts"
 msgstr "このファイルにはPythonスクリプトが{0}個あります"
 
 #, message
-msgid "This file was made by a newer version of Opentern. Update Opentern to import it."
-msgstr "このファイルは新しいバージョンのOpenternで作られています。Openternを更新するとインポートできます。"
+msgid "This file was made by a newer version of wantotrading. Update wantotrading to import it."
+msgstr ""
 
 msgid "This indicator needs an alertcondition() for the signal to scan."
 msgstr "スキャン対象のシグナルを alertcondition() で定義する必要があります。"
@@ -6023,14 +5994,14 @@ msgstr "以前の内容はバックアップフォルダーに保存されてい
 msgid "What's new"
 msgstr "新機能"
 
-msgid "When Opentern is closed"
-msgstr "Opentern終了時"
-
 msgid "When it's"
 msgstr "条件"
 
 msgid "When the price is"
 msgstr "価格が次のとき"
+
+msgid "When wantotrading is closed"
+msgstr "wantotrading終了時"
 
 msgid "Which plot to show (0 is the first)"
 msgstr "表示するプロット (0が最初)"
@@ -6278,8 +6249,8 @@ msgstr "対数"
 msgid "low"
 msgstr "安値"
 
-msgid "macOS asks once. If Opentern isn't allowed, turn it on here, then try again."
-msgstr "macOSは一度だけ確認します。Openternが許可されていない場合は、ここでオンにして再度お試しください。"
+msgid "macOS asks once. If wantotrading isn't allowed, turn it on here, then try again."
+msgstr "macOSは一度だけ確認します。wantotradingが許可されていない場合は、ここでオンにして再度お試しください。"
 
 msgid "ohlc4"
 msgstr ""
@@ -6308,6 +6279,47 @@ msgstr "対 SMA 200 %"
 
 msgid "vs SMA 50 %"
 msgstr "対 SMA 50 %"
+
+msgid "wantotrading couldn't start"
+msgstr "wantotradingを起動できませんでした"
+
+msgid "wantotrading export"
+msgstr "wantotradingエクスポート"
+
+msgid "wantotrading in your language"
+msgstr "あなたの言語で使える wantotrading"
+
+msgid "wantotrading is open in another window. Close it, then import."
+msgstr "wantotradingが別のウィンドウで開いています。閉じてからインポートしてください。"
+
+msgid "wantotrading is up to date"
+msgstr "wantotradingは最新です"
+
+msgid "wantotrading isn't allowed to replace itself where it's installed."
+msgstr "wantotrading はインストール先で自分自身を置き換える権限がありません。"
+
+msgid "wantotrading {0}"
+msgstr ""
+
+msgid "wantotrading {0} is available. Click to update."
+msgstr "wantotrading {0}が利用できます。クリックで更新します。"
+
+msgid "wantotrading {0} is available. {why}."
+msgstr "wantotrading {0}が利用できます。{why}。"
+
+msgid "wantotrading {0} is installed. Click to restart."
+msgstr "wantotrading {0}をインストールしました。クリックで再起動します。"
+
+#, message
+msgid "wantotrading {0} is installed. Restart to use it."
+msgstr "wantotrading {0}をインストールしました。再起動すると使えます。"
+
+#, message
+msgid "wantotrading {0} is ready to install from the rail."
+msgstr "wantotrading {0}はサイドのバーからインストールできます。"
+
+msgid "wantotrading {version}"
+msgstr ""
 
 msgid "your other device"
 msgstr "もう一方のデバイス"
@@ -6554,8 +6566,8 @@ msgid "{name} stopped: {err}"
 msgstr "{name}が停止しました: {err}"
 
 #, message
-msgid "{n} alerts fired while Opentern was closed"
-msgstr "Opentern終了中に{n}件のアラートが発動しました"
+msgid "{n} alerts fired while wantotrading was closed"
+msgstr "wantotrading終了中に{n}件のアラートが発動しました"
 
 msgid "{n} charts"
 msgstr "{n}チャート"
@@ -6638,15 +6650,3 @@ msgstr "チャートの{n}本で、{w}期間 × {p}回。"
 
 msgid "{w}px"
 msgstr ""
-
-msgid "Select {name} folder"
-msgstr "{name} のフォルダーを選択"
-
-msgid "Starting {name}…"
-msgstr "{name} を起動中…"
-
-msgid "The local dashboard could not start. Check its installation."
-msgstr "ローカルダッシュボードを起動できませんでした。インストールを確認してください。"
-
-msgid "OSIRIS"
-msgstr "OSIRIS"

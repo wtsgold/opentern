@@ -206,7 +206,7 @@ fn deliver(d: &Delivery) -> Vec<DeliveryResult> {
         let outcome = match r.channel.as_str() {
             "Desktop notification" => {
                 let mut n = notify_rust::Notification::new();
-                n.summary(&d.title).body(&d.body).appname("Opentern");
+                n.summary(&d.title).body(&d.body).appname("wantotrading");
                 if d.sound {
                     n.sound_name("message-new-instant");
                 }

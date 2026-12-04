@@ -1,5 +1,14 @@
 # Changelog
 
+## wantotrading branding
+
+- Added independent stock-research and market workspaces on the right rail, with retained sessions.
+- Replaced embedded market widgets with own provider data, weighted heatmaps and daily technicals; excluded the extra K-line board.
+
+- Unified desktop and integrated dashboard product wordmarks, app titles and public package names.
+- Point update checks and installation links to the fork; preserve workspace, credentials and existing theme compatibility.
+- Keep upstream copyright and independent dashboard source/license credits.
+
 ## Unreleased
 
 - Add an independently hosted OSIRIS entry on the right rail, with a pinned MIT

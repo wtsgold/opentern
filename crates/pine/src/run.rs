@@ -1448,7 +1448,7 @@ impl PineStudy {
             ("use_bar_magnifier", "the bar magnifier"),
         ] {
             if prog.props.get(prop).and_then(|v| v.as_bool()) == Some(true) {
-                g.log(format!("Note: this strategy uses {prop}. Opentern doesn't simulate {what}, so results can differ from TradingView's."));
+                g.log(format!("Note: this strategy uses {prop}. wantotrading doesn't simulate {what}, so results can differ from TradingView's."));
             }
         }
         g.out = OutBuf {

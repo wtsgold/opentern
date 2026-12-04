@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Opentern's local dashboard controls. Feed text is always inserted as text.
+// wantotrading's local dashboard controls. Feed text is always inserted as text.
 import '/opentern-markets.mjs';
 import '/opentern-ships.mjs';
 import '/opentern-news-filter.mjs';
@@ -29,9 +29,9 @@ const copy = {
   },
 };
 copy['zh-TW'] = { ...copy.zh, language:'語言', shipping:'航運要道', airports:'機場延誤', details:'詳情', close:'關閉', refresh:'重新整理', loading:'載入中…', unavailable:'暫無資料覆蓋', stale:'資料已過期', partial:'部分覆蓋', source:'來源', observed:'觀測時間', retrieved:'擷取時間', daily:'每日快照', shippingNote:'風險評分或流量下降不代表航道已堵塞。此處為每日資料，並非即時封航通報。', tankerTitle:'伊朗周邊油輪', tankerNote:'僅統計 15 分鐘內的 AIS 觀測。低速指速度 ≤0.5 節，不等於確認錨泊或堵塞；資料覆蓋不完整。', tankerUnavailable:'暫無新鮮油輪位置。接入自己的 AIS 資料源後可查看觀測數量；缺少覆蓋不代表沒有船。', hormuz:'荷莫茲海峽', persian_gulf:'波斯灣西部', oman:'阿曼灣', vessels:'觀測到的油輪', slow:'低速／靜止', unknownSpeed:'速度未知', congestion:'擁堵程度', flow:'流量／基準', score:'風險評分', crossings:'24 小時通行船數', tankers:'24 小時通行油輪數', warnings:'航行警告', normal:'正常', high:'高', elevated:'升高', low:'低', unknown:'未知', green:'低風險', yellow:'風險升高', red:'高風險', aviationNote:'FAA 資料覆蓋美國機場。國際機場取決於上游覆蓋；部分通告僅限制特定機型，請閱讀原始條件。未列出的機場不代表運作正常。', intl:'國際機場', intlUnavailable:'國際機場暫無覆蓋，不能據此判斷全球航班正常。', noEvents:'此來源目前沒有有效期內的事件。', minutes:'分鐘', groundStop:'地面停飛', groundDelay:'地面延誤', airportClosure:'關閉通告', arrivalDelay:'抵達延誤', departureDelay:'出發延誤', freeForm:'有條件限制／航行通告', deicing:'除冰', translate:'翻譯', original:'查看原文', translating:'翻譯中…', translationFailed:'翻譯暫不可用，請稍後重試。', quota:'翻譯額度已用完，請稍後重試。', translationTip:'點擊後將此條公開標題和摘要送至 MyMemory 翻譯；免費服務有每日額度。', translationCredit:'機器翻譯 · MyMemory', translatingTo:'翻譯為' };
-Object.assign(copy.en,{aisConnect:'Connect AIS for this session',aisDisconnect:'Disconnect AIS',aisKey:'AISStream API key',aisNote:'The key stays in this local process until Opentern exits. AISStream is scheduled to shut down on 31 Dec 2026; a replacement provider will be needed.',not_configured:'Not configured',connecting:'Connecting',connected:'Connected',disconnected:'Disconnected',provider_error:'Provider connection failed',about:'About this local version',sourceDownload:'Download complete source'});
-Object.assign(copy.zh,{aisConnect:'连接 AIS（本次运行）',aisDisconnect:'断开 AIS',aisKey:'AISStream 数据源密钥',aisNote:'密钥仅保留在本地进程内，退出 Opentern 时清除。AISStream 将于 2026 年 12 月 31 日停服，之后需要替换数据源。',not_configured:'未配置',connecting:'连接中',connected:'已连接',disconnected:'已断开',provider_error:'数据源连接失败',about:'关于此本地版本',sourceDownload:'下载完整源码'});
-Object.assign(copy['zh-TW'],{aisConnect:'連接 AIS（本次執行）',aisDisconnect:'中斷 AIS',aisKey:'AISStream 資料源金鑰',aisNote:'金鑰僅保留在本地程序內，退出 Opentern 時清除。AISStream 將於 2026 年 12 月 31 日停止服務，之後需要更換資料源。',not_configured:'未設定',connecting:'連接中',connected:'已連接',disconnected:'已中斷',provider_error:'資料源連接失敗',about:'關於此本地版本',sourceDownload:'下載完整原始碼'});
+Object.assign(copy.en,{aisConnect:'Connect AIS for this session',aisDisconnect:'Disconnect AIS',aisKey:'AISStream API key',aisNote:'The key stays in this local process until wantotrading exits. AISStream is scheduled to shut down on 31 Dec 2026; a replacement provider will be needed.',not_configured:'Not configured',connecting:'Connecting',connected:'Connected',disconnected:'Disconnected',provider_error:'Provider connection failed',about:'About this local version',sourceDownload:'Download complete source'});
+Object.assign(copy.zh,{aisConnect:'连接 AIS（本次运行）',aisDisconnect:'断开 AIS',aisKey:'AISStream 数据源密钥',aisNote:'密钥仅保留在本地进程内，退出 wantotrading 时清除。AISStream 将于 2026 年 12 月 31 日停服，之后需要替换数据源。',not_configured:'未配置',connecting:'连接中',connected:'已连接',disconnected:'已断开',provider_error:'数据源连接失败',about:'关于此本地版本',sourceDownload:'下载完整源码'});
+Object.assign(copy['zh-TW'],{aisConnect:'連接 AIS（本次執行）',aisDisconnect:'中斷 AIS',aisKey:'AISStream 資料源金鑰',aisNote:'金鑰僅保留在本地程序內，退出 wantotrading 時清除。AISStream 將於 2026 年 12 月 31 日停止服務，之後需要更換資料源。',not_configured:'未設定',connecting:'連接中',connected:'已連接',disconnected:'已中斷',provider_error:'資料源連接失敗',about:'關於此本地版本',sourceDownload:'下載完整原始碼'});
 function lang() { const code=document.documentElement.lang; return code === 'zh-TW' ? code : code.startsWith('zh') ? 'zh' : 'en'; }
 const t = key => copy[lang()][key] ?? key;
 const el = (tag, text, className) => { const node=document.createElement(tag); if(text!==undefined)node.textContent=String(text); if(className)node.className=className; return node; };
@@ -126,7 +126,7 @@ function installSourceNotice(){
   const grid=document.querySelector('#panelsGrid');if(!grid || document.querySelector('#ot-source-notice'))return;
   const notice=el('details',undefined,'ot-source-notice');notice.id='ot-source-notice';
   const download=link(t('sourceDownload'),'/opentern-source');download.removeAttribute('target');download.download='worldmonitor-source.zip';
-  notice.append(el('summary',t('about')),el('p','World Monitor · AGPL-3.0-only · Opentern local integration'),download,link(lang()==='en'?'Upstream':'上游','https://github.com/koala73/worldmonitor'));grid.after(notice);
+  notice.append(el('summary',t('about')),el('p','World Monitor · AGPL-3.0-only · wantotrading local integration'),download,link(lang()==='en'?'Upstream':'上游','https://github.com/koala73/worldmonitor'));grid.after(notice);
 }
 function localizeRemainingChrome(){
   if(lang()==='en')return;

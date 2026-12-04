@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Opentern\n"
+"Project-Id-Version: wantotrading\n"
 "Language: zh-Hans\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -161,8 +161,8 @@ msgstr "全新的智能体面板"
 msgid "A sharper, calmer look"
 msgstr "更清晰、更沉静的外观"
 
-msgid "A small helper keeps checking your alerts and notifies you. It stops when you open Opentern again, or when no alert is left."
-msgstr "一个小助手会继续检查你的警报并通知你。再次打开 Opentern 或没有警报时，它就会停止。"
+msgid "A small helper keeps checking your alerts and notifies you. It stops when you open wantotrading again, or when no alert is left."
+msgstr "一个小助手会继续检查你的警报并通知你。再次打开 wantotrading 或没有警报时，它就会停止。"
 
 msgid "A special session"
 msgstr "特别交易时段"
@@ -345,8 +345,8 @@ msgstr "此文件中的警报会发送到 {0}。"
 msgid "Alerts log"
 msgstr "警报日志"
 
-msgid "Alerts only fire while Opentern is open."
-msgstr "只有 Opentern 打开时警报才会触发。"
+msgid "Alerts only fire while wantotrading is open."
+msgstr "只有 wantotrading 打开时警报才会触发。"
 
 #, message
 msgid "Alerts: {0}"
@@ -395,8 +395,8 @@ msgstr "{0}也在使用"
 msgid "Americas"
 msgstr "美洲"
 
-msgid "An alert fired while Opentern was closed"
-msgstr "Opentern 关闭期间触发了一个警报"
+msgid "An alert fired while wantotrading was closed"
+msgstr "wantotrading 关闭期间触发了一个警报"
 
 msgid "An app password, not your login"
 msgstr "应用专用密码，不是登录密码"
@@ -779,8 +779,8 @@ msgstr "日历"
 msgid "Camarilla"
 msgstr "卡玛利拉"
 
-msgid "Can't find your other device. Keep its code showing, and check that both are on the same network and no firewall is blocking Opentern."
-msgstr "找不到另一台设备。请保持其代码显示，并确认两台设备在同一网络，且没有防火墙拦截 Opentern。"
+msgid "Can't find your other device. Keep its code showing, and check that both are on the same network and no firewall is blocking wantotrading."
+msgstr "找不到另一台设备。请保持其代码显示，并确认两台设备在同一网络，且没有防火墙拦截 wantotrading。"
 
 #, message
 msgid "Can't reach the IBKR gateway. Start the Client Portal gateway and log in, then try again."
@@ -928,8 +928,8 @@ msgstr "重新检查"
 msgid "Check for updates"
 msgstr "检查更新"
 
-msgid "Check for updates when Opentern starts"
-msgstr "Opentern 启动时检查更新"
+msgid "Check for updates when wantotrading starts"
+msgstr "wantotrading 启动时检查更新"
 
 #, message
 msgid "Check {0}"
@@ -1277,8 +1277,8 @@ msgid "Couldn't save: {e}"
 msgstr "无法保存：{e}"
 
 #, message
-msgid "Couldn't set Opentern to start at login: {e}"
-msgstr "无法将 Opentern 设为登录时启动：{e}"
+msgid "Couldn't set wantotrading to start at login: {e}"
+msgstr "无法将 wantotrading 设为登录时启动：{e}"
 
 #, message
 msgid "Couldn't start World Monitor: {e}"
@@ -1730,9 +1730,6 @@ msgstr "结束回放"
 msgid "Ended the replay"
 msgstr "已结束回放"
 
-msgid "Enter Opentern"
-msgstr "进入 Opentern"
-
 #, message
 msgid "Enter a price."
 msgstr "请输入价格。"
@@ -1760,6 +1757,9 @@ msgstr "输入另一台设备上的代码"
 
 msgid "Enter this code on your other device"
 msgstr "在另一台设备上输入此代码"
+
+msgid "Enter wantotrading"
+msgstr "进入 wantotrading"
 
 msgid "Enterprise value over trailing EBITDA. For the index: total EV over total EBITDA"
 msgstr "企业价值与过去十二个月 EBITDA 之比。指数：总 EV 除以总 EBITDA"
@@ -1849,8 +1849,8 @@ msgstr "导出与导入"
 msgid "Export: save the list of trades as a CSV file"
 msgstr "导出：将交易列表保存为 CSV 文件"
 
-msgid "Exported {when} · Opentern {0}"
-msgstr "导出于 {when} · Opentern {0}"
+msgid "Exported {when} · wantotrading {0}"
+msgstr "导出于 {when} · wantotrading {0}"
 
 msgid "Exporting"
 msgstr "正在导出"
@@ -2364,6 +2364,9 @@ msgstr "安装 {0}"
 
 msgid "Installing {0}"
 msgstr "正在安装 {0}"
+
+msgid "Intelligence hub"
+msgstr "情报中心"
 
 msgid "Interactive Brokers"
 msgstr ""
@@ -2910,6 +2913,9 @@ msgstr "市值未能加载，因此所有方块大小相同"
 
 msgid "Market closed{when}"
 msgstr "休市{when}"
+
+msgid "Market heatmap"
+msgstr "市场热力图"
 
 msgid "Market holiday"
 msgstr "市场假日"
@@ -3626,47 +3632,6 @@ msgstr "已打开 {0}"
 msgid "Opened {0} in the editor"
 msgstr "已在编辑器中打开 {0}"
 
-msgid "Opentern couldn't start"
-msgstr "Opentern 无法启动"
-
-msgid "Opentern export"
-msgstr "Opentern 导出文件"
-
-msgid "Opentern in your language"
-msgstr "Opentern 支持您的语言"
-
-msgid "Opentern is open in another window. Close it, then import."
-msgstr "Opentern 已在另一个窗口打开。请关闭后再导入。"
-
-msgid "Opentern is up to date"
-msgstr "Opentern 已是最新版本"
-
-msgid "Opentern isn't allowed to replace itself where it's installed."
-msgstr "Opentern 没有权限在其安装位置替换自身。"
-
-msgid "Opentern {0}"
-msgstr ""
-
-msgid "Opentern {0} is available. Click to update."
-msgstr "Opentern {0} 可用。点击更新。"
-
-msgid "Opentern {0} is available. {why}."
-msgstr "Opentern {0} 可用。{why}。"
-
-msgid "Opentern {0} is installed. Click to restart."
-msgstr "Opentern {0} 已安装。点击重启。"
-
-#, message
-msgid "Opentern {0} is installed. Restart to use it."
-msgstr "Opentern {0} 已安装。重启后生效。"
-
-#, message
-msgid "Opentern {0} is ready to install from the rail."
-msgstr "Opentern {0} 可从侧边栏安装。"
-
-msgid "Opentern {version}"
-msgstr ""
-
 msgid "Open|price"
 msgstr "开盘"
 
@@ -3879,8 +3844,8 @@ msgstr "选择你的代理"
 msgid "Pick your first chart"
 msgstr "选择你的第一张图表"
 
-msgid "Pine, Luau and JavaScript scripts stay sealed inside Opentern. They are safer alternatives."
-msgstr "Pine、Luau 和 JavaScript 脚本被隔离在 Opentern 内，是更安全的选择。"
+msgid "Pine, Luau and JavaScript scripts stay sealed inside wantotrading. They are safer alternatives."
+msgstr "Pine、Luau 和 JavaScript 脚本被隔离在 wantotrading 内，是更安全的选择。"
 
 msgid "Pitchfork"
 msgstr "音叉线"
@@ -4044,8 +4009,8 @@ msgstr "Python 脚本未启动"
 msgid "Python scripts run on your computer"
 msgstr "Python 脚本在你的电脑上运行"
 
-msgid "Python scripts' alerts need Opentern open."
-msgstr "Python 脚本的警报需要 Opentern 保持打开。"
+msgid "Python scripts' alerts need wantotrading open."
+msgstr "Python 脚本的警报需要 wantotrading 保持打开。"
 
 msgid "Python strategies run in their own process, so the lab can't rerun them yet. Pine, Luau and JavaScript strategies work."
 msgstr "Python 策略在独立进程中运行，实验室暂时无法重新运行。Pine、Luau 和 JavaScript 策略可以。"
@@ -4329,8 +4294,8 @@ msgstr "重置图表视图"
 msgid "Respect for the Aged Day"
 msgstr "敬老日"
 
-msgid "Restart Opentern"
-msgstr "重启 Opentern"
+msgid "Restart wantotrading"
+msgstr "重启 wantotrading"
 
 msgid "Restore chart layout"
 msgstr "恢复分屏布局"
@@ -4637,9 +4602,6 @@ msgstr "秒"
 msgid "Secret key"
 msgstr "私密密钥"
 
-msgid "Select World Monitor folder"
-msgstr "选择 World Monitor 文件夹"
-
 msgid "Select a Pine indicator from your indicators folder."
 msgstr "请从指标文件夹中选择一个 Pine 指标。"
 
@@ -4669,6 +4631,9 @@ msgstr "选择布局"
 
 msgid "Select none"
 msgstr "全不选"
+
+msgid "Select {name} folder"
+msgstr "选择 {name} 文件夹"
 
 msgid "Sell"
 msgstr "卖出"
@@ -4991,11 +4956,11 @@ msgstr "已启动助手：{0}"
 msgid "Started a replay at {0}"
 msgstr "已从 {0} 开始回放"
 
-msgid "Starting World Monitor…"
-msgstr "正在启动 World Monitor…"
-
 msgid "Starting capital"
 msgstr "起始资金"
+
+msgid "Starting {name}…"
+msgstr "正在启动 {name}…"
 
 msgid "Status"
 msgstr "状态"
@@ -5032,6 +4997,9 @@ msgstr "随机动量指数"
 
 msgid "Stochastic RSI"
 msgstr "随机 RSI"
+
+msgid "Stock research"
+msgstr "股票研究"
 
 msgid "Stocks"
 msgstr "股票"
@@ -5274,8 +5242,8 @@ msgstr "Telegram 返回的响应格式无效。"
 msgid "Telegram returned error {code}."
 msgstr "Telegram 返回错误 {code}。"
 
-msgid "Telegram sends directly from Opentern. Leave Webhook off unless you also need a separate HTTP notification. No Telegram JSON is required."
-msgstr "勾选 Telegram 后，Opentern 会直接发送消息，无需填写 Telegram JSON。仅发送 Telegram 通知时，不用勾选 Webhook；它用于额外的 HTTP 通知。"
+msgid "Telegram sends directly from wantotrading. Leave Webhook off unless you also need a separate HTTP notification. No Telegram JSON is required."
+msgstr "勾选 Telegram 后，wantotrading 会直接发送消息，无需填写 Telegram JSON。仅发送 Telegram 通知时，不用勾选 Webhook；它用于额外的 HTTP 通知。"
 
 msgid "Template  {0}"
 msgstr "模板  {0}"
@@ -5304,8 +5272,8 @@ msgid "That file is too big to import."
 msgstr "文件太大，无法导入。"
 
 #, message
-msgid "That isn't an Opentern export file."
-msgstr "这不是 Opentern 导出文件。"
+msgid "That isn't an wantotrading export file."
+msgstr ""
 
 msgid "That list has no symbols."
 msgstr "该列表没有品种。"
@@ -5398,12 +5366,15 @@ msgstr "连接中断时，安装命令会自动重试；临时文件夹已满时
 msgid "The latest closed candle is missing or stale."
 msgstr "最新已收盘 K 线缺失或数据尚未更新。"
 
+msgid "The local dashboard could not start. Check its installation."
+msgstr "本地信息面板无法启动，请检查安装。"
+
 #, message
 msgid "The operating system could not show the notification. Check notification permissions."
 msgstr "操作系统无法显示通知，请检查通知权限。"
 
-msgid "The other device runs a different version of Opentern. Update both, then try again."
-msgstr "另一台设备的 Opentern 版本不同。请更新两台设备后重试。"
+msgid "The other device runs a different version of wantotrading. Update both, then try again."
+msgstr "另一台设备的 wantotrading 版本不同。请更新两台设备后重试。"
 
 msgid "The port should be a number, usually 587 or 465."
 msgstr "端口应为数字，通常是 587 或 465。"
@@ -5510,8 +5481,8 @@ msgid "This file has {0} Python scripts"
 msgstr "此文件含有 {0} 个 Python 脚本"
 
 #, message
-msgid "This file was made by a newer version of Opentern. Update Opentern to import it."
-msgstr "此文件由更新版本的 Opentern 生成。请更新 Opentern 后导入。"
+msgid "This file was made by a newer version of wantotrading. Update wantotrading to import it."
+msgstr ""
 
 msgid "This indicator needs an alertcondition() for the signal to scan."
 msgstr "该指标需要通过 alertcondition() 定义要筛选的信号。"
@@ -6023,14 +5994,14 @@ msgstr "原有内容已保存在备份文件夹中。"
 msgid "What's new"
 msgstr "新功能"
 
-msgid "When Opentern is closed"
-msgstr "Opentern 关闭时"
-
 msgid "When it's"
 msgstr "条件"
 
 msgid "When the price is"
 msgstr "当价格"
+
+msgid "When wantotrading is closed"
+msgstr "wantotrading 关闭时"
 
 msgid "Which plot to show (0 is the first)"
 msgstr "显示哪条绘图线（0 为第一条）"
@@ -6278,8 +6249,8 @@ msgstr "对数"
 msgid "low"
 msgstr "最低"
 
-msgid "macOS asks once. If Opentern isn't allowed, turn it on here, then try again."
-msgstr "macOS 只询问一次。如果 Opentern 未获允许，请在此开启后重试。"
+msgid "macOS asks once. If wantotrading isn't allowed, turn it on here, then try again."
+msgstr "macOS 只询问一次。如果 wantotrading 未获允许，请在此开启后重试。"
 
 msgid "ohlc4"
 msgstr ""
@@ -6308,6 +6279,47 @@ msgstr "较 SMA 200 %"
 
 msgid "vs SMA 50 %"
 msgstr "较 SMA 50 %"
+
+msgid "wantotrading couldn't start"
+msgstr "wantotrading 无法启动"
+
+msgid "wantotrading export"
+msgstr "wantotrading 导出文件"
+
+msgid "wantotrading in your language"
+msgstr "wantotrading 支持您的语言"
+
+msgid "wantotrading is open in another window. Close it, then import."
+msgstr "wantotrading 已在另一个窗口打开。请关闭后再导入。"
+
+msgid "wantotrading is up to date"
+msgstr "wantotrading 已是最新版本"
+
+msgid "wantotrading isn't allowed to replace itself where it's installed."
+msgstr "wantotrading 没有权限在其安装位置替换自身。"
+
+msgid "wantotrading {0}"
+msgstr ""
+
+msgid "wantotrading {0} is available. Click to update."
+msgstr "wantotrading {0} 可用。点击更新。"
+
+msgid "wantotrading {0} is available. {why}."
+msgstr "wantotrading {0} 可用。{why}。"
+
+msgid "wantotrading {0} is installed. Click to restart."
+msgstr "wantotrading {0} 已安装。点击重启。"
+
+#, message
+msgid "wantotrading {0} is installed. Restart to use it."
+msgstr "wantotrading {0} 已安装。重启后生效。"
+
+#, message
+msgid "wantotrading {0} is ready to install from the rail."
+msgstr "wantotrading {0} 可从侧边栏安装。"
+
+msgid "wantotrading {version}"
+msgstr ""
 
 msgid "your other device"
 msgstr "另一台设备"
@@ -6554,8 +6566,8 @@ msgid "{name} stopped: {err}"
 msgstr "{name} 已停止：{err}"
 
 #, message
-msgid "{n} alerts fired while Opentern was closed"
-msgstr "Opentern 关闭期间触发了 {n} 个警报"
+msgid "{n} alerts fired while wantotrading was closed"
+msgstr "wantotrading 关闭期间触发了 {n} 个警报"
 
 msgid "{n} charts"
 msgstr "{n} 张图表"
@@ -6638,15 +6650,3 @@ msgstr "在图表的 {n} 根 K 线上，{w} 个窗口 × {p} 次运行。"
 
 msgid "{w}px"
 msgstr ""
-
-msgid "Select {name} folder"
-msgstr "选择 {name} 文件夹"
-
-msgid "Starting {name}…"
-msgstr "正在启动 {name}…"
-
-msgid "The local dashboard could not start. Check its installation."
-msgstr "本地信息面板无法启动，请检查安装。"
-
-msgid "OSIRIS"
-msgstr "OSIRIS"

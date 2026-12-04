@@ -1,10 +1,10 @@
 #!/bin/sh
-# Opentern installer for Linux and macOS (adapted from Magpie's).
+# wantotrading installer for Linux and macOS (adapted from Magpie's).
 #
-#   curl -fsSL https://raw.githubusercontent.com/ahaan-shah/opentern/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/wtsgold/wantotrading/main/install.sh | sh
 #
 # To uninstall (your workspace is kept): add `-s -- --uninstall` after `sh`.
-# Windows: install.ps1, or Opentern-windows-setup.exe from the releases.
+# Windows: install.ps1, or wantotrading-windows-setup.exe from the releases.
 #
 # Environment:
 #   OPENTERN_VERSION      install a specific version (e.g. 0.1.4) instead of the latest
@@ -12,7 +12,7 @@
 #   OPENTERN_BASE_URL     download from a mirror instead of GitHub releases
 set -eu
 
-REPO="ahaan-shah/opentern"
+REPO="wtsgold/wantotrading"
 VERSION="${OPENTERN_VERSION:-latest}"
 
 # A terminal gets the logo and a drawn progress bar; a pipe or a log gets plain lines.
@@ -51,7 +51,7 @@ banner() {
             colour="$(printf '\033[38;2;%d;%d;%dm' $((52 - i * 45 / 7)) $((211 - i * 80 / 7)) $((130 - i * 56 / 7)))"
         fi
         case $i in
-        3) text="      ${BOLD}Opentern${RESET}" ;;
+        3) text="      ${BOLD}wantotrading${RESET}" ;;
         4) text="      ${DIM}installer${RESET}" ;;
         *) text="" ;;
         esac
@@ -94,7 +94,7 @@ uninstall() {
     case "$OS" in
     Linux)
         [ -e "$BIN_DIR/opentern" ] || [ -e "$DATA/applications/opentern.desktop" ] ||
-            die "Opentern isn't installed in $BIN_DIR (set OPENTERN_INSTALL_DIR if you chose another folder)"
+            die "wantotrading isn't installed in $BIN_DIR (set OPENTERN_INSTALL_DIR if you chose another folder)"
         rm -f "$BIN_DIR/opentern" "$DATA/applications/opentern.desktop" "$ICONS"/*/apps/opentern.svg
         # Left only if an in-app update was interrupted.
         rm -rf "$BIN_DIR"/.opentern-update-* "$BIN_DIR/.opentern.old"
@@ -104,13 +104,13 @@ uninstall() {
         ;;
     Darwin)
         found=""
-        for app in /Applications/Opentern.app "$HOME/Applications/Opentern.app"; do
+        for app in /Applications/wantotrading.app "$HOME/Applications/wantotrading.app"; do
             [ -e "$app" ] || continue
             found=1
             rm -rf "$app" 2>/dev/null || die "couldn't remove $app (try: sudo rm -rf '$app')"
             say "Uninstalled $app"
         done
-        [ -n "$found" ] || die "Opentern.app isn't in /Applications or ~/Applications"
+        [ -n "$found" ] || die "wantotrading.app isn't in /Applications or ~/Applications"
         say "Your workspace is still in ~/Library/Application Support (delete its opentern folder to remove that too)"
         ;;
     *) die "unsupported OS: $OS (this installer is for Linux and macOS; on Windows use install.ps1)" ;;
@@ -138,11 +138,11 @@ if [ "$VERSION" = "latest" ] && [ -z "${OPENTERN_BASE_URL:-}" ]; then
 fi
 if [ "$VERSION" = "latest" ]; then
     BASE="https://github.com/$REPO/releases/latest/download"
-    SHOWN="Opentern"
+    SHOWN="wantotrading"
 else
     VERSION="${VERSION#v}"
     BASE="https://github.com/$REPO/releases/download/v$VERSION"
-    SHOWN="Opentern $VERSION"
+    SHOWN="wantotrading $VERSION"
 fi
 BASE="${OPENTERN_BASE_URL:-$BASE}"
 
@@ -309,7 +309,7 @@ Linux)
     *) die "there's no build for $ARCH (you can build from source: https://github.com/$REPO#building-from-source)" ;;
     esac
 
-    NAME="opentern-$ARCH-unknown-linux-gnu"
+    NAME="wantotrading-$ARCH-unknown-linux-gnu"
     start
     fetch "$NAME.tar.gz" bar
     verify "$NAME.tar.gz"
@@ -334,26 +334,26 @@ Linux)
     [ -n "$FANCY" ] && printf '\n'
     case ":$PATH:" in
     *":$BIN_DIR:"*) say "Run it with ${BOLD}opentern${RESET}, or open it from your app menu" ;;
-    *) say "$(tilde "$BIN_DIR") isn't on your PATH: add it, or open Opentern from your app menu" ;;
+    *) say "$(tilde "$BIN_DIR") isn't on your PATH: add it, or open wantotrading from your app menu" ;;
     esac
     [ -n "$FANCY" ] && printf '\n'
     true
     ;;
 Darwin)
     need unzip
-    ASSET="Opentern-macos-universal.zip"
+    ASSET="wantotrading-macos-universal.zip"
     start
     fetch "$ASSET" bar
     verify "$ASSET"
     unpack unzip_app
     if [ -w /Applications ]; then DEST=/Applications; else DEST="$HOME/Applications"; mkdir -p "$DEST"; fi
-    rm -rf "$DEST/Opentern.app"
-    mv "$TMP/Opentern.app" "$DEST/"
+    rm -rf "$DEST/wantotrading.app"
+    mv "$TMP/wantotrading.app" "$DEST/"
     # Downloaded with curl, so there's no quarantine flag, but clear it just in case.
-    xattr -dr com.apple.quarantine "$DEST/Opentern.app" 2>/dev/null || true
+    xattr -dr com.apple.quarantine "$DEST/wantotrading.app" 2>/dev/null || true
     ok "Installed to $(tilde "$DEST")"
     [ -n "$FANCY" ] && printf '\n'
-    say "Open it from Launchpad, or run ${BOLD}open -a Opentern${RESET}"
+    say "Open it from Launchpad, or run ${BOLD}open -a wantotrading${RESET}"
     [ -n "$FANCY" ] && printf '\n'
     true
     ;;

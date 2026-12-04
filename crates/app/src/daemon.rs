@@ -275,7 +275,7 @@ mod login {
             exec.push_str(&quote(a));
         }
         let text = format!(
-            "[Desktop Entry]\nType=Application\nName=Opentern alerts\nComment=Keeps your Opentern alerts running\nExec={exec}\nIcon=opentern\nTerminal=false\nNoDisplay=true\nX-GNOME-Autostart-enabled=true\n"
+            "[Desktop Entry]\nType=Application\nName=wantotrading alerts\nComment=Keeps your wantotrading alerts running\nExec={exec}\nIcon=opentern\nTerminal=false\nNoDisplay=true\nX-GNOME-Autostart-enabled=true\n"
         );
         if let Some(p) = path.parent() {
             std::fs::create_dir_all(p).map_err(|e| e.to_string())?;
@@ -332,6 +332,7 @@ mod login {
     use std::path::Path;
 
     const KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
+    // Retain the registry value name so upgrades replace the existing entry.
     const NAME: &str = "Opentern alerts";
     const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 

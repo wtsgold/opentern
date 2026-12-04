@@ -1,11 +1,11 @@
-; Opentern installer (Inno Setup 6.3+), adapted from Magpie's. Built by
+; wantotrading installer (Inno Setup 6.3+), adapted from Magpie's. Built by
 ; scripts/package-windows.ps1:
 ;   iscc /DVersion=0.1.2 /DSrcX64=...\opentern.exe /DSrcArm64=...\opentern.exe opentern.iss
 ;
 ; One installer for x64 and ARM64 PCs: it installs the native build for the
 ; machine. Installs per user by default (no admin prompt) into
-; %LOCALAPPDATA%\Programs\Opentern; "Install for all users" is offered too.
-; Upgrades install in place (same AppId) and close a running Opentern first.
+; %LOCALAPPDATA%\Programs\wantotrading; "Install for all users" is offered too.
+; Upgrades install in place (same AppId) and close a running wantotrading first.
 ; Uninstalling leaves your workspace (in %APPDATA%\opentern) alone.
 
 #ifndef Version
@@ -33,17 +33,17 @@
 #endif
 ; Never change AppId: it's how Windows recognises an upgrade.
 AppId={{6B43380A-7DA8-43A5-98A1-57609724C945}
-AppName=Opentern
+AppName=wantotrading
 AppVersion={#Version}
-AppVerName=Opentern {#Version}
+AppVerName=wantotrading {#Version}
 AppPublisher=Ahaan Shah
-AppPublisherURL=https://github.com/ahaan-shah/opentern
-AppSupportURL=https://github.com/ahaan-shah/opentern/issues
-AppUpdatesURL=https://github.com/ahaan-shah/opentern/releases
+AppPublisherURL=https://github.com/wtsgold/wantotrading
+AppSupportURL=https://github.com/wtsgold/wantotrading/issues
+AppUpdatesURL=https://github.com/wtsgold/wantotrading/releases
 VersionInfoVersion={#Version}
-VersionInfoProductName=Opentern
-DefaultDirName={autopf}\Opentern
-DefaultGroupName=Opentern
+VersionInfoProductName=wantotrading
+DefaultDirName={autopf}\wantotrading
+DefaultGroupName=wantotrading
 DisableProgramGroupPage=yes
 DisableDirPage=auto
 DisableReadyPage=yes
@@ -53,10 +53,10 @@ ArchitecturesAllowed=x64compatible or arm64
 ArchitecturesInstallIn64BitMode=x64compatible or arm64
 MinVersion=10.0.17763
 OutputDir={#OutDir}
-OutputBaseFilename=Opentern-windows-setup
+OutputBaseFilename=wantotrading-windows-setup
 SetupIconFile=..\..\crates\app\assets\opentern.ico
 UninstallDisplayIcon={app}\opentern.exe
-UninstallDisplayName=Opentern
+UninstallDisplayName=wantotrading
 WizardStyle=modern
 Compression=lzma2/max
 SolidCompression=yes
@@ -81,11 +81,11 @@ Source: "..\..\THIRD-PARTY-LICENSES.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\crates\app\assets\opentern.ico"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\Opentern"; Filename: "{app}\{#LaunchX64}"; Check: not IsArm64; IconFilename: "{app}\opentern.ico"; AppUserModelID: "{#AppUserModelId}"; Comment: "Market analysis terminal"
-Name: "{autoprograms}\Opentern"; Filename: "{app}\{#LaunchArm64}"; Check: IsArm64; IconFilename: "{app}\opentern.ico"; AppUserModelID: "{#AppUserModelId}"; Comment: "Market analysis terminal"
-Name: "{autodesktop}\Opentern"; Filename: "{app}\{#LaunchX64}"; Check: not IsArm64; IconFilename: "{app}\opentern.ico"; AppUserModelID: "{#AppUserModelId}"; Tasks: desktopicon
-Name: "{autodesktop}\Opentern"; Filename: "{app}\{#LaunchArm64}"; Check: IsArm64; IconFilename: "{app}\opentern.ico"; AppUserModelID: "{#AppUserModelId}"; Tasks: desktopicon
+Name: "{autoprograms}\wantotrading"; Filename: "{app}\{#LaunchX64}"; Check: not IsArm64; IconFilename: "{app}\opentern.ico"; AppUserModelID: "{#AppUserModelId}"; Comment: "Market analysis terminal"
+Name: "{autoprograms}\wantotrading"; Filename: "{app}\{#LaunchArm64}"; Check: IsArm64; IconFilename: "{app}\opentern.ico"; AppUserModelID: "{#AppUserModelId}"; Comment: "Market analysis terminal"
+Name: "{autodesktop}\wantotrading"; Filename: "{app}\{#LaunchX64}"; Check: not IsArm64; IconFilename: "{app}\opentern.ico"; AppUserModelID: "{#AppUserModelId}"; Tasks: desktopicon
+Name: "{autodesktop}\wantotrading"; Filename: "{app}\{#LaunchArm64}"; Check: IsArm64; IconFilename: "{app}\opentern.ico"; AppUserModelID: "{#AppUserModelId}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#LaunchX64}"; Check: not IsArm64; Description: "{cm:LaunchProgram,Opentern}"; Flags: nowait postinstall skipifsilent
-Filename: "{app}\{#LaunchArm64}"; Check: IsArm64; Description: "{cm:LaunchProgram,Opentern}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#LaunchX64}"; Check: not IsArm64; Description: "{cm:LaunchProgram,wantotrading}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#LaunchArm64}"; Check: IsArm64; Description: "{cm:LaunchProgram,wantotrading}"; Flags: nowait postinstall skipifsilent

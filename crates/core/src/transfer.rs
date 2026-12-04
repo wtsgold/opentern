@@ -1,7 +1,7 @@
 //! Moving a workspace to another device: the `.opentern` export file.
 //!
 //! The file is a zip of versioned JSON and script files, never the raw
-//! database, so devices on different versions of Opentern can exchange it and
+//! database, so devices on different versions of wantotrading can exchange it and
 //! nothing machine-specific travels (folders, login items, agent accounts).
 //! API keys and passwords stay in the keychain and are never exported.
 //!
@@ -137,7 +137,7 @@ pub enum Mode {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Manifest {
     pub format: u32,
-    /// The Opentern version that made it.
+    /// The wantotrading version that made it.
     pub app: String,
     /// When (ms).
     pub created: i64,
@@ -541,7 +541,7 @@ fn write_zip(conn: &Connection, dir: &Path, items: &[Item], part: &Path) -> Resu
 // ------------------------------------------------------------------ importing
 
 fn not_ours() -> Error {
-    Error::Msg("That isn't an Opentern export file.".into())
+    Error::Msg("That isn't an wantotrading export file.".into())
 }
 
 /// The file's table of contents, or a plain error saying why it can't be
@@ -559,7 +559,7 @@ pub fn read_manifest(path: &Path) -> Result<Manifest> {
     let m: Manifest = serde_json::from_str(&text).map_err(|_| not_ours())?;
     if m.format > FORMAT {
         return Err(Error::Msg(
-            "This file was made by a newer version of Opentern. Update Opentern to import it.".into(),
+            "This file was made by a newer version of wantotrading. Update wantotrading to import it.".into(),
         ));
     }
     Ok(m)
@@ -1628,7 +1628,7 @@ mod tests {
         assert_eq!(s.value("scripts_dir").as_deref(), moved_to.to_str());
     }
 
-    /// A zip by hand, for files Opentern would never write.
+    /// A zip by hand, for files wantotrading would never write.
     fn zip_of(path: &Path, entries: &[(&str, &[u8])]) {
         let mut z = zip::ZipWriter::new(std::fs::File::create(path).unwrap());
         let o = zip::write::SimpleFileOptions::default();
@@ -1852,13 +1852,13 @@ mod tests {
         std::fs::write(&junk, b"not a zip").unwrap();
         assert_eq!(
             read_manifest(&junk).unwrap_err().to_string(),
-            "That isn't an Opentern export file."
+            "That isn't an wantotrading export file."
         );
         let other = tmp.path().join("other.zip");
         zip_of(&other, &[("hello.txt", b"hi")]);
         assert_eq!(
             read_manifest(&other).unwrap_err().to_string(),
-            "That isn't an Opentern export file."
+            "That isn't an wantotrading export file."
         );
         let newer = tmp.path().join("newer.opentern");
         zip_of(&newer, &[(MANIFEST, &manifest_json(FORMAT + 1, "{}"))]);

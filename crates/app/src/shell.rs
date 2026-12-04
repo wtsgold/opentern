@@ -50,10 +50,12 @@ pub enum Widget {
     MarketScan,
     WorldMonitor,
     Osiris,
+    TickStock,
+    OpenStock,
 }
 
 impl Widget {
-    pub const ALL: [Widget; 12] = [
+    pub const ALL: [Widget; 14] = [
         Widget::Watchlist,
         Widget::Alerts,
         Widget::ObjectTree,
@@ -66,6 +68,8 @@ impl Widget {
         Widget::MarketScan,
         Widget::WorldMonitor,
         Widget::Osiris,
+        Widget::TickStock,
+        Widget::OpenStock,
     ];
 
     fn icon(self) -> &'static str {
@@ -82,6 +86,8 @@ impl Widget {
             Widget::MarketScan => ph::FUNNEL,
             Widget::WorldMonitor => ph::GLOBE,
             Widget::Osiris => ph::BINOCULARS,
+            Widget::TickStock => ph::CHART_BAR,
+            Widget::OpenStock => ph::GRID_FOUR,
         }
     }
 
@@ -98,7 +104,9 @@ impl Widget {
             Widget::Claude => nt!("Agent"),
             Widget::MarketScan => nt!("Multi-timeframe scan"),
             Widget::WorldMonitor => nt!("World Monitor"),
-            Widget::Osiris => nt!("OSIRIS"),
+            Widget::Osiris => nt!("Intelligence hub"),
+            Widget::TickStock => nt!("Stock research"),
+            Widget::OpenStock => nt!("Market heatmap"),
         }
     }
 }
@@ -211,7 +219,10 @@ impl App {
     /// take the full width or height.
     pub(crate) fn shell(&mut self, ui: &mut Ui) {
         let t = self.t();
-        if !matches!(self.layout.widget, Some(Widget::WorldMonitor | Widget::Osiris)) {
+        if !matches!(
+            self.layout.widget,
+            Some(Widget::WorldMonitor | Widget::Osiris | Widget::TickStock | Widget::OpenStock)
+        ) {
             egui::Panel::top("top-bar")
                 .exact_size(TOP_H)
                 .resizable(false)
@@ -227,18 +238,23 @@ impl App {
             .frame(egui::Frame::new().fill(t.sidebar).inner_margin(Margin::symmetric(0, 6)))
             .show(ui, |ui| self.rail(ui, &t));
 
-        if matches!(self.layout.widget, Some(Widget::WorldMonitor | Widget::Osiris)) {
+        if matches!(
+            self.layout.widget,
+            Some(Widget::WorldMonitor | Widget::Osiris | Widget::TickStock | Widget::OpenStock)
+        ) {
             egui::CentralPanel::no_frame()
                 .frame(egui::Frame::new().fill(t.bg))
                 .show(ui, |ui| {
                     if self.settings.is_some() {
                         self.settings_page(ui, &t);
                     } else {
-                        if self.layout.widget == Some(Widget::Osiris) {
-                            self.dashboard_page(ui, &t, crate::world_monitor::Dashboard::Osiris);
-                        } else {
-                            self.world_monitor_page(ui, &t);
-                        }
+                        let kind = match self.layout.widget {
+                            Some(Widget::Osiris) => crate::world_monitor::Dashboard::Osiris,
+                            Some(Widget::TickStock) => crate::world_monitor::Dashboard::TickStock,
+                            Some(Widget::OpenStock) => crate::world_monitor::Dashboard::OpenStock,
+                            _ => crate::world_monitor::Dashboard::WorldMonitor,
+                        };
+                        self.dashboard_page(ui, &t, kind);
                     }
                 });
             return;
@@ -976,13 +992,17 @@ impl App {
                 t,
                 ph::HOUSE,
                 tr("Chart home"),
-                !matches!(self.layout.widget, Some(Widget::WorldMonitor | Widget::Osiris))
-                    && !self.layout.overview
+                !matches!(
+                    self.layout.widget,
+                    Some(Widget::WorldMonitor | Widget::Osiris | Widget::TickStock | Widget::OpenStock)
+                ) && !self.layout.overview
                     && self.settings.is_none(),
                 34.0,
             );
             self.world_monitor.rail_hint(&home, tr("Chart home"));
             self.osiris.rail_hint(&home, tr("Chart home"));
+            self.tick_stock.rail_hint(&home, tr("Chart home"));
+            self.open_stock.rail_hint(&home, tr("Chart home"));
             if home.clicked() {
                 self.chart_home();
             }
@@ -995,6 +1015,8 @@ impl App {
                 };
                 self.world_monitor.rail_hint(&resp, tr(wd.title()));
                 self.osiris.rail_hint(&resp, tr(wd.title()));
+                self.tick_stock.rail_hint(&resp, tr(wd.title()));
+                self.open_stock.rail_hint(&resp, tr(wd.title()));
                 // An agent waiting for an answer, or done meanwhile.
                 if wd == Widget::Claude
                     && let Some(c) = self.claude.dot(t)
@@ -1031,6 +1053,8 @@ impl App {
                 let theme = w::tool_button(ui, t, if dark { ph::SUN } else { ph::MOON }, tip, false, 34.0);
                 self.world_monitor.rail_hint(&theme, tip);
                 self.osiris.rail_hint(&theme, tip);
+                self.tick_stock.rail_hint(&theme, tip);
+                self.open_stock.rail_hint(&theme, tip);
                 if theme.clicked() {
                     self.toggle_dark(ui.ctx());
                 }
@@ -1041,6 +1065,8 @@ impl App {
                 let shortcuts = w::tool_button(ui, t, ph::KEYBOARD, tr("Keyboard shortcuts"), on, 34.0);
                 self.world_monitor.rail_hint(&shortcuts, tr("Keyboard shortcuts"));
                 self.osiris.rail_hint(&shortcuts, tr("Keyboard shortcuts"));
+                self.tick_stock.rail_hint(&shortcuts, tr("Keyboard shortcuts"));
+                self.open_stock.rail_hint(&shortcuts, tr("Keyboard shortcuts"));
                 if shortcuts.clicked() {
                     self.open_settings(crate::settings::Cat::Shortcuts);
                 }
@@ -1064,8 +1090,8 @@ impl App {
     fn update_button(&mut self, ui: &mut Ui, t: &Theme) {
         use crate::updater::Phase;
         let tip = match &self.updater.phase {
-            Phase::Available(r) => trf!("Opentern {} is available. Click to update.", r.version),
-            Phase::Manual(r, why) => trf!("Opentern {} is available. {why}.", r.version, why = trm(why)),
+            Phase::Available(r) => trf!("wantotrading {} is available. Click to update.", r.version),
+            Phase::Manual(r, why) => trf!("wantotrading {} is available. {why}.", r.version, why = trm(why)),
             Phase::Installing(r) => match self.updater.step {
                 opentern_core::update::Step::Checking => tr("Checking the download").into(),
                 opentern_core::update::Step::Installing => trf!("Installing {}", r.version),
@@ -1076,7 +1102,7 @@ impl App {
                 "Couldn't update: {}. Click to try again.",
                 trm(why).trim_end_matches('.')
             ),
-            Phase::Ready(r) => trf!("Opentern {} is installed. Click to restart.", r.version),
+            Phase::Ready(r) => trf!("wantotrading {} is installed. Click to restart.", r.version),
             _ => String::new(),
         };
         let size = 34.0;
@@ -1198,6 +1224,8 @@ impl App {
                     Widget::MarketScan => self.market_scan_widget(ui, t),
                     Widget::WorldMonitor => self.world_monitor_page(ui, t),
                     Widget::Osiris => self.dashboard_page(ui, t, crate::world_monitor::Dashboard::Osiris),
+                    Widget::TickStock => self.dashboard_page(ui, t, crate::world_monitor::Dashboard::TickStock),
+                    Widget::OpenStock => self.dashboard_page(ui, t, crate::world_monitor::Dashboard::OpenStock),
                     Widget::Hotlists => self.hotlists_widget(ui, t),
                     Widget::Dom => self.dom_widget(ui, t),
                     Widget::News => self.news_widget(ui, t),

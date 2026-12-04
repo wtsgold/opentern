@@ -75,16 +75,16 @@ use opentern_core::Store;
 use std::path::PathBuf;
 
 const HELP: &str = "\
-opentern — a fast, local-first market analysis terminal
+wantotrading — a fast, local-first market analysis terminal
 
 USAGE:
-    opentern [OPTIONS]
+    wantotrading [OPTIONS]
 
 OPTIONS:
     --data-dir <PATH>   Use a different workspace folder
     --demo              Made-up prices, no network: for trying things out
                         (in its own workspace unless --data-dir is given)
-    --daemon            Watch alerts with no window (started by Opentern
+    --daemon            Watch alerts with no window (started by wantotrading
                         when it closes, or at login)
     --licenses          Print the licenses of the libraries, fonts and icons it includes
     -V, --version       Print version
@@ -150,7 +150,7 @@ fn main() -> eframe::Result<()> {
                 return Ok(());
             }
             "-V" | "--version" => {
-                println!("opentern {}", env!("CARGO_PKG_VERSION"));
+                println!("wantotrading {}", env!("CARGO_PKG_VERSION"));
                 return Ok(());
             }
             "--data-dir" => data_dir = args.next().map(PathBuf::from),
@@ -187,12 +187,12 @@ fn main() -> eframe::Result<()> {
     let store = match Store::open(&dir) {
         Ok(s) => s,
         Err(e) => fatal(&format!(
-            "Couldn't open your Opentern workspace in {}:\n{e}\n\nNothing in it has been changed.{}",
+            "Couldn't open your wantotrading workspace in {}:\n{e}\n\nNothing in it has been changed.{}",
             dir.display(),
             if dir.join("backups").is_dir() {
                 format!(
                     "\n\nThe last week's backups are in {}. To start from one, move opentern.db out of the \
-                     workspace folder, open Opentern, then Settings → Export and import → From a file.",
+                     workspace folder, open wantotrading, then Settings → Export and import → From a file.",
                     dir.join("backups").display()
                 )
             } else {
@@ -219,7 +219,7 @@ fn main() -> eframe::Result<()> {
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_icon(icon)
-            .with_title("Opentern")
+            .with_title("wantotrading")
             .with_app_id("opentern")
             .with_inner_size([1440.0, 900.0])
             .with_min_inner_size([1000.0, 640.0]),
@@ -261,7 +261,7 @@ fn main() -> eframe::Result<()> {
     let result = run_with_fallback(options, run);
     if let Err(e) = &result {
         fatal(&format!(
-            "Opentern couldn't open its window:\n{e}\n\nThis usually means the graphics driver is missing or out of date."
+            "wantotrading couldn't open its window:\n{e}\n\nThis usually means the graphics driver is missing or out of date."
         ));
     }
     result
@@ -319,7 +319,7 @@ fn print_quietly(text: &str) {
     let _ = std::io::stdout().lock().write_all(text.as_bytes());
 }
 
-/// Reports an error that stops Opentern from starting, in a dialog as well
+/// Reports an error that stops wantotrading from starting, in a dialog as well
 /// as on stderr (a Windows app has no console to print to), then exits.
 fn fatal(msg: &str) -> ! {
     diag::note("COULDN'T START", msg);
@@ -329,7 +329,7 @@ fn fatal(msg: &str) -> ! {
             .unwrap_or_default();
         let _ = rfd::MessageDialog::new()
             .set_level(rfd::MessageLevel::Error)
-            .set_title(tr("Opentern couldn't start"))
+            .set_title(tr("wantotrading couldn't start"))
             .set_description(format!("{msg}{log}"))
             .set_buttons(rfd::MessageButtons::Ok)
             .show();

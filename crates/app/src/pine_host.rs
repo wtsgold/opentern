@@ -149,7 +149,7 @@ pub(crate) fn instance_for_file(
 ) -> Result<Instance, String> {
     let lang = Lang::of(file).ok_or_else(|| msg!("{file} isn't a script"))?;
     if !lang.in_process() {
-        return Err(nt!("Python scripts' alerts need Opentern open.").into());
+        return Err(nt!("Python scripts' alerts need wantotrading open.").into());
     }
     if !opentern_core::transfer::stays_inside(file) {
         return Err(msg!("{file} isn't in the scripts folder"));

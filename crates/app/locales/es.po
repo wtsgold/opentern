@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Opentern\n"
+"Project-Id-Version: wantotrading\n"
 "Language: es\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 
@@ -161,8 +161,8 @@ msgstr "Un nuevo panel de agentes"
 msgid "A sharper, calmer look"
 msgstr "Un aspecto más nítido y sereno"
 
-msgid "A small helper keeps checking your alerts and notifies you. It stops when you open Opentern again, or when no alert is left."
-msgstr "Un pequeño ayudante sigue revisando tus alertas y te avisa. Se detiene cuando vuelves a abrir Opentern o cuando no quedan alertas."
+msgid "A small helper keeps checking your alerts and notifies you. It stops when you open wantotrading again, or when no alert is left."
+msgstr "Un pequeño ayudante sigue revisando tus alertas y te avisa. Se detiene cuando vuelves a abrir wantotrading o cuando no quedan alertas."
 
 msgid "A special session"
 msgstr "Una sesión especial"
@@ -345,8 +345,8 @@ msgstr "Las alertas de este archivo se envían a {0}."
 msgid "Alerts log"
 msgstr "Registro de alertas"
 
-msgid "Alerts only fire while Opentern is open."
-msgstr "Las alertas solo saltan mientras Opentern está abierto."
+msgid "Alerts only fire while wantotrading is open."
+msgstr "Las alertas solo saltan mientras wantotrading está abierto."
 
 #, message
 msgid "Alerts: {0}"
@@ -395,8 +395,8 @@ msgstr "También lo usa {0}"
 msgid "Americas"
 msgstr "América"
 
-msgid "An alert fired while Opentern was closed"
-msgstr "Saltó una alerta mientras Opentern estaba cerrado"
+msgid "An alert fired while wantotrading was closed"
+msgstr "Saltó una alerta mientras wantotrading estaba cerrado"
 
 msgid "An app password, not your login"
 msgstr "Una contraseña de aplicación, no la de tu cuenta"
@@ -779,8 +779,8 @@ msgstr "Calendario"
 msgid "Camarilla"
 msgstr ""
 
-msgid "Can't find your other device. Keep its code showing, and check that both are on the same network and no firewall is blocking Opentern."
-msgstr "No se encuentra tu otro dispositivo. Deja su código a la vista y comprueba que ambos están en la misma red y que ningún firewall bloquea Opentern."
+msgid "Can't find your other device. Keep its code showing, and check that both are on the same network and no firewall is blocking wantotrading."
+msgstr "No se encuentra tu otro dispositivo. Deja su código a la vista y comprueba que ambos están en la misma red y que ningún firewall bloquea wantotrading."
 
 #, message
 msgid "Can't reach the IBKR gateway. Start the Client Portal gateway and log in, then try again."
@@ -928,8 +928,8 @@ msgstr "Comprobar de nuevo"
 msgid "Check for updates"
 msgstr "Buscar actualizaciones"
 
-msgid "Check for updates when Opentern starts"
-msgstr "Buscar actualizaciones al iniciar Opentern"
+msgid "Check for updates when wantotrading starts"
+msgstr "Buscar actualizaciones al iniciar wantotrading"
 
 #, message
 msgid "Check {0}"
@@ -1277,8 +1277,8 @@ msgid "Couldn't save: {e}"
 msgstr "No se pudo guardar: {e}"
 
 #, message
-msgid "Couldn't set Opentern to start at login: {e}"
-msgstr "No se pudo configurar Opentern para iniciarse al entrar: {e}"
+msgid "Couldn't set wantotrading to start at login: {e}"
+msgstr "No se pudo configurar wantotrading para iniciarse al entrar: {e}"
 
 #, message
 msgid "Couldn't start World Monitor: {e}"
@@ -1730,9 +1730,6 @@ msgstr "Terminar la repetición"
 msgid "Ended the replay"
 msgstr "Terminó la repetición"
 
-msgid "Enter Opentern"
-msgstr "Entrar en Opentern"
-
 #, message
 msgid "Enter a price."
 msgstr "Introduce un precio."
@@ -1760,6 +1757,9 @@ msgstr "Introduce el código de tu otro dispositivo"
 
 msgid "Enter this code on your other device"
 msgstr "Introduce este código en tu otro dispositivo"
+
+msgid "Enter wantotrading"
+msgstr "Entrar en wantotrading"
 
 msgid "Enterprise value over trailing EBITDA. For the index: total EV over total EBITDA"
 msgstr "Valor de empresa entre el EBITDA de los últimos doce meses. Para el índice: EV total entre EBITDA total"
@@ -1849,8 +1849,8 @@ msgstr "Exportar e importar"
 msgid "Export: save the list of trades as a CSV file"
 msgstr "Exportar: guardar la lista de operaciones como archivo CSV"
 
-msgid "Exported {when} · Opentern {0}"
-msgstr "Exportado {when} · Opentern {0}"
+msgid "Exported {when} · wantotrading {0}"
+msgstr "Exportado {when} · wantotrading {0}"
 
 msgid "Exporting"
 msgstr "Exportando"
@@ -2364,6 +2364,9 @@ msgstr "Instalar {0}"
 
 msgid "Installing {0}"
 msgstr "Instalando {0}"
+
+msgid "Intelligence hub"
+msgstr "Centro de inteligencia"
 
 msgid "Interactive Brokers"
 msgstr ""
@@ -2910,6 +2913,9 @@ msgstr "No se cargaron las capitalizaciones, así que todos los bloques miden lo
 
 msgid "Market closed{when}"
 msgstr "Mercado cerrado{when}"
+
+msgid "Market heatmap"
+msgstr "Mapa de calor"
 
 msgid "Market holiday"
 msgstr "Festivo bursátil"
@@ -3626,47 +3632,6 @@ msgstr "Abrió {0}"
 msgid "Opened {0} in the editor"
 msgstr "Abrió {0} en el editor"
 
-msgid "Opentern couldn't start"
-msgstr "Opentern no pudo iniciarse"
-
-msgid "Opentern export"
-msgstr "Exportación de Opentern"
-
-msgid "Opentern in your language"
-msgstr "Opentern en tu idioma"
-
-msgid "Opentern is open in another window. Close it, then import."
-msgstr "Opentern está abierto en otra ventana. Ciérrala e importa después."
-
-msgid "Opentern is up to date"
-msgstr "Opentern está actualizado"
-
-msgid "Opentern isn't allowed to replace itself where it's installed."
-msgstr "Opentern no tiene permiso para reemplazarse donde está instalado."
-
-msgid "Opentern {0}"
-msgstr ""
-
-msgid "Opentern {0} is available. Click to update."
-msgstr "Opentern {0} está disponible. Haz clic para actualizar."
-
-msgid "Opentern {0} is available. {why}."
-msgstr "Opentern {0} está disponible. {why}."
-
-msgid "Opentern {0} is installed. Click to restart."
-msgstr "Opentern {0} está instalado. Haz clic para reiniciar."
-
-#, message
-msgid "Opentern {0} is installed. Restart to use it."
-msgstr "Opentern {0} está instalado. Reinicia para usarlo."
-
-#, message
-msgid "Opentern {0} is ready to install from the rail."
-msgstr "Opentern {0} está listo para instalarse desde la barra."
-
-msgid "Opentern {version}"
-msgstr ""
-
 msgid "Open|price"
 msgstr "Apertura"
 
@@ -3879,8 +3844,8 @@ msgstr "Elige tu agente"
 msgid "Pick your first chart"
 msgstr "Elige tu primer gráfico"
 
-msgid "Pine, Luau and JavaScript scripts stay sealed inside Opentern. They are safer alternatives."
-msgstr "Los scripts de Pine, Luau y JavaScript quedan aislados dentro de Opentern. Son alternativas más seguras."
+msgid "Pine, Luau and JavaScript scripts stay sealed inside wantotrading. They are safer alternatives."
+msgstr "Los scripts de Pine, Luau y JavaScript quedan aislados dentro de wantotrading. Son alternativas más seguras."
 
 msgid "Pitchfork"
 msgstr "Tridente"
@@ -4044,8 +4009,8 @@ msgstr "Script de Python no iniciado"
 msgid "Python scripts run on your computer"
 msgstr "Los scripts de Python se ejecutan en tu equipo"
 
-msgid "Python scripts' alerts need Opentern open."
-msgstr "Las alertas de scripts de Python necesitan Opentern abierto."
+msgid "Python scripts' alerts need wantotrading open."
+msgstr "Las alertas de scripts de Python necesitan wantotrading abierto."
 
 msgid "Python strategies run in their own process, so the lab can't rerun them yet. Pine, Luau and JavaScript strategies work."
 msgstr "Las estrategias de Python se ejecutan en su propio proceso, así que el laboratorio aún no puede repetirlas. Las de Pine, Luau y JavaScript sí funcionan."
@@ -4329,8 +4294,8 @@ msgstr "Restablecer la vista del gráfico"
 msgid "Respect for the Aged Day"
 msgstr "Día del Respeto a los Mayores"
 
-msgid "Restart Opentern"
-msgstr "Reiniciar Opentern"
+msgid "Restart wantotrading"
+msgstr "Reiniciar wantotrading"
 
 msgid "Restore chart layout"
 msgstr ""
@@ -4637,9 +4602,6 @@ msgstr "Segundos"
 msgid "Secret key"
 msgstr "Clave secreta"
 
-msgid "Select World Monitor folder"
-msgstr "Seleccionar carpeta de World Monitor"
-
 msgid "Select a Pine indicator from your indicators folder."
 msgstr "Selecciona un indicador Pine de tu carpeta de indicadores."
 
@@ -4669,6 +4631,9 @@ msgstr "Elegir diseño"
 
 msgid "Select none"
 msgstr "No seleccionar nada"
+
+msgid "Select {name} folder"
+msgstr "Seleccionar carpeta de {name}"
 
 msgid "Sell"
 msgstr "Vender"
@@ -4991,11 +4956,11 @@ msgstr "Inició un ayudante: {0}"
 msgid "Started a replay at {0}"
 msgstr "Inició una repetición en {0}"
 
-msgid "Starting World Monitor…"
-msgstr "Iniciando World Monitor…"
-
 msgid "Starting capital"
 msgstr "Capital inicial"
+
+msgid "Starting {name}…"
+msgstr "Iniciando {name}…"
 
 msgid "Status"
 msgstr "Estado"
@@ -5032,6 +4997,9 @@ msgstr "Índice de momento estocástico"
 
 msgid "Stochastic RSI"
 msgstr "RSI estocástico"
+
+msgid "Stock research"
+msgstr "Análisis de acciones"
 
 msgid "Stocks"
 msgstr "Acciones"
@@ -5274,7 +5242,7 @@ msgstr ""
 msgid "Telegram returned error {code}."
 msgstr ""
 
-msgid "Telegram sends directly from Opentern. Leave Webhook off unless you also need a separate HTTP notification. No Telegram JSON is required."
+msgid "Telegram sends directly from wantotrading. Leave Webhook off unless you also need a separate HTTP notification. No Telegram JSON is required."
 msgstr ""
 
 msgid "Template  {0}"
@@ -5304,8 +5272,8 @@ msgid "That file is too big to import."
 msgstr "El archivo es demasiado grande para importarlo."
 
 #, message
-msgid "That isn't an Opentern export file."
-msgstr "No es un archivo exportado de Opentern."
+msgid "That isn't an wantotrading export file."
+msgstr ""
 
 msgid "That list has no symbols."
 msgstr "Esa lista no tiene símbolos."
@@ -5398,12 +5366,15 @@ msgstr "El comando de instalación vuelve a intentarlo cuando se corta la conexi
 msgid "The latest closed candle is missing or stale."
 msgstr "Falta la última vela cerrada o está desactualizada."
 
+msgid "The local dashboard could not start. Check its installation."
+msgstr "No se pudo iniciar el panel local. Revisa su instalación."
+
 #, message
 msgid "The operating system could not show the notification. Check notification permissions."
 msgstr ""
 
-msgid "The other device runs a different version of Opentern. Update both, then try again."
-msgstr "El otro dispositivo usa otra versión de Opentern. Actualiza ambos e inténtalo de nuevo."
+msgid "The other device runs a different version of wantotrading. Update both, then try again."
+msgstr "El otro dispositivo usa otra versión de wantotrading. Actualiza ambos e inténtalo de nuevo."
 
 msgid "The port should be a number, usually 587 or 465."
 msgstr "El puerto debe ser un número, normalmente 587 o 465."
@@ -5510,8 +5481,8 @@ msgid "This file has {0} Python scripts"
 msgstr "Este archivo tiene {0} scripts de Python"
 
 #, message
-msgid "This file was made by a newer version of Opentern. Update Opentern to import it."
-msgstr "Este archivo es de una versión más reciente de Opentern. Actualiza Opentern para importarlo."
+msgid "This file was made by a newer version of wantotrading. Update wantotrading to import it."
+msgstr ""
 
 msgid "This indicator needs an alertcondition() for the signal to scan."
 msgstr "El indicador necesita alertcondition() para definir la señal que se escaneará."
@@ -6023,14 +5994,14 @@ msgstr "Lo que había está en la carpeta de copias de seguridad."
 msgid "What's new"
 msgstr "Novedades"
 
-msgid "When Opentern is closed"
-msgstr "Cuando Opentern está cerrado"
-
 msgid "When it's"
 msgstr "Cuando esté"
 
 msgid "When the price is"
 msgstr "Cuando el precio"
+
+msgid "When wantotrading is closed"
+msgstr "Cuando wantotrading está cerrado"
 
 msgid "Which plot to show (0 is the first)"
 msgstr "Qué trazo mostrar (0 es el primero)"
@@ -6278,8 +6249,8 @@ msgstr "log"
 msgid "low"
 msgstr "mínimo"
 
-msgid "macOS asks once. If Opentern isn't allowed, turn it on here, then try again."
-msgstr "macOS pregunta una vez. Si Opentern no está permitido, actívalo aquí e inténtalo de nuevo."
+msgid "macOS asks once. If wantotrading isn't allowed, turn it on here, then try again."
+msgstr "macOS pregunta una vez. Si wantotrading no está permitido, actívalo aquí e inténtalo de nuevo."
 
 msgid "ohlc4"
 msgstr ""
@@ -6308,6 +6279,47 @@ msgstr "vs. SMA 200 %"
 
 msgid "vs SMA 50 %"
 msgstr "vs. SMA 50 %"
+
+msgid "wantotrading couldn't start"
+msgstr "wantotrading no pudo iniciarse"
+
+msgid "wantotrading export"
+msgstr "Exportación de wantotrading"
+
+msgid "wantotrading in your language"
+msgstr "wantotrading en tu idioma"
+
+msgid "wantotrading is open in another window. Close it, then import."
+msgstr "wantotrading está abierto en otra ventana. Ciérrala e importa después."
+
+msgid "wantotrading is up to date"
+msgstr "wantotrading está actualizado"
+
+msgid "wantotrading isn't allowed to replace itself where it's installed."
+msgstr "wantotrading no tiene permiso para reemplazarse donde está instalado."
+
+msgid "wantotrading {0}"
+msgstr ""
+
+msgid "wantotrading {0} is available. Click to update."
+msgstr "wantotrading {0} está disponible. Haz clic para actualizar."
+
+msgid "wantotrading {0} is available. {why}."
+msgstr "wantotrading {0} está disponible. {why}."
+
+msgid "wantotrading {0} is installed. Click to restart."
+msgstr "wantotrading {0} está instalado. Haz clic para reiniciar."
+
+#, message
+msgid "wantotrading {0} is installed. Restart to use it."
+msgstr "wantotrading {0} está instalado. Reinicia para usarlo."
+
+#, message
+msgid "wantotrading {0} is ready to install from the rail."
+msgstr "wantotrading {0} está listo para instalarse desde la barra."
+
+msgid "wantotrading {version}"
+msgstr ""
 
 msgid "your other device"
 msgstr "tu otro dispositivo"
@@ -6554,8 +6566,8 @@ msgid "{name} stopped: {err}"
 msgstr "{name} se detuvo: {err}"
 
 #, message
-msgid "{n} alerts fired while Opentern was closed"
-msgstr "Saltaron {n} alertas mientras Opentern estaba cerrado"
+msgid "{n} alerts fired while wantotrading was closed"
+msgstr "Saltaron {n} alertas mientras wantotrading estaba cerrado"
 
 msgid "{n} charts"
 msgstr "{n} gráficos"
@@ -6638,15 +6650,3 @@ msgstr "{w} ventanas × {p} pruebas en las {n} barras del gráfico."
 
 msgid "{w}px"
 msgstr ""
-
-msgid "Select {name} folder"
-msgstr "Seleccionar carpeta de {name}"
-
-msgid "Starting {name}…"
-msgstr "Iniciando {name}…"
-
-msgid "The local dashboard could not start. Check its installation."
-msgstr "No se pudo iniciar el panel local. Revisa su instalación."
-
-msgid "OSIRIS"
-msgstr "OSIRIS"

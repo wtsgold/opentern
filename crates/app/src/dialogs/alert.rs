@@ -435,7 +435,7 @@ impl AlertForm {
                         "First open your bot in Telegram and press Start. For a group, add the bot and allow it to send messages.",
                     ),
                     tr(
-                        "Telegram sends directly from Opentern. Leave Webhook off unless you also need a separate HTTP notification. No Telegram JSON is required.",
+                        "Telegram sends directly from wantotrading. Leave Webhook off unless you also need a separate HTTP notification. No Telegram JSON is required.",
                     ),
                 ] {
                     ui.label(egui::RichText::new(help).color(t.text3).size(11.5));
@@ -488,8 +488,12 @@ impl AlertForm {
                                     set(nt!("Sending…").into());
                                     let ctx = ui.ctx().clone();
                                     let _ = std::thread::Builder::new().name("test-email".into()).spawn(move || {
-                                        let r =
-                                            crate::alerts::send_email(&to, &pw, "Opentern test", "Email alerts work.");
+                                        let r = crate::alerts::send_email(
+                                            &to,
+                                            &pw,
+                                            "wantotrading test",
+                                            "Email alerts work.",
+                                        );
                                         set(match r {
                                             Ok(()) => nt!("Sent. Check your inbox.").into(),
                                             Err(e) => e.replace(&pw, "…"),

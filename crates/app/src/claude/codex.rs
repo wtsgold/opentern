@@ -142,7 +142,7 @@ impl Codex {
                 "init",
                 "initialize",
                 json!({
-                    "clientInfo": {"name": "opentern", "title": "Opentern", "version": env!("CARGO_PKG_VERSION")},
+                    "clientInfo": {"name": "opentern", "title": "wantotrading", "version": env!("CARGO_PKG_VERSION")},
                     "capabilities": {"experimentalApi": true},
                 }),
             );
@@ -349,7 +349,7 @@ fn ask_models(exe: &std::path::Path, cwd: &std::path::Path, limit: std::time::Du
         let _ = sin.flush();
     };
     say(
-        json!({"id": 1, "method": "initialize", "params": {"clientInfo": {"name": "opentern", "title": "Opentern", "version": env!("CARGO_PKG_VERSION")}}}),
+        json!({"id": 1, "method": "initialize", "params": {"clientInfo": {"name": "opentern", "title": "wantotrading", "version": env!("CARGO_PKG_VERSION")}}}),
     );
     let end = std::time::Instant::now() + limit;
     let mut pages: Vec<Value> = Vec::new();
@@ -733,7 +733,7 @@ fn handle(v: &Value, stdin: &Mutex<ChildStdin>, st: &mut State) -> Vec<Event> {
             }
             _ => write(
                 stdin,
-                &json!({"id": id, "error": {"code": -32601, "message": "Opentern doesn't support this."}}),
+                &json!({"id": id, "error": {"code": -32601, "message": "wantotrading doesn't support this."}}),
             ),
         }
         return out;

@@ -43,19 +43,19 @@ jobs:
         run: ./scripts/bundle-macos.sh
       - name: Verify app, architectures and signature
         run: |
-          dist/Opentern.app/Contents/MacOS/opentern --version
-          lipo dist/Opentern.app/Contents/MacOS/opentern -verify_arch arm64 x86_64
-          codesign --verify --deep --strict --verbose=2 dist/Opentern.app
-          test -s dist/Opentern.app/Contents/Resources/opentern.icns
+          dist/wantotrading.app/Contents/MacOS/opentern --version
+          lipo dist/wantotrading.app/Contents/MacOS/opentern -verify_arch arm64 x86_64
+          codesign --verify --deep --strict --verbose=2 dist/wantotrading.app
+          test -s dist/wantotrading.app/Contents/Resources/opentern.icns
           git rev-parse HEAD > dist/SOURCE_COMMIT.txt
           cd dist
-          shasum -a 256 Opentern-macos-universal.dmg Opentern-macos-universal.zip > SHA256SUMS
+          shasum -a 256 wantotrading-macos-universal.dmg wantotrading-macos-universal.zip > SHA256SUMS
       - uses: actions/upload-artifact@v7
         with:
-          name: Opentern-macos-universal-${{ github.sha }}
+          name: wantotrading-macos-universal-${{ github.sha }}
           path: |
-            dist/Opentern-macos-universal.dmg
-            dist/Opentern-macos-universal.zip
+            dist/wantotrading-macos-universal.dmg
+            dist/wantotrading-macos-universal.zip
             dist/SHA256SUMS
             dist/SOURCE_COMMIT.txt
           if-no-files-found: error

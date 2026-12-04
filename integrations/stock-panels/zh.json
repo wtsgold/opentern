@@ -1,0 +1,170 @@
+{
+  "Common": {
+    "notAvailable": "暂无",
+    "close": "关闭",
+    "cancel": "取消",
+    "save": "保存",
+    "loading": "加载中"
+  },
+  "Language": {
+    "label": "语言"
+  },
+  "Markets": {
+    "names": {
+      "us": "美国",
+      "in": "印度",
+      "de": "德国",
+      "ca": "加拿大",
+      "au": "澳大利亚",
+      "sa": "沙特阿拉伯",
+      "crypto": "加密货币",
+      "fx": "外汇",
+      "pl": "波兰"
+    },
+    "feed": {
+      "live": "行情快照",
+      "delayed": "延迟行情",
+      "endOfDay": "日线行情"
+    },
+    "groups": {
+      "financial": "金融",
+      "technology": "科技",
+      "consumer": "消费",
+      "banks": "银行",
+      "industry": "工业",
+      "finance": "金融",
+      "energy": "能源",
+      "growth": "成长",
+      "resources": "资源",
+      "consumerHealth": "消费与医疗",
+      "energyMaterials": "能源与材料",
+      "telecomConsumer": "通信与消费",
+      "majors": "主要品种",
+      "more": "更多",
+      "commodityFX": "商品货币",
+      "banksInsurance": "银行与保险",
+      "energyIndustry": "能源与工业",
+      "consumerTech": "消费与科技"
+    }
+  },
+  "Dashboard": {
+    "title": "全球市场",
+    "sub": "{market} · 数据源和时间见各面板",
+    "pulseTitle": "市场概览",
+    "pulseSubFinnhub": "wantotrading 行情服务",
+    "pulseSubYahoo": "Yahoo Finance 延迟行情",
+    "pulseSubTradingView": "wantotrading 行情服务",
+    "moversTitle": "涨跌排行",
+    "moversSub": "当前市场代表性证券",
+    "leadersTitle": "市场板块",
+    "leadersSub": "按市场配置分组",
+    "stockHeatmapTitle": "股票热力图",
+    "cryptoHeatmapTitle": "加密货币热力图",
+    "heatmapSub": "股票等面积；加密货币按成交额。颜色按涨跌幅",
+    "quotesTitle": "行情列表",
+    "quotesSub": "{market} 代表性证券",
+    "storiesTitle": "市场新闻",
+    "storiesSub": "按时间排列"
+  },
+  "MarketSwitcher": {
+    "label": "选择市场",
+    "openNow": "交易时段",
+    "closedNow": "休市时段"
+  },
+  "PulseTile": {
+    "vsPrevClose": "较前收盘 {change}",
+    "unavailable": "行情暂不可用"
+  },
+  "DataFreshness": {
+    "live": "行情快照",
+    "asOf": "数据截至 {time}",
+    "delayed": "延迟行情"
+  },
+  "YahooQuotes": {
+    "changePercent": "涨跌幅",
+    "unavailable": "行情暂时不可用",
+    "source": "{currency} 价格来自 Yahoo Finance，可能有延迟。",
+    "sourceNoCurrency": "行情来自 Yahoo Finance，可能有延迟。"
+  },
+  "TradingViewWidget": {
+    "fullScreen": "全屏",
+    "exitFullScreen": "退出全屏",
+    "exitFullScreenHint": "退出全屏（Esc）"
+  },
+  "WatchlistTable": {
+    "headers": {
+      "company": "公司",
+      "price": "价格",
+      "change": "涨跌幅",
+      "marketCap": "市值",
+      "action": "操作"
+    }
+  },
+  "NewsSources": {
+    "companyNews": "公司新闻",
+    "marketNews": "市场新闻"
+  },
+  "Sidebar": {
+    "homeAria": "wantotrading 市场主页",
+    "searchStocks": "搜索证券",
+    "overview": "市场概览",
+    "watchlist": "自选",
+    "watching": "正在关注",
+    "watchingEmpty": "收藏证券后会显示在这里。",
+    "resources": {
+      "help": "帮助",
+      "apiDocs": "接口文档",
+      "about": "关于",
+      "terms": "条款"
+    },
+    "support": "支持 wantotrading",
+    "sponsor": "赞助",
+    "sponsorSlotsOpen": "赞助位置",
+    "sponsorSlotsLeft": "剩余 {count} 个赞助位置",
+    "sponsorPitch": "在此展示你的公司。",
+    "signOut": "退出登录"
+  },
+  "TabBar": {
+    "pages": {
+      "overview": "市场概览",
+      "watchlist": "自选",
+      "profile": "个人设置"
+    },
+    "openMenu": "打开菜单",
+    "closeTab": "关闭 {label}",
+    "openStock": "打开证券",
+    "openStockHint": "打开证券（⌘K）"
+  },
+  "StockPage": {
+    "sentimentTitle": "市场情绪",
+    "sentimentSub": "Reddit、X、新闻和 Polymarket",
+    "alphaiNewsTitle": "新闻评分",
+    "alphaiNewsSub": "按相关度评分",
+    "dividendYieldTitle": "股息率",
+    "financialsTitle": "财务指标",
+    "financialsSub": "Finnhub 原始财务指标，需要配置密钥",
+    "technicalsTitle": "技术指标",
+    "technicalsSub": "日线 SMA 与 Wilder RSI",
+    "profileTitle": "公司资料",
+    "profileSub": "数据源返回的公司信息"
+  },
+  "WatchlistPage": {
+    "title": "自选",
+    "alertsTitle": "警报",
+    "alertsSubCloud": "本模块邮件警报需要单独配置服务",
+    "newsTitle": "新闻",
+    "newsSubWatched": "关注证券的新闻",
+    "newsSubGeneral": "市场新闻",
+    "listsTitle": "我的列表",
+    "listsSub": "分组管理关注的证券",
+    "addSymbol": "添加证券"
+  },
+  "AlertsPanel": {
+    "cloudTitle": "本模块邮件警报尚未配置",
+    "cloudBody": "图表主页已有桌面和 Telegram 警报。本模块邮件警报需要另行配置邮件和后台任务服务。",
+    "seeCloud": "数据源设置",
+    "movedNotice": "邮件服务未配置，警报暂未启用。",
+    "emptyTitle": "暂无警报",
+    "emptyBody": "可在图表主页配置通知。"
+  }
+}

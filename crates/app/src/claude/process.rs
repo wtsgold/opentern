@@ -368,7 +368,7 @@ impl ClaudeCode {
     pub fn deny(&self, request: &str) {
         self.respond(
             request,
-            json!({"behavior": "deny", "message": "The user declined this in Opentern."}),
+            json!({"behavior": "deny", "message": "The user declined this in wantotrading."}),
         );
     }
 

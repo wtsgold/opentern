@@ -15,15 +15,15 @@ foreach ($path in @($Package, $InstallDirectory, $DataDirectory, $PythonExecutab
 if (!(Test-Path -LiteralPath $PythonExecutable -PathType Leaf)) { throw 'Python executable is missing' }
 $InstallDirectory = [IO.Path]::GetFullPath($InstallDirectory).TrimEnd('\')
 if ($InstallDirectory -eq [IO.Path]::GetPathRoot($InstallDirectory).TrimEnd('\')) { throw 'Install into an application folder' }
-$exe = Join-Path $InstallDirectory 'Opentern.exe'
+$exe = Join-Path $InstallDirectory 'opentern.exe'
 function Installed-Processes {
     Get-Process -ErrorAction SilentlyContinue | Where-Object {
         $_.Path -and [IO.Path]::GetDirectoryName($_.Path) -eq $InstallDirectory -and
-        [IO.Path]::GetFileName($_.Path) -match '^Opentern(?:-[a-f0-9]{16})?\.exe$'
+        [IO.Path]::GetFileName($_.Path) -match '^(?:Opentern|wantotrading)(?:-[a-f0-9]{16})?\.exe$'
     }
 }
 $running = Installed-Processes | Where-Object { $_.MainWindowHandle -ne 0 }
-if ($running) { throw 'Close Opentern normally before installing; no running process was stopped' }
+if ($running) { throw 'Close wantotrading normally before installing; no running process was stopped' }
 foreach ($link in $Shortcuts) {
     if ([IO.Path]::GetExtension($link) -ne '.lnk') { throw 'Shortcut paths must end in .lnk' }
 }
@@ -50,7 +50,7 @@ try {
     $manifest = Get-Content -LiteralPath (Join-Path $stage 'manifest.json') -Raw | ConvertFrom-Json
     # Explorer caches icons by executable path. A content-addressed target
     # avoids stale icons without clearing the user's global shell caches.
-    $launchExe = Join-Path $InstallDirectory ('Opentern-' + $manifest.sha256.'opentern.exe'.Substring(0,16) + '.exe')
+    $launchExe = Join-Path $InstallDirectory ('wantotrading-' + $manifest.sha256.'opentern.exe'.Substring(0,16) + '.exe')
     $report = Join-Path $stage 'verification.json'
     $verify = Start-Process -FilePath (Join-Path $stage 'opentern.exe') -ArgumentList @('--verify-package', ('"' + $report + '"')) -WindowStyle Hidden -PassThru
     if (!$verify.WaitForExit(45000)) {
@@ -70,7 +70,7 @@ try {
     $remaining = @(Installed-Processes)
     foreach ($process in $remaining) {
         if ($process.MainWindowHandle -ne 0 -or !$process.WaitForExit(15000)) {
-            throw 'Opentern is still using the executable; existing installation was not replaced'
+            throw 'wantotrading is still using the executable; existing installation was not replaced'
         }
     }
     $iconName = 'opentern-icon-' + $manifest.sha256.'opentern.ico'.Substring(0,16) + '.ico'

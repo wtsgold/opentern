@@ -103,7 +103,7 @@ fn migrate(conn: &Connection) -> Result<()> {
     let version = version.max(0) as usize;
     if version > MIGRATIONS.len() {
         return Err(crate::Error::Msg(
-            "This workspace was made by a newer version of Opentern. Update Opentern to open it.".into(),
+            "This workspace was made by a newer version of wantotrading. Update wantotrading to open it.".into(),
         ));
     }
     for (i, sql) in MIGRATIONS.iter().enumerate().skip(version) {

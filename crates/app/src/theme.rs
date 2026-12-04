@@ -41,7 +41,7 @@ pub const THEMES: &[Theme] = &[
     // Opentern's own dark theme: deep slate like a night sea, with the
     // logo's green for accents and selection.
     Theme {
-        name: "Tern Dark",
+        name: "wantotrading Dark",
         dark: true,
         // Deeper water, cleaner layers: each surface one clear step up,
         // hairline borders, and a brighter, fresher tern green.
@@ -189,7 +189,7 @@ pub const THEMES: &[Theme] = &[
     // Opentern's own light theme: white and pale sage, the logo's deep green
     // as the accent.
     Theme {
-        name: "Opentern Light",
+        name: "wantotrading Light",
         dark: false,
         // Paper white on a cool mist: neutral greys so charts and tiles
         // keep their own colours, green only where it means something.
@@ -341,7 +341,8 @@ impl Theme {
         // Themes that were renamed or retired.
         let name = match name {
             "Rosé Pine" => "Rosé Pine Dawn",
-            "Opentern Dark" => "Tern Dark",
+            "Opentern Dark" | "Tern Dark" => "wantotrading Dark",
+            "Opentern Light" => "wantotrading Light",
             other => other,
         };
         THEMES.iter().copied().find(|t| t.name == name).unwrap_or(THEMES[0])

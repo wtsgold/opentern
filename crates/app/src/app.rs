@@ -79,6 +79,8 @@ pub struct App {
     pub(crate) market_scan: crate::market_scan::Scanner,
     pub(crate) world_monitor: crate::world_monitor::Monitor,
     pub(crate) osiris: crate::world_monitor::Monitor,
+    pub(crate) tick_stock: crate::world_monitor::Monitor,
+    pub(crate) open_stock: crate::world_monitor::Monitor,
     pub seasonal: crate::seasonal::Seasonal,
     pub indices: crate::indices::Indices,
     /// The market overview's state (`overview.rs`).
@@ -267,6 +269,8 @@ impl App {
             market_scan: Default::default(),
             world_monitor: Default::default(),
             osiris: Default::default(),
+            tick_stock: Default::default(),
+            open_stock: Default::default(),
             seasonal: Default::default(),
             indices,
             overview,
@@ -340,7 +344,7 @@ impl App {
         if let Ok(v) = std::env::var("OPENTERN_STILL") {
             // `light`, or `theme:<name>` (e.g. theme:Tokyo Night) for screenshots.
             let name = v.split(',').find_map(|p| match p {
-                "light" => Some("Opentern Light"),
+                "light" => Some("wantotrading Light"),
                 p => p.strip_prefix("theme:"),
             });
             if let Some(name) = name {
@@ -703,7 +707,11 @@ impl App {
     }
 
     pub fn toggle_dark(&mut self, ctx: &egui::Context) {
-        let name = if self.t().dark { "Opentern Light" } else { "Tern Dark" };
+        let name = if self.t().dark {
+            "wantotrading Light"
+        } else {
+            "Tern Dark"
+        };
         self.set_theme(ctx, name);
     }
 
@@ -1478,6 +1486,8 @@ impl App {
     pub(crate) fn frame(&mut self, ui: &mut egui::Ui) {
         self.world_monitor.begin_frame();
         self.osiris.begin_frame();
+        self.tick_stock.begin_frame();
+        self.open_stock.begin_frame();
         use crate::diag::{Phase, phase};
         let ctx = ui.ctx().clone();
         self.theme.tick(&ctx);
@@ -1520,7 +1530,7 @@ impl App {
             self.notify(crate::icons::ph::ARROW_CIRCLE_UP, title, &body, None, false);
         }
         if !was_prompt && let crate::updater::Phase::Available(r) = &self.updater.phase {
-            let body = msg!("Opentern {} is ready to install from the rail.", r.version);
+            let body = msg!("wantotrading {} is ready to install from the rail.", r.version);
             self.notify(
                 crate::icons::ph::ARROW_CIRCLE_UP,
                 nt!("Update available"),
@@ -1762,7 +1772,7 @@ mod link_tests {
     #[test]
     fn only_web_pages_are_handed_to_the_system() {
         for good in [
-            "https://github.com/ahaan-shah/opentern",
+            "https://github.com/wtsgold/wantotrading",
             "HTTPS://Example.com",
             "http://example.com/a?b=c&d=e#f",
             MACOS_LOCAL_NETWORK,

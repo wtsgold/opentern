@@ -189,3 +189,7 @@ must match `install.sh` / `install.ps1` and the README.
    say so, and even then suggest they try it first.
 7. Asset names are a contract with `install.sh`, `install.ps1` and
    `update::asset_name`. Don't rename them.
+
+### wantotrading fork branding (December 2026)
+
+Public product titles, Windows/macOS archive names, app bundles, shortcuts and the two optional dashboard wordmarks use wantotrading. Update checks and download scripts point to wtsgold/wantotrading. Keep the original MIT notices and each dashboard's separate attribution/license. Internal Cargo/SDK names, archive payload executable, workspace/keyring/protocol identifiers, Windows shell identity and installer upgrade GUID remain stable for compatibility. The Windows updater resolves the stable archive payload even when launched from a hash-named shortcut. Old theme names resolve to the renamed themes. No account server or admin console is supplied by rebranding.

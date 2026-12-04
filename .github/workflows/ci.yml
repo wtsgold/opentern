@@ -120,7 +120,7 @@ jobs:
         run: |
           OPENTERN_INSTALL_DIR="$RUNNER_TEMP/bin" XDG_DATA_HOME="$RUNNER_TEMP/data" sh install.sh
           if [ "$RUNNER_OS" = macOS ]; then
-            app=/Applications/Opentern.app; [ -d "$app" ] || app="$HOME/Applications/Opentern.app"
+            app=/Applications/wantotrading.app; [ -d "$app" ] || app="$HOME/Applications/wantotrading.app"
             "$app/Contents/MacOS/opentern" --version
           else
             "$RUNNER_TEMP/bin/opentern" --version
@@ -130,6 +130,6 @@ jobs:
         shell: powershell
         run: |
           Get-Content -Raw install.ps1 | Invoke-Expression
-          $exe = Join-Path $env:LOCALAPPDATA 'Programs\Opentern\opentern.exe'
+          $exe = Join-Path $env:LOCALAPPDATA 'Programs\wantotrading\opentern.exe'
           if (-not (Test-Path $exe)) { throw "not installed at $exe" }
           if (Get-Variable -Name state -Scope Global -ErrorAction SilentlyContinue) { throw "the installer left variables in the session" }

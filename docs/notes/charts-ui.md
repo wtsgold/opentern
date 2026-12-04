@@ -338,3 +338,7 @@ What's new reopens it. Still: `whatsnew`.
   "!" whose tooltip names the other; pressing them runs the one the user set
   (`Keymap::action`). Rows have no gaps (lines sit midway); their rule stops at a
   gutter on the right holding the pencil and, once changed, a reset.
+
+### Stock research and market heatmap workspaces
+
+Right-rail TickStock/OpenStock widgets each retain their own webview, host, scroll and page state until application exit, alongside Global dashboard and Intelligence hub. They reclaim the chart toolbar and mirror navigation hints above the webview. Chart state and alert lists stay independent. The stock adapters and their pinned revisions, licensing, source archives, provider coverage and Windows verification are documented in `integrations/stock-panels/README.md`. Native embedded dashboards require Windows or macOS; other systems can run their standalone source applications.

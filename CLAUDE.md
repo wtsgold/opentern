@@ -1,5 +1,15 @@
 # Opentern — briefing for Claude sessions
 
+**Fork branding (December 2026):** this fork's public product is
+**wantotrading**, at `wtsgold/wantotrading`. Preserve the original copyright
+and provider/license attribution. Internal Cargo/SDK names, workspace/keyring
+identifiers, Windows shell identity and installer upgrade GUID stay compatible.
+Four independently installed right-rail workspaces retain their sessions:
+global dashboard, intelligence hub, stock research and market heatmap.
+Stock setup and exact provider coverage are in
+`integrations/stock-panels/README.md`; these are local applications, not a
+unified multi-user cloud platform.
+
 This file is the shared memory of every session that works on the repo: the decisions,
 the rules and where to find the rest. Keep it a briefing, not a diary: feature details go
 in the notes below, and this file stays short (it's loaded into every session).

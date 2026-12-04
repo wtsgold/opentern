@@ -75,7 +75,7 @@ pub fn specs() -> Value {
         ),
         tool(
             "search_symbols",
-            "Searches the symbols Opentern can chart (crypto exchanges, US and Indian stocks, forex, commodities). Returns ids like BINANCE:BTCUSDT.",
+            "Searches the symbols wantotrading can chart (crypto exchanges, US and Indian stocks, forex, commodities). Returns ids like BINANCE:BTCUSDT.",
             json!({"query": s("A ticker or name, e.g. 'BTC', 'AAPL', 'RELIANCE'.")}),
             &["query"]
         ),
@@ -117,7 +117,7 @@ pub fn specs() -> Value {
         ),
         tool(
             "list_indicators",
-            "Opentern's built-in indicators (TradingView's built-ins, ported exactly).",
+            "wantotrading's built-in indicators (TradingView's built-ins, ported exactly).",
             json!({"query": s("Optional filter, e.g. 'rsi' or 'volume'.")}),
             &[]
         ),
@@ -135,7 +135,7 @@ pub fn specs() -> Value {
         ),
         tool(
             "open_in_editor",
-            "Opens a script in Opentern's Script Editor so the user can see it.",
+            "Opens a script in wantotrading's Script Editor so the user can see it.",
             json!({"file": s("Path relative to the scripts folder.")}),
             &["file"]
         ),
@@ -299,7 +299,7 @@ pub fn specs() -> Value {
         ),
         tool(
             "scripting_guide",
-            "How to write Opentern scripts in Luau, JavaScript, TypeScript and Python (Pine follows TradingView's Pine Script v5/v6). Read it before writing a non-Pine script.",
+            "How to write wantotrading scripts in Luau, JavaScript, TypeScript and Python (Pine follows TradingView's Pine Script v5/v6). Read it before writing a non-Pine script.",
             json!({}),
             &[]
         ),
@@ -533,7 +533,7 @@ impl App {
             "seasonality" => return self.tool_seasonality((chat, request, id), a),
             "custom_index" => return self.tool_custom_index((chat, request, id), a),
             "market_overview" => return self.tool_overview((chat, request, id), a),
-            other => error(format!("Opentern has no tool called {other}.")),
+            other => error(format!("wantotrading has no tool called {other}.")),
         })
     }
 
@@ -575,7 +575,7 @@ impl App {
             return error(format!("Couldn't read {file} from the scripts folder."));
         };
         let Some(lang) = Lang::of(file) else {
-            return error("That isn't a script Opentern runs (.pine, .luau, .js, .ts or .py).");
+            return error("That isn't a script wantotrading runs (.pine, .luau, .js, .ts or .py).");
         };
         let meta = match lang {
             Lang::Python => {
@@ -773,7 +773,7 @@ impl App {
 
 /// `scripting_guide`: the scripting API and the Pine notes.
 const GUIDE: &str = concat!(
-    "# Pine Script\n\nOpentern runs Pine Script v5 and v6 natively (indicator, strategy and library scripts, ",
+    "# Pine Script\n\nwantotrading runs Pine Script v5 and v6 natively (indicator, strategy and library scripts, ",
     "request.security, drawings, arrays/maps/matrices, UDTs, methods, enums). `import TradingView/ta/9` works: ",
     "it's bundled. Other libraries must be scripts in the scripts folder (found by their library(\"Name\") title).\n\n",
     include_str!("../../../../docs/scripting.md")

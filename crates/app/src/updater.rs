@@ -1,4 +1,4 @@
-//! Update checks and installs, run off the UI thread. Opentern looks for a new
+//! Update checks and installs, run off the UI thread. wantotrading looks for a new
 //! release on launch (unless turned off in Settings) and when asked, but only
 //! downloads and installs when the person clicks Update, and only restarts
 //! when they click Restart.
@@ -168,7 +168,7 @@ impl Updater {
         crate::diag::crumb("update install");
     }
 
-    /// Closes Opentern and starts the new version once this one has exited.
+    /// Closes wantotrading and starts the new version once this one has exited.
     pub fn restart(&mut self, ctx: &egui::Context) {
         if matches!(self.phase, Phase::Ready(_)) {
             self.restart_on_exit = true;
@@ -242,7 +242,7 @@ impl Updater {
                     }
                     Msg::Installed(Ok(())) => {
                         if let Phase::Installing(r) = &self.phase {
-                            note = Some(Ok(msg!("Opentern {} is installed. Restart to use it.", r.version)));
+                            note = Some(Ok(msg!("wantotrading {} is installed. Restart to use it.", r.version)));
                             self.phase = Phase::Ready(r.clone());
                         }
                     }
@@ -305,7 +305,7 @@ pub fn reason(e: &str) -> String {
     } else if l.contains("checksum") || l.contains("corrupted") {
         nt!("The download came through damaged. Try again.").into()
     } else if l.contains("permission denied") || l.contains("os error 13") {
-        nt!("Opentern isn't allowed to replace itself where it's installed.").into()
+        nt!("wantotrading isn't allowed to replace itself where it's installed.").into()
     } else {
         e.trim_start_matches("network: ").to_string()
     }

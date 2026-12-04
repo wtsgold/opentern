@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerates the Opentern icon.
+"""Regenerates the wantotrading icon.
 
 Two candlesticks in white line-art, one hollow and one filled, on an emerald
 tile: as simple as Magpie's bird, and its sibling. The tile is the same
@@ -100,7 +100,7 @@ def svg(small=0):
         out.append(f'  <g transform="translate({t:.1f} {t:.1f}) scale({zoom})">{mark("#FFFFFF", [0, 58, 66][small])}</g>')
     body = "\n".join(out)
     return f"""<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <title>Opentern</title>
+  <title>wantotrading</title>
   <defs>
     <linearGradient id="fill" x1="164" y1="100" x2="860" y2="924" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="#22B56C"/>

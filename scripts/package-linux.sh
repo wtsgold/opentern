@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 TARGET="${1:-$(rustc -vV | sed -n 's/host: //p')}"
 cargo build --release --locked --target "$TARGET" -p opentern
-NAME="opentern-$TARGET"
+NAME="wantotrading-$TARGET"
 STAGE="dist/$NAME"
 rm -rf "$STAGE" && mkdir -p "$STAGE"
 cp "target/$TARGET/release/opentern" "$STAGE/"

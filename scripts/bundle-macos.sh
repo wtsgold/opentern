@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds Opentern.app (universal: Apple Silicon + Intel) plus a .dmg and .zip
+# Builds wantotrading.app (universal: Apple Silicon + Intel) plus a .dmg and .zip
 # (adapted from Magpie's). The zip's name is a contract with the in-app
 # updater (crates/core/src/update.rs). Run on macOS:
 #   ./scripts/bundle-macos.sh [version]
@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 VERSION="${1:-$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)}"
 OUT=dist
-APP="$OUT/Opentern.app"
+APP="$OUT/wantotrading.app"
 
 rustup target add aarch64-apple-darwin x86_64-apple-darwin >/dev/null
 for t in aarch64-apple-darwin x86_64-apple-darwin; do
@@ -34,16 +34,16 @@ rm -rf "$ICONSET"
 # Ad-hoc signature so Apple Silicon will run it.
 codesign --force --deep --sign - "$APP"
 
-(cd "$OUT" && rm -f Opentern-macos-universal.zip && ditto -c -k --keepParent Opentern.app Opentern-macos-universal.zip)
+(cd "$OUT" && rm -f wantotrading-macos-universal.zip && ditto -c -k --keepParent wantotrading.app wantotrading-macos-universal.zip)
 
 STAGE="$OUT/dmg"
 rm -rf "$STAGE" && mkdir -p "$STAGE"
 cp -R "$APP" "$STAGE/"
 ln -s /Applications "$STAGE/Applications"
-rm -f "$OUT/Opentern-macos-universal.dmg"
+rm -f "$OUT/wantotrading-macos-universal.dmg"
 # hdiutil's own guess at the image's size can come out too small ("No
 # space left on device", 0.3.5): give it the folder's size plus room.
 SIZE_MB=$(( $(du -sm "$STAGE" | cut -f1) * 3 / 2 + 32 ))
-hdiutil create -volname "Opentern" -srcfolder "$STAGE" -size "${SIZE_MB}m" -fs HFS+ -ov -format UDZO "$OUT/Opentern-macos-universal.dmg" >/dev/null
+hdiutil create -volname "wantotrading" -srcfolder "$STAGE" -size "${SIZE_MB}m" -fs HFS+ -ov -format UDZO "$OUT/wantotrading-macos-universal.dmg" >/dev/null
 rm -rf "$STAGE"
-echo "Built $OUT/Opentern-macos-universal.dmg and .zip (v$VERSION)"
+echo "Built $OUT/wantotrading-macos-universal.dmg and .zip (v$VERSION)"

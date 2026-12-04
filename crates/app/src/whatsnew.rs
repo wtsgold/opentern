@@ -1,7 +1,7 @@
 //! "What's new" after an update: a card with the release's changes in a
 //! few plain points, opened on the first launch of a new version. Settings
 //! → About opens it again. Adapted from Magpie's (there it hangs off a
-//! sidebar row; Opentern has no sidebar, so it opens by itself).
+//! sidebar row; wantotrading has no sidebar, so it opens by itself).
 //!
 //! Every release adds its notes to [`RELEASES`] (see docs/notes/release.md → Releasing).
 
@@ -85,7 +85,7 @@ pub const RELEASES: &[Notes] = &[
         items: &[
             Item {
                 icon: ph::TRANSLATE,
-                title: nt!("Opentern in your language"),
+                title: nt!("wantotrading in your language"),
                 body: nt!(
                     "Nine languages besides English. It follows your system's; pick another in \
                    Settings → General → Language."
@@ -230,7 +230,7 @@ pub const RELEASES: &[Notes] = &[
                 icon: ph::SHIELD_CHECK,
                 title: "Sturdier and safer",
                 body: "Coins an exchange delists move to where they still trade, and damaged or hostile \
-                       data can no longer crash Opentern.",
+                       data can no longer crash wantotrading.",
                 image: None,
             },
         ],
@@ -255,7 +255,7 @@ pub const RELEASES: &[Notes] = &[
             Item {
                 icon: ph::WIFI_HIGH,
                 title: "Steadier data",
-                body: "When Yahoo is slow, Opentern asks its second server. Custom indices keep going when \
+                body: "When Yahoo is slow, wantotrading asks its second server. Custom indices keep going when \
                        one stock fails, and errors say what really went wrong.",
                 image: None,
             },
@@ -447,7 +447,7 @@ pub const RELEASES: &[Notes] = &[
         items: &[
             Item {
                 icon: ph::ARROWS_LEFT_RIGHT,
-                title: "Move Opentern to another computer",
+                title: "Move wantotrading to another computer",
                 body: "Settings → Export and import saves your watchlists, layouts, scripts and more \
                        in one file. Pick what to bring, then merge or replace.",
                 image: None,
@@ -466,7 +466,7 @@ pub const RELEASES: &[Notes] = &[
         items: &[
             Item {
                 icon: ph::ALARM,
-                title: "Alerts keep working when Opentern is closed",
+                title: "Alerts keep working when wantotrading is closed",
                 body: "Close the window and your alerts are still watched in the background, \
                        with desktop notifications as usual. Turn it off, or on at login, in \
                        Settings → General.",
@@ -604,13 +604,13 @@ pub const RELEASES: &[Notes] = &[
             Item {
                 icon: ph::WINDOWS_LOGO,
                 title: "Fixed on Windows",
-                body: "Opentern's icon shows in Start, search and Settings, and symbol logos appear again.",
+                body: "wantotrading's icon shows in Start, search and Settings, and symbol logos appear again.",
                 image: None,
             },
             Item {
                 icon: ph::GIFT,
                 title: "See what's new after each update",
-                body: "When Opentern updates, this card shows what changed. Settings → About opens it again.",
+                body: "When wantotrading updates, this card shows what changed. Settings → About opens it again.",
                 image: None,
             },
         ],
@@ -619,14 +619,14 @@ pub const RELEASES: &[Notes] = &[
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-/// Set by the updater when it restarts Opentern into a new version.
+/// Set by the updater when it restarts wantotrading into a new version.
 pub const UPDATED_FROM_ENV: &str = "OPENTERN_UPDATED_FROM";
 
 /// The settings key with the last version this workspace ran.
 const SEEN_KEY: &str = "seen_version";
 
 pub fn release_url(version: &str) -> String {
-    format!("https://github.com/ahaan-shah/opentern/releases/tag/v{version}")
+    format!("https://github.com/wtsgold/wantotrading/releases/tag/v{version}")
 }
 
 /// The notes to show on this launch: every release newer than the one this
@@ -723,7 +723,7 @@ pub fn card(c: &mut Card, ui: &mut Ui, t: &Theme) -> bool {
                     .color(t.text),
             );
             ui.label(
-                egui::RichText::new(trf!("Opentern {version}"))
+                egui::RichText::new(trf!("wantotrading {version}"))
                     .font(theme::regular(12.5))
                     .color(t.text3),
             );

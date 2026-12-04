@@ -7,8 +7,8 @@ version = "0.3.7"
 edition = "2024"
 license = "MIT"
 authors = ["Ahaan Shah"]
-repository = "https://github.com/ahaan-shah/opentern"
-homepage = "https://github.com/ahaan-shah/opentern"
+repository = "https://github.com/wtsgold/wantotrading"
+homepage = "https://github.com/wtsgold/wantotrading#readme"
 rust-version = "1.92"
 
 [profile.release]

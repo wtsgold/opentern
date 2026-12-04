@@ -62,6 +62,8 @@ export function adaptSource(path, source) {
     replace('export const FREE_MAX_PANELS = 40;', 'export const FREE_MAX_PANELS = Number.MAX_SAFE_INTEGER;');
   }
   if(path==='src/app/panel-layout.ts'){
+    replace('<span class="logo">MONITOR</span><span class="logo-mobile">World Monitor</span>', '<span class="logo">wantotrading</span><span class="logo-mobile">wantotrading</span>');
+    replace('<span class="mobile-menu-title">WORLD MONITOR</span>', '<span class="mobile-menu-title">wantotrading</span>');
     source=source.replaceAll('https://x.com/eliehabib','https://github.com/wtsgold').replaceAll('@eliehabib','@wtsgold');
     source=source.replace(/<svg class="x-logo"[\s\S]*?<\/svg>/g,'<span aria-hidden="true">↗</span>');
     replace("const panelsGrid = document.getElementById('panelsGrid')!;", `const panelsGrid = document.getElementById('panelsGrid')!;
@@ -70,6 +72,7 @@ export function adaptSource(path, source) {
     replace('const defaultOrder = [...variantOrder.filter(k => activePanelSet.has(k)), ...crossVariantKeys];', "const defaultOrder = [...new Set(['markets-news','local-whales','local-social','local-polymarket',...variantOrder.filter(k => activePanelSet.has(k)),...crossVariantKeys])];");
     replace('return allOrder;\n  }\n\n  /** The layout side', "return SITE_VARIANT==='finance'?[...new Set(['markets-news','local-whales','local-social','local-polymarket',...allOrder])]:allOrder;\n  }\n\n  /** The layout side");
   }
+  if(path==='src/services/meta-tags.ts')replace('document.title = variantMeta.title;', "document.title = 'wantotrading · 全球动态';");
   if(path==='vite.config.ts')replace("Status: 'panel-support',", "Status: 'panel-support',\n  OpenternMonitor: 'panel-support',");
   if(path==='src/components/NewsPanel.ts'){
     replace('public renderNews(items: NewsItem[]): void {', `private localMarketListening = false;
@@ -125,4 +128,4 @@ export async function buildLocalDashboard(root) {
   } finally { process.chdir(previousCwd);if(owned(staging)&&existsSync(staging))rmSync(staging,{recursive:true,force:true}); }
 }
 
-export const ADAPTED_PATHS=['src/main.ts','src/config/map-layer-definitions.ts','src/services/clerk.ts','src/services/tab-focus.ts','src/App.ts','src/config/panels.ts','src/components/Map.ts','src/app/panel-layout.ts','src/components/NewsPanel.ts','vite.config.ts'];
+export const ADAPTED_PATHS=['src/main.ts','src/config/map-layer-definitions.ts','src/services/clerk.ts','src/services/tab-focus.ts','src/services/meta-tags.ts','src/App.ts','src/config/panels.ts','src/components/Map.ts','src/app/panel-layout.ts','src/components/NewsPanel.ts','vite.config.ts'];

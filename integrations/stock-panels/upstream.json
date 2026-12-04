@@ -1,0 +1,12 @@
+{
+  "tick-stock-panel": {
+    "repository": "https://github.com/wtsgold/tick-stock-panel",
+    "revision": "727448508541dfcb536e635f85ab45af49f5eecf",
+    "license": "MIT"
+  },
+  "openstock": {
+    "repository": "https://github.com/wtsgold/OpenStock",
+    "revision": "bb7dd20950f81db3777f009e003012abce21ab44",
+    "license": "AGPL-3.0-only"
+  }
+}

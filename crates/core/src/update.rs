@@ -1,4 +1,4 @@
-//! Self-update: find out whether a newer Opentern has been released, and swap
+//! Self-update: find out whether a newer wantotrading has been released, and swap
 //! the installed app for it.
 //!
 //! The feed is GitHub's "latest release" API (or `OPENTERN_UPDATE_FEED`, a URL
@@ -9,14 +9,14 @@
 //!
 //! - Linux: the `opentern` binary (renaming over a running binary is safe; the
 //!   running process keeps the old file until it exits).
-//! - macOS: the whole `Opentern.app` bundle.
+//! - macOS: the whole `wantotrading.app` bundle.
 //! - Windows: `opentern.exe`, after renaming the running one aside.
 //!
 //! While the repository is private, GitHub answers anonymous requests with
 //! 404, so the check and the download fall back to the GitHub CLI (`gh`) when
-//! it's installed and signed in. Opentern never sees or stores the token.
+//! it's installed and signed in. wantotrading never sees or stores the token.
 //!
-//! Your data folder is never touched. If the app lives somewhere Opentern
+//! Your data folder is never touched. If the app lives somewhere wantotrading
 //! can't write (a package manager's /usr/bin, an all-users Program Files
 //! install), [`Plan::Manual`] says to update the usual way instead.
 
@@ -25,8 +25,8 @@ use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-const REPO: &str = "ahaan-shah/opentern";
-const LATEST: &str = "https://api.github.com/repos/ahaan-shah/opentern/releases/latest";
+const REPO: &str = "wtsgold/wantotrading";
+const LATEST: &str = "https://api.github.com/repos/wtsgold/wantotrading/releases/latest";
 const AGENT: &str = concat!("opentern/", env!("CARGO_PKG_VERSION"));
 
 #[derive(Clone, Debug, PartialEq)]
@@ -221,12 +221,12 @@ fn asset_name() -> Option<String> {
         _ => return None,
     };
     if cfg!(target_os = "linux") {
-        Some(format!("opentern-{arch}-unknown-linux-gnu.tar.gz"))
+        Some(format!("wantotrading-{arch}-unknown-linux-gnu.tar.gz"))
     } else if cfg!(target_os = "macos") {
-        Some("Opentern-macos-universal.zip".into())
+        Some("wantotrading-macos-universal.zip".into())
     } else if cfg!(windows) {
         Some(format!(
-            "Opentern-windows-{}.zip",
+            "wantotrading-windows-{}.zip",
             if arch == "x86_64" { "x64" } else { "arm64" }
         ))
     } else {
@@ -241,19 +241,19 @@ fn writable_dir(dir: &Path) -> bool {
     ok
 }
 
-/// Works out how this copy of Opentern can be updated.
+/// Works out how this copy of wantotrading can be updated.
 pub fn plan() -> Plan {
     let Some(asset) = asset_name() else {
         return Plan::Manual("Updates aren't available for this platform".into());
     };
     let Ok(exe) = std::env::current_exe().and_then(|p| p.canonicalize()) else {
-        return Plan::Manual("Couldn't find where Opentern is installed".into());
+        return Plan::Manual("Couldn't find where wantotrading is installed".into());
     };
     let target = if cfg!(target_os = "macos") {
-        // .../Opentern.app/Contents/MacOS/opentern
+        // .../wantotrading.app/Contents/MacOS/opentern
         match exe.ancestors().nth(3) {
             Some(app) if app.extension().is_some_and(|e| e == "app") => app.to_path_buf(),
-            _ => return Plan::Manual("This copy of Opentern isn't an app bundle".into()),
+            _ => return Plan::Manual("This copy of wantotrading isn't an app bundle".into()),
         }
     } else {
         exe
@@ -262,11 +262,11 @@ pub fn plan() -> Plan {
         .iter()
         .any(|p| target.starts_with(p));
     if cfg!(target_os = "linux") && in_system {
-        return Plan::Manual("Opentern was installed by your package manager; update it there".into());
+        return Plan::Manual("wantotrading was installed by your package manager; update it there".into());
     }
     let dir = target.parent().unwrap_or(Path::new("."));
     if !writable_dir(dir) {
-        return Plan::Manual(format!("Opentern can't write to {}", shown(dir)));
+        return Plan::Manual(format!("wantotrading can't write to {}", shown(dir)));
     }
     Plan::Replace { asset, target }
 }
@@ -516,8 +516,15 @@ pub fn install(release: &Release, step: &dyn Fn(Step)) -> Result<()> {
         } else {
             unzip(&file, &unpacked)?;
         }
-        let fresh = find(&unpacked, target.file_name().unwrap_or_default())
-            .ok_or_else(|| Error::Msg("the download doesn't contain Opentern".into()))?;
+        // Windows shortcuts launch a hash-named copy. Archives deliberately
+        // retain the stable payload name across branding and icon upgrades.
+        let payload = if cfg!(windows) {
+            std::ffi::OsStr::new("opentern.exe")
+        } else {
+            target.file_name().unwrap_or_default()
+        };
+        let fresh =
+            find(&unpacked, payload).ok_or_else(|| Error::Msg("the download doesn't contain wantotrading".into()))?;
         swap(&fresh, &target)
     })();
     let _ = std::fs::remove_dir_all(&work);
@@ -947,9 +954,9 @@ mod tests {
     #[ignore]
     fn live_release_download() {
         let base = std::env::var("RELEASE_BASE")
-            .unwrap_or_else(|_| "https://github.com/ahaan-shah/opentern/releases/latest/download".into());
+            .unwrap_or_else(|_| "https://github.com/wtsgold/wantotrading/releases/latest/download".into());
         let dir = tempfile::tempdir().unwrap();
-        let name = "opentern-x86_64-unknown-linux-gnu.tar.gz";
+        let name = "wantotrading-x86_64-unknown-linux-gnu.tar.gz";
         let t = std::time::Instant::now();
         download_with(
             &format!("{base}/{name}"),
@@ -976,11 +983,11 @@ mod tests {
     fn asset_names_match_release_builds() {
         // A contract with release.yml, install.sh and install.ps1.
         let known = [
-            "opentern-x86_64-unknown-linux-gnu.tar.gz",
-            "opentern-aarch64-unknown-linux-gnu.tar.gz",
-            "Opentern-macos-universal.zip",
-            "Opentern-windows-x64.zip",
-            "Opentern-windows-arm64.zip",
+            "wantotrading-x86_64-unknown-linux-gnu.tar.gz",
+            "wantotrading-aarch64-unknown-linux-gnu.tar.gz",
+            "wantotrading-macos-universal.zip",
+            "wantotrading-windows-x64.zip",
+            "wantotrading-windows-arm64.zip",
         ];
         let name = asset_name().expect("CI platforms have a release build");
         assert!(known.contains(&name.as_str()), "{name}");
@@ -989,8 +996,8 @@ mod tests {
     #[test]
     fn shown_drops_verbatim_prefix() {
         assert_eq!(
-            shown(Path::new(r"\\?\C:\Program Files\Opentern")),
-            r"C:\Program Files\Opentern"
+            shown(Path::new(r"\\?\C:\Program Files\wantotrading")),
+            r"C:\Program Files\wantotrading"
         );
         assert_eq!(shown(Path::new("/usr/bin")), "/usr/bin");
     }
@@ -1001,7 +1008,7 @@ mod tests {
     fn install_from_zip() {
         use std::io::Write;
         let dir = tempfile::tempdir().unwrap();
-        let zip_path = dir.path().join("Opentern-windows-x64.zip");
+        let zip_path = dir.path().join("wantotrading-windows-x64.zip");
         let mut w = zip::ZipWriter::new(std::fs::File::create(&zip_path).unwrap());
         let opts = zip::write::SimpleFileOptions::default();
         for (name, body) in [

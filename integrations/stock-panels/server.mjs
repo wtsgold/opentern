@@ -1,0 +1,80 @@
+// SPDX-License-Identifier: MIT
+// Independent loopback applications; no bridge into the desktop workspace.
+import {createServer,request} from 'node:http';
+import {createServer as portProbe} from 'node:net';
+import {randomBytes,timingSafeEqual} from 'node:crypto';
+import {readFileSync,writeFileSync,mkdirSync,existsSync} from 'node:fs';
+import {join,dirname} from 'node:path';
+import {createRequire} from 'node:module';
+import {spawn} from 'node:child_process';
+import {pathToFileURL} from 'node:url';
+const equal=(a,b)=>typeof a==='string'&&/^[a-f0-9]{64}$/.test(a)&&timingSafeEqual(Buffer.from(a),Buffer.from(b));
+const delay=ms=>new Promise(ok=>setTimeout(ok,ms));
+async function freePort(){const s=portProbe();await new Promise(ok=>s.listen(0,'127.0.0.1',ok));const p=s.address().port;await new Promise(ok=>s.close(ok));return p;}
+export async function startHost(config,{parentInput=process.stdin,handlerFactory}={}){
+ const {root,application,state}=config;mkdirSync(state,{recursive:true});process.chdir(root);
+ process.env.NEXT_TELEMETRY_DISABLED='1';process.env.PYTHONUTF8='1';
+ const token=randomBytes(32).toString('hex'),cookieName='wanto_'+application.replaceAll('-','_');let app,child,dbClient,handle,localAccount;
+ const host=createServer(async(req,res)=>{try{
+  const deny=(status,text)=>{res.writeHead(status,{'content-type':'text/plain; charset=utf-8','cache-control':'no-store'});res.end(text);};
+  if(req.headers.host!==new URL(origin).host||req.headers.origin&&req.headers.origin!==origin)return deny(403,'Invalid origin');
+  const url=new URL(req.url,origin),claim=url.searchParams.get('_opentern_token');
+  if(claim&&equal(claim,token)){
+   url.searchParams.delete('_opentern_token');if(application==='tick-stock-panel'&&url.pathname==='/dashboard')url.pathname='/';
+   const cookies=[`${cookieName}=${token}; HttpOnly; SameSite=Strict; Path=/`];
+   if(application==='openstock')cookies.push(`NEXT_LOCALE=${url.searchParams.get('lang')?.startsWith('zh')?'zh':'en'}; SameSite=Strict; Path=/`);
+   if(application==='openstock'&&localAccount){
+    const body={email:'desktop@wantotrading.local',password:localAccount.password,name:'wantotrading 本地用户'};
+    const send=method=>fetch(origin+'/api/auth/'+method,{method:'POST',headers:{'content-type':'application/json',origin,cookie:`${cookieName}=${token}`},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
+    let login=await send('sign-in/email');if(!login.ok)login=await send('sign-up/email');
+    if(login.ok)cookies.push(...login.headers.getSetCookie());
+    // A user-changed account password falls back to the normal sign-in screen.
+   }
+   res.writeHead(303,{location:url.pathname+url.search,'set-cookie':cookies,'referrer-policy':'no-referrer','cache-control':'no-store'});return res.end();
+  }
+  const cookie=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(cookieName+'='))?.slice(cookieName.length+1);
+  if(!equal(cookie,token))return deny(403,'Open this page from wantotrading');
+  res.setHeader('referrer-policy','no-referrer');res.setHeader('x-content-type-options','nosniff');
+  if(url.pathname==='/wanto-license'){res.writeHead(200,{'content-type':'text/plain; charset=utf-8'});return res.end(readFileSync(join(root,'LICENSE')));}
+  if(url.pathname==='/wanto-source'){res.writeHead(200,{'content-type':'application/zip','content-disposition':'attachment; filename="wantotrading-source.zip"'});return res.end(readFileSync(join(state,'source.zip')));}
+  if(url.pathname==='/wanto-health'){res.writeHead(200,{'content-type':'application/json'});return res.end(JSON.stringify({application,local:true}));}
+  if(application==='openstock'&&url.pathname==='/wanto-settings'){
+   const fields=[['FINNHUB_API_KEY','Finnhub（公司资料、新闻、财务指标）'],['ADANOS_API_KEY','Adanos（社交情绪）'],['ALPHAI_API_KEY','AlphaI（新闻评分）']];
+   if(req.method==='POST'){let body='';for await(const chunk of req){body+=chunk;if(body.length>16384)return deny(413,'输入过长');}const input=new URLSearchParams(body);for(const [key]of fields){const value=input.get(key)?.trim();if(value&&value.length<=4096)process.env[key]=value;if(input.get('clear_'+key)==='on')delete process.env[key];}}
+   res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});
+   return res.end('<!doctype html><html lang="zh"><meta charset="utf-8"><title>wantotrading · 数据源设置</title><body style="background:#101820;color:#e5edf3;font:15px system-ui;max-width:720px;margin:50px auto;padding:20px"><h1>wantotrading · 数据源</h1><p>可选密钥仅保留到本次程序退出。留空保留现有值；行情热力图无需这些密钥。</p><form method="post">'+fields.map(([key,label])=>'<label style="display:block;margin:24px 0">'+label+(process.env[key]?' · 已配置':' · 未配置')+'<input name="'+key+'" type="password" autocomplete="off" maxlength="4096" style="display:block;width:100%;padding:10px;margin-top:8px;background:#202b35;color:#fff;border:1px solid #46545f;border-radius:6px"><input type="checkbox" name="clear_'+key+'">清除本项</label>').join('')+'<button style="padding:10px 20px">应用</button></form><p>应用后返回页面刷新。数据源失败缓存最多保留一分钟。</p><a style="color:#92dac5" href="/dashboard">返回市场</a></body></html>');
+  }
+  await handle(req,res);
+ }catch{if(!res.headersSent)res.writeHead(502,{'content-type':'text/plain; charset=utf-8'});res.end('本地数据服务暂时不可用，请稍后重试。');}});
+ // Bind before initializing Next so auth callbacks use this exact local origin.
+ await new Promise((ok,no)=>{host.once('error',no);host.listen(config.port||0,'127.0.0.1',ok);});const origin='http://127.0.0.1:'+host.address().port;
+ try{
+ if(handlerFactory){handle=await handlerFactory();}
+ else if(application==='tick-stock-panel'){
+  const backendPort=await freePort();
+  child=spawn(config.python,[join(dirname(config.server),'tick-runner.py'),root,join(state,'data'),String(backendPort)],{windowsHide:true,stdio:['pipe','ignore','pipe'],env:{...process.env,DATA_DIR:join(state,'data'),POLARS_MAX_THREADS:'2',NUMBA_NUM_THREADS:'2',UVICORN_PORT:String(backendPort)}});
+  child.stderr.on('data',()=>{});let failed=false;child.on('error',()=>{failed=true;});
+  let ready=false;for(let i=0;i<120;i++){if(failed||child.exitCode!==null)throw Error('Stock research backend could not start');try{const r=await fetch(`http://127.0.0.1:${backendPort}/health`,{signal:AbortSignal.timeout(500)});if(r.ok){ready=true;break;}}catch{}await delay(500);}if(!ready)throw Error('Stock research startup timed out');
+  handle=(req,res)=>new Promise(resolve=>{const p=request({hostname:'127.0.0.1',port:backendPort,path:req.url,method:req.method,headers:req.headers},up=>{res.writeHead(up.statusCode,up.headers);up.pipe(res);up.once('end',resolve);});p.on('error',()=>{if(!res.headersSent)res.writeHead(502);res.end('研究数据服务暂时不可用');resolve();});req.pipe(p);res.once('close',()=>p.destroy());});
+ }else if(application==='openstock'){
+  const require=createRequire(join(root,'package.json')),{MongoClient}=require('mongodb');
+  const privateFile=join(state,'local-secrets.json');let secrets;
+  if(existsSync(privateFile))secrets=JSON.parse(readFileSync(privateFile,'utf8'));else secrets={dbPassword:randomBytes(32).toString('hex'),authSecret:randomBytes(32).toString('hex')};
+  if(!secrets.password)secrets.password=randomBytes(32).toString('hex');writeFileSync(privateFile,JSON.stringify(secrets),{mode:0o600});localAccount=secrets;
+  const dbPort=await freePort();mkdirSync(join(state,'database'),{recursive:true});
+  child=spawn(config.mongo,['--bind_ip','127.0.0.1','--port',String(dbPort),'--dbpath',join(state,'database'),'--auth','--wiredTigerCacheSizeGB','0.25','--logpath',join(state,'database.log')],{windowsHide:true,stdio:['ignore','ignore','ignore']});let failed=false;child.on('error',()=>{failed=true;});
+  let ready=false;const uri=`mongodb://wantotrading:${secrets.dbPassword}@127.0.0.1:${dbPort}/wantotrading?authSource=admin`;
+  for(let i=0;i<80;i++){if(failed||child.exitCode!==null)throw Error('Local database could not start');try{
+   if(!existsSync(join(state,'database-initialized'))){const bootstrap=new MongoClient(`mongodb://127.0.0.1:${dbPort}`,{serverSelectionTimeoutMS:500});try{await bootstrap.db('admin').command({createUser:'wantotrading',pwd:secrets.dbPassword,roles:['root']});writeFileSync(join(state,'database-initialized'),'1');}finally{await bootstrap.close();}}
+   dbClient=new MongoClient(uri,{serverSelectionTimeoutMS:700});await dbClient.db('admin').command({ping:1});ready=true;break;
+  }catch{await dbClient?.close();}await delay(300);}if(!ready)throw Error('Local database unavailable');
+  process.env.MONGODB_URI=uri;process.env.BETTER_AUTH_SECRET=secrets.authSecret;process.env.BETTER_AUTH_URL=origin;process.env.NODE_ENV='production';
+  // User-supplied provider keys are session-only; never copied into archives.
+  const next=require('next');app=next({dev:false,dir:root,hostname:'127.0.0.1',port:host.address().port});await app.prepare();handle=app.getRequestHandler();
+ }else throw Error('Unknown application');
+ }catch(error){host.closeAllConnections();host.close();child?.stdin?.end();if(child&&child.exitCode===null)child.kill();throw error;}
+ let closing=false;const close=async()=>{if(closing)return;closing=true;host.closeAllConnections();await new Promise(ok=>host.close(ok));await app?.close();if(application==='openstock'&&dbClient){try{await dbClient.db('admin').command({shutdown:1,force:false});}catch{}await dbClient.close();}else child?.stdin?.end();if(child&&child.exitCode===null)await Promise.race([new Promise(ok=>child.once('exit',ok)),delay(10000)]);if(child&&child.exitCode===null)child.kill();};
+ if(parentInput){parentInput.resume();parentInput.once('end',()=>close().finally(()=>process.exit(0)));}
+ return {url:origin,token,close};
+}
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){const emit=process.stdout.write.bind(process.stdout);process.stdout.write=process.stderr.write.bind(process.stderr);try{const config=JSON.parse(readFileSync(process.argv[2],'utf8'));const host=await startHost(config);emit(JSON.stringify({url:host.url,token:host.token})+'\n');}catch{process.stderr.write('wantotrading stock panel startup failed\n');process.exitCode=1;}}

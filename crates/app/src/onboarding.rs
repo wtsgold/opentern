@@ -182,7 +182,7 @@ pub struct Onboarding {
     /// Daily closes for the cards, by symbol id.
     sparks: HashMap<String, Vec<f64>>,
     asked: bool,
-    /// Set by Enter Opentern: the picked card grows into the chart.
+    /// Set by Enter wantotrading: the picked card grows into the chart.
     leaving_at: Option<f64>,
     /// Where the picked card was last frame.
     pick_rect: Option<Rect>,
@@ -353,7 +353,7 @@ impl App {
         }
     }
 
-    /// Enter Opentern: a watchlist per market, the picked chart opened
+    /// Enter wantotrading: a watchlist per market, the picked chart opened
     /// behind, and the card starts growing into it.
     fn finish_onboarding(&mut self, now: f64) {
         let Some(st) = self.onboarding.as_mut() else { return };
@@ -615,7 +615,7 @@ fn welcome(ui: &mut Ui, t: &Theme, shown: f64) -> Act {
     p.text(
         pos2(c.x, y),
         Align2::CENTER_TOP,
-        "Opentern",
+        "wantotrading",
         theme::display(40.0),
         motion::with_alpha(t.text, words),
     );
@@ -849,7 +849,8 @@ fn first_chart(
     }
     let ready = st.pick.is_some();
     let r = Rect::from_center_size(pos2(full.center().x + 50.0, by), vec2(168.0, 44.0));
-    if cta(ui, "onb-enter", r, tr("Enter Opentern"), ready) || (ready && ui.input(|i| i.key_pressed(egui::Key::Enter)))
+    if cta(ui, "onb-enter", r, tr("Enter wantotrading"), ready)
+        || (ready && ui.input(|i| i.key_pressed(egui::Key::Enter)))
     {
         act = Act::Enter;
     }

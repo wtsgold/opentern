@@ -166,7 +166,7 @@ impl NetHelp {
         match (self.kind, &self.ask) {
             (NetKind::None, _) => {}
             (NetKind::LocalNetwork, _) => {
-                let tip = nt!("macOS asks once. If Opentern isn't allowed, turn it on here, then try again.");
+                let tip = nt!("macOS asks once. If wantotrading isn't allowed, turn it on here, then try again.");
                 if press(ui, tr("Open Local Network settings"), tr(tip)) {
                     crate::app::open_url(crate::app::MACOS_LOCAL_NETWORK);
                 }
@@ -235,10 +235,10 @@ fn icon(item: Item) -> &'static str {
 fn recv_message(e: &RecvError) -> String {
     match e {
         RecvError::NotFound => {
-            nt!("Can't find your other device. Keep its code showing, and check that both are on the same network and no firewall is blocking Opentern.").into()
+            nt!("Can't find your other device. Keep its code showing, and check that both are on the same network and no firewall is blocking wantotrading.").into()
         }
         RecvError::WrongCode => nt!("That code doesn't match. Check the other device and try again.").into(),
-        RecvError::Incompatible => nt!("The other device runs a different version of Opentern. Update both, then try again.").into(),
+        RecvError::Incompatible => nt!("The other device runs a different version of wantotrading. Update both, then try again.").into(),
         RecvError::Dropped => nt!("The connection dropped. Try again.").into(),
         RecvError::Other(m) => m.clone(),
     }
@@ -305,7 +305,7 @@ impl Transfer {
         let fut = rfd::AsyncFileDialog::new()
             .set_title(tr("Export"))
             .set_file_name(&name)
-            .add_filter(tr("Opentern export"), &[transfer::EXTENSION])
+            .add_filter(tr("wantotrading export"), &[transfer::EXTENSION])
             .save_file();
         let ctx = app.egui_ctx.clone();
         std::thread::spawn(move || {
@@ -380,7 +380,7 @@ impl Transfer {
         let (tx, rx) = bounded(1);
         let fut = rfd::AsyncFileDialog::new()
             .set_title(tr("Import"))
-            .add_filter(tr("Opentern export"), &[transfer::EXTENSION])
+            .add_filter(tr("wantotrading export"), &[transfer::EXTENSION])
             .pick_file();
         let ctx = app.egui_ctx.clone();
         std::thread::spawn(move || {
@@ -1070,7 +1070,7 @@ impl Transfer {
                     .to_string()
             })
             .unwrap_or_default();
-        line(ui, t, trf!("Exported {when} · Opentern {}", r.manifest.app));
+        line(ui, t, trf!("Exported {when} · wantotrading {}", r.manifest.app));
         ui.add_space(14.0);
         let rows = r.manifest.present();
         if rows.is_empty() {
@@ -1136,7 +1136,11 @@ impl Transfer {
         let other_window = app.app_lock.is_none() && !crate::app::headless();
         if other_window {
             ui.add_space(10.0);
-            line(ui, t, tr("Opentern is open in another window. Close it, then import."));
+            line(
+                ui,
+                t,
+                tr("wantotrading is open in another window. Close it, then import."),
+            );
         }
         ui.add_space(16.0);
         let staging = r.staging.is_some();
@@ -1945,7 +1949,7 @@ mod tests {
         with_page(&mut d, |x, _| x.open_file(&bad));
         d.frame(Vec::new());
         let texts = d.texts().join("\n");
-        assert!(texts.contains("That isn't an Opentern export file."), "{texts}");
+        assert!(texts.contains("That isn't an wantotrading export file."), "{texts}");
         assert!(texts.contains("Choose file"), "{texts}");
     }
 

@@ -1,9 +1,9 @@
-# Opentern installer for Windows.
+# wantotrading installer for Windows.
 #
-#   irm https://raw.githubusercontent.com/ahaan-shah/opentern/main/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/wtsgold/wantotrading/main/install.ps1 | iex
 #
 # Downloads the latest installer, checks its SHA-256 against the release's
-# SHA256SUMS, and installs Opentern for the current user (no admin prompt).
+# SHA256SUMS, and installs wantotrading for the current user (no admin prompt).
 #
 # Environment:
 #   OPENTERN_VERSION   install a specific version (e.g. 0.1.4) instead of the latest
@@ -16,7 +16,7 @@
     $ProgressPreference = 'SilentlyContinue'  # Invoke-WebRequest is far faster without the progress bar
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
-    $repo = 'ahaan-shah/opentern'
+    $repo = 'wtsgold/wantotrading'
     if ($env:OPENTERN_VERSION) {
         $base = "https://github.com/$repo/releases/download/v$($env:OPENTERN_VERSION.TrimStart('v'))"
     } else {
@@ -24,7 +24,7 @@
     }
     if ($env:OPENTERN_BASE_URL) { $base = $env:OPENTERN_BASE_URL.TrimEnd('/') }
 
-    $asset = 'Opentern-windows-setup.exe'
+    $asset = 'wantotrading-windows-setup.exe'
     # A fresh folder in the temporary directory, or in local app data when
     # the temporary directory has no room.
     $roots = @([IO.Path]::GetTempPath(), $env:LOCALAPPDATA) | Where-Object { $_ }

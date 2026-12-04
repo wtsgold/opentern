@@ -51,6 +51,7 @@ export function adaptSource(path, source) {
   if(path==='src/services/tab-focus.ts')replace('return hasTabFocusForAccount();','void hasTabFocusForAccount; return true; // Local personal filters only; no hosted team/data entitlement.');
   if (path === 'src/App.ts') {
     replace('showProBanner(this.state.container);', 'void showProBanner; // No subscription promotion in the local dashboard.');
+    replace("srH1.textContent = t('shell.documentTitle');", "srH1.textContent = t('shell.documentTitle').replace('World Monitor','wantotrading');");
   }
   if (path === 'src/config/panels.ts') {
     replace('export const ALL_PANELS: Record<string, PanelConfig> = {', `export const ALL_PANELS: Record<string, PanelConfig> = {
@@ -72,7 +73,8 @@ export function adaptSource(path, source) {
     replace('const defaultOrder = [...variantOrder.filter(k => activePanelSet.has(k)), ...crossVariantKeys];', "const defaultOrder = [...new Set(['markets-news','local-whales','local-social','local-polymarket',...variantOrder.filter(k => activePanelSet.has(k)),...crossVariantKeys])];");
     replace('return allOrder;\n  }\n\n  /** The layout side', "return SITE_VARIANT==='finance'?[...new Set(['markets-news','local-whales','local-social','local-polymarket',...allOrder])]:allOrder;\n  }\n\n  /** The layout side");
   }
-  if(path==='src/services/meta-tags.ts')replace('document.title = variantMeta.title;', "document.title = 'wantotrading · 全球动态';");
+  if(path==='src/services/meta-tags.ts')replace('document.title = variantMeta.title;', "document.title = 'wantotrading';");
+  if(path==='src/app/shell-meta.ts')replace("const title = translate('shell.documentTitle');", "const title = translate('shell.documentTitle').replace('World Monitor','wantotrading');");
   if(path==='vite.config.ts')replace("Status: 'panel-support',", "Status: 'panel-support',\n  OpenternMonitor: 'panel-support',");
   if(path==='src/components/NewsPanel.ts'){
     replace('public renderNews(items: NewsItem[]): void {', `private localMarketListening = false;
@@ -128,4 +130,4 @@ export async function buildLocalDashboard(root) {
   } finally { process.chdir(previousCwd);if(owned(staging)&&existsSync(staging))rmSync(staging,{recursive:true,force:true}); }
 }
 
-export const ADAPTED_PATHS=['src/main.ts','src/config/map-layer-definitions.ts','src/services/clerk.ts','src/services/tab-focus.ts','src/services/meta-tags.ts','src/App.ts','src/config/panels.ts','src/components/Map.ts','src/app/panel-layout.ts','src/components/NewsPanel.ts','vite.config.ts'];
+export const ADAPTED_PATHS=['src/main.ts','src/config/map-layer-definitions.ts','src/services/clerk.ts','src/services/tab-focus.ts','src/services/meta-tags.ts','src/app/shell-meta.ts','src/App.ts','src/config/panels.ts','src/components/Map.ts','src/app/panel-layout.ts','src/components/NewsPanel.ts','vite.config.ts'];

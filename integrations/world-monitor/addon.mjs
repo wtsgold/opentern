@@ -131,8 +131,22 @@ function installSourceNotice(){
 function localizeRemainingChrome(){
   if(lang()==='en')return;
   const map=lang()==='zh-TW'?{'Forex & Currencies':'外匯與貨幣','Fixed Income':'固定收益','Good News':'好消息','MISSION':'任務'}:{'Forex & Currencies':'外汇与货币','Fixed Income':'固定收益','Good News':'好消息','MISSION':'任务'};
-  for(const node of document.querySelectorAll('.panel-title,.variant-label,.mission-preset-label')){
-    const key=node.textContent?.trim();if(map[key])node.textContent=map[key];
+  const mission={
+    'Mission':['任务','任務'],
+    'Start with a view':['选择一个视图','選擇一個檢視'],'Active view':['当前视图','目前檢視'],'What do you want to watch?':['你想关注什么？','你想關注什麼？'],
+    'Breaking World News':['全球突发新闻','全球突發新聞'],'Markets & Macro':['市场与宏观','市場與總體經濟'],'Crisis & Security':['危机与安全','危機與安全'],'Track a Country':['关注一个国家','關注一個國家'],
+    'Live headlines, regional feeds, webcams, and world events.':['实时头条、地区新闻、摄像头与全球事件。','即時頭條、地區新聞、攝影機與全球事件。'],
+    'Equities, commodities, macro signals, and market breadth.':['股票、大宗商品、宏观信号与市场广度。','股票、大宗商品、總體經濟訊號與市場廣度。'],
+    'Active conflicts, military posture, instability, and alerts.':['冲突、军事动态、不稳定因素与警报。','衝突、軍事動態、不穩定因素與警報。'],
+    'Instability, sanctions, advisories, and risk in one view.':['集中查看不稳定因素、制裁、提示与风险。','集中查看不穩定因素、制裁、提示與風險。'],
+    'Quick Country Brief':['国家简报','國家簡報'],'More countries…':['更多国家…','更多國家…'],'Keep default view':['保留默认视图','保留預設檢視'],'Reset':['重置','重設'],
+    'US':['美国','美國'],'Ukraine':['乌克兰','烏克蘭'],'Iran':['伊朗','伊朗'],'Israel':['以色列','以色列'],'China':['中国','中國'],'Taiwan':['台湾','臺灣'],
+  };
+  for(const [key,value] of Object.entries(mission))map[key]=value[lang()==='zh-TW'?1:0];
+  for(const node of document.querySelectorAll('.panel-title,.variant-label,.mission-preset-label,.mission-preset-button__label,.mission-preset-popover span,.mission-preset-popover strong,.mission-preset-popover button,.mission-preset-popover option')){
+    if(node.children.length)continue;
+    const key=node.textContent?.trim(),more=key?.match(/^More views \((\d+)\)$/);
+    if(map[key])node.textContent=map[key];else if(more)node.textContent=(lang()==='zh-TW'?'更多檢視':'更多视图')+' ('+more[1]+')';
   }
 }
 

@@ -910,6 +910,9 @@ msgstr "Paramètres du graphique"
 msgid "Chart type"
 msgstr "Type de graphique"
 
+msgid "Charts"
+msgstr "Graphiques"
+
 msgid "Charts download their prices again when you open them. Older minute and hour bars may not come back: data sources only keep recent ones (Yahoo: about a week of 1-minute bars, 60 days of 15-minute). Muhurat and other special sessions recorded live won't come back either."
 msgstr "Les graphiques retéléchargent leurs prix à l'ouverture. Les anciennes barres de minutes et d'heures peuvent ne pas revenir : les sources ne gardent que les récentes (Yahoo : environ une semaine de barres d'une minute, 60 jours de 15 minutes). Les séances Muhurat et autres séances spéciales enregistrées en direct ne reviendront pas non plus."
 
@@ -1212,6 +1215,10 @@ msgid "Couldn't move it: {e}"
 msgstr "Déplacement impossible : {e}"
 
 #, message
+msgid "Couldn't open World Monitor: {e}"
+msgstr "Impossible d’ouvrir World Monitor : {e}"
+
+#, message
 msgid "Couldn't open the clipboard: {e}"
 msgstr "Impossible d'ouvrir le presse-papiers : {e}"
 
@@ -1272,6 +1279,10 @@ msgstr "Enregistrement impossible : {e}"
 #, message
 msgid "Couldn't set Opentern to start at login: {e}"
 msgstr "Impossible de lancer Opentern à l'ouverture de session : {e}"
+
+#, message
+msgid "Couldn't start World Monitor: {e}"
+msgstr "Impossible de démarrer World Monitor : {e}"
 
 msgid "Couldn't start the run."
 msgstr "Impossible de démarrer l'exécution."
@@ -1703,6 +1714,9 @@ msgstr "E-mail"
 #, message
 msgid "Email server, login or recipient is missing."
 msgstr ""
+
+msgid "Embedded World Monitor requires Windows or macOS."
+msgstr "World Monitor intégré nécessite Windows ou macOS."
 
 msgid "Emperor Naruhito's Birthday"
 msgstr "Anniversaire de l'empereur Naruhito"
@@ -2342,6 +2356,9 @@ msgstr "Entrée"
 msgid "Inputs"
 msgstr "Paramètres"
 
+msgid "Install World Monitor or select its local installation folder."
+msgstr "Installez World Monitor ou sélectionnez son dossier d’installation local."
+
 msgid "Install {0}"
 msgstr "Installer {0}"
 
@@ -2633,6 +2650,9 @@ msgstr "Chargement de {0} symboles…"
 
 msgid "Loading…"
 msgstr "Chargement…"
+
+msgid "Local"
+msgstr "Local"
 
 msgid "Lock all drawings"
 msgstr "Verrouiller tous les dessins"
@@ -4290,6 +4310,10 @@ msgstr "Jour de la République"
 msgid "Republic Proclamation Day"
 msgstr "Proclamation de la République"
 
+#, message
+msgid "Request cancelled."
+msgstr "Requête annulée."
+
 msgid "Reset"
 msgstr "Réinitialiser"
 
@@ -4615,6 +4639,9 @@ msgstr "Secondes"
 
 msgid "Secret key"
 msgstr "Clé secrète"
+
+msgid "Select World Monitor folder"
+msgstr "Choisir le dossier World Monitor"
 
 msgid "Select a Pine indicator from your indicators folder."
 msgstr "Sélectionnez un indicateur Pine dans votre dossier d’indicateurs."
@@ -4967,6 +4994,9 @@ msgstr "Assistant lancé : {0}"
 msgid "Started a replay at {0}"
 msgstr "Relecture lancée à {0}"
 
+msgid "Starting World Monitor…"
+msgstr "Démarrage de World Monitor…"
+
 msgid "Starting capital"
 msgstr "Capital de départ"
 
@@ -5302,6 +5332,9 @@ msgstr ""
 #, message
 msgid "The SMTP server rejected the message ({code}). Check the recipient and server policy."
 msgstr ""
+
+msgid "The World Monitor installation is incomplete."
+msgstr "L’installation de World Monitor est incomplète."
 
 msgid "The account was reset."
 msgstr "Le compte a été réinitialisé."
@@ -6048,6 +6081,12 @@ msgstr "CCI de Woodie"
 msgid "Working"
 msgstr "Au travail"
 
+msgid "World Monitor"
+msgstr "World Monitor"
+
+msgid "World Monitor couldn't start. Check its local installation."
+msgstr "World Monitor n’a pas pu démarrer. Vérifiez son installation locale."
+
 msgid "Write plain text. Placeholders: {{ticker}}, {{exchange}}, {{interval}}, {{close}}, {{time}}, {{timenow}}."
 msgstr ""
 
@@ -6557,6 +6596,13 @@ msgstr "{n}{plus} ans"
 
 msgid "{p} runs of {combos} combinations on the chart's {n} bars."
 msgstr "{p} essais de {combos} combinaisons sur les {n} barres du graphique."
+
+#, message
+msgid "{service} is limiting requests. Retry in {seconds} seconds."
+msgstr "{service} limite les requêtes. Réessayez dans {seconds} secondes."
+
+msgid "{service} rate limit: retrying in {seconds}s…"
+msgstr "Limite de {service} : nouvel essai dans {seconds}s…"
 
 msgid "{sign}{0} ({1}) {sign}{2}\n{nb} bars, {time}"
 msgstr "{sign}{0} ({1}) {sign}{2}\n{nb} barres, {time}"

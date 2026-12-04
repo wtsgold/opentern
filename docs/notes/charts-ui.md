@@ -3,6 +3,16 @@
 Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current: update it in the same commit as the code.
 
 ## Phase 4 (done): drawings, layouts, watchlists
+- **World Monitor** on the right rail uses a native child webview (Windows
+  WebView2/macOS WKWebView) over the full workspace below the header. Charts and
+  alerts continue in their existing state. It starts its own local HTTP host on
+  demand and closes that process/view on leaving; native popups/settings hide the
+  view temporarily. Bounds use physical pixels so OS DPI and egui zoom agree.
+  The optional, independently AGPL-licensed application is installed outside the
+  repository; see `integrations/world-monitor/README.md`. Its version is pinned,
+  analytics are disabled, source downloads are offered, and neither its web pages
+  nor its HTTP host receive an Opentern filesystem/keychain/command bridge.
+  World Monitor account/provider-dependent datasets retain upstream limitations.
 - **Multi-timeframe scan**, below Agent on the right rail, scans all listed active
   spot pairs on Binance, Gate, OKX, Bybit, Coinbase and Kraken, with exchange/quote
   selectors. There is no volume or top-N cutoff. Select a Pine indicator file,

@@ -52,6 +52,9 @@ arboard = { version = "3.6.1", features = ["wayland-data-control"] }
 [target.'cfg(not(target_os = "linux"))'.dependencies]
 arboard = "3.6.1"
 
+[target.'cfg(any(target_os = "windows", target_os = "macos"))'.dependencies]
+wry = { version = "0.58.2", default-features = false, features = ["os-webview"] }
+
 # Windows: glow (OpenGL) first, with wgpu (Direct3D 12, including its software
 # rasterizer) as the fallback for machines without a usable OpenGL driver.
 [target.'cfg(windows)'.dependencies]

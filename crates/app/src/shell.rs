@@ -48,10 +48,11 @@ pub enum Widget {
     Notifications,
     Claude,
     MarketScan,
+    WorldMonitor,
 }
 
 impl Widget {
-    pub const ALL: [Widget; 10] = [
+    pub const ALL: [Widget; 11] = [
         Widget::Watchlist,
         Widget::Alerts,
         Widget::ObjectTree,
@@ -62,6 +63,7 @@ impl Widget {
         Widget::Notifications,
         Widget::Claude,
         Widget::MarketScan,
+        Widget::WorldMonitor,
     ];
 
     fn icon(self) -> &'static str {
@@ -76,6 +78,7 @@ impl Widget {
             Widget::Notifications => ph::BELL_SIMPLE,
             Widget::Claude => ph::SPARKLE,
             Widget::MarketScan => ph::FUNNEL,
+            Widget::WorldMonitor => ph::GLOBE,
         }
     }
 
@@ -91,6 +94,7 @@ impl Widget {
             Widget::Notifications => nt!("Notifications"),
             Widget::Claude => nt!("Agent"),
             Widget::MarketScan => nt!("Multi-timeframe scan"),
+            Widget::WorldMonitor => nt!("World Monitor"),
         }
     }
 }
@@ -208,7 +212,13 @@ impl App {
             .resizable(false)
             .show_separator_line(false)
             .frame(egui::Frame::new().fill(t.sidebar).inner_margin(Margin::symmetric(8, 0)))
-            .show(ui, |ui| self.top_bar(ui, &t));
+            .show(ui, |ui| {
+                if self.layout.widget == Some(Widget::WorldMonitor) {
+                    self.world_monitor_header(ui, &t);
+                } else {
+                    self.top_bar(ui, &t);
+                }
+            });
 
         egui::Panel::right("rail")
             .exact_size(RAIL_W)
@@ -216,6 +226,19 @@ impl App {
             .show_separator_line(false)
             .frame(egui::Frame::new().fill(t.sidebar).inner_margin(Margin::symmetric(0, 6)))
             .show(ui, |ui| self.rail(ui, &t));
+
+        if self.layout.widget == Some(Widget::WorldMonitor) {
+            egui::CentralPanel::no_frame()
+                .frame(egui::Frame::new().fill(t.bg))
+                .show(ui, |ui| {
+                    if self.settings.is_some() {
+                        self.settings_page(ui, &t);
+                    } else {
+                        self.world_monitor_page(ui, &t);
+                    }
+                });
+            return;
+        }
 
         // The widget panel slides in and out; its width is dragged by its
         // left edge.
@@ -1139,6 +1162,7 @@ impl App {
                     Widget::Notifications => self.notifications_widget(ui, t),
                     Widget::Claude => self.claude_widget(ui, t),
                     Widget::MarketScan => self.market_scan_widget(ui, t),
+                    Widget::WorldMonitor => self.world_monitor_page(ui, t),
                     Widget::Hotlists => self.hotlists_widget(ui, t),
                     Widget::Dom => self.dom_widget(ui, t),
                     Widget::News => self.news_widget(ui, t),

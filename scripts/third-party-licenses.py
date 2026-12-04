@@ -45,7 +45,7 @@ def shipped_packages(meta):
 def license_texts(pkg):
     d = pathlib.Path(pkg["manifest_path"]).parent
     files = sorted(f for f in d.iterdir() if f.is_file() and LICENSE_FILE.match(f.name))
-    return [f.read_text(errors="replace").strip() for f in files]
+    return [f.read_text(encoding="utf-8", errors="replace").strip() for f in files]
 
 
 def main():
@@ -78,14 +78,16 @@ def main():
         out.extend(["", "-" * 78, title, "-" * 78, "", text.strip(), ""])
 
     fonts = ROOT / "crates" / "app" / "assets" / "fonts"
-    section("Inter, Inter Display (SIL Open Font License 1.1)", (fonts / "Inter-LICENSE.txt").read_text())
+    section("Inter, Inter Display (SIL Open Font License 1.1)", (fonts / "Inter-LICENSE.txt").read_text(encoding="utf-8"))
+    section("Microsoft WebView2 loader (redistributable SDK component)",
+            (ROOT / "packaging/windows/WebView2-LICENSE.txt").read_text(encoding="utf-8"))
     section(
         "Geist, Onest, Plus Jakarta Sans, DM Sans, Figtree, Outfit, IBM Plex Sans, JetBrains Mono (SIL Open Font License 1.1)",
-        (fonts / "OFL-LICENSES.txt").read_text(),
+        (fonts / "OFL-LICENSES.txt").read_text(encoding="utf-8"),
     )
     section(
         "Noto Sans Devanagari, Noto Sans JP, Noto Sans SC, subset (SIL Open Font License 1.1)",
-        (fonts / "i18n" / "OFL.txt").read_text(),
+        (fonts / "i18n" / "OFL.txt").read_text(encoding="utf-8"),
     )
     section(
         "Complete Noto Sans CJK SC fallback (SIL Open Font License 1.1)",
@@ -95,10 +97,10 @@ def main():
     egui_fonts = sorted(reg.glob("epaint_default_fonts-*/fonts"))
     if egui_fonts:
         f = egui_fonts[-1]
-        section("Ubuntu Light (Ubuntu Font Licence 1.0), via egui", (f / "UFL.txt").read_text())
-        section("Hack (MIT / Bitstream Vera License), via egui", (f / "Hack-Regular.txt").read_text())
-        section("Noto Emoji (SIL Open Font License 1.1), via egui", (f / "OFL.txt").read_text())
-        section("emoji-icon-font (MIT), via egui", (f / "emoji-icon-font-mit-license.txt").read_text())
+        section("Ubuntu Light (Ubuntu Font Licence 1.0), via egui", (f / "UFL.txt").read_text(encoding="utf-8"))
+        section("Hack (MIT / Bitstream Vera License), via egui", (f / "Hack-Regular.txt").read_text(encoding="utf-8"))
+        section("Noto Emoji (SIL Open Font License 1.1), via egui", (f / "OFL.txt").read_text(encoding="utf-8"))
+        section("emoji-icon-font (MIT), via egui", (f / "emoji-icon-font-mit-license.txt").read_text(encoding="utf-8"))
     section(
         "Symbol logos (crates/app/assets/logos)",
         "Coin icons: web3icons (@web3icons/core), MIT License, https://www.npmjs.com/package/@web3icons/core\n"
@@ -152,7 +154,8 @@ def main():
             "Packages without a license file (license as declared on crates.io)",
             "\n".join(no_file),
         )
-    OUT.write_text("\n".join(out).rstrip() + "\n")
+    body = "\n".join(out).rstrip()
+    OUT.write_text("\n".join(line.rstrip() for line in body.splitlines()) + "\n", encoding="utf-8")
     print(f"wrote {OUT.relative_to(ROOT)}: {len(groups)} license texts, {OUT.stat().st_size // 1024} KiB")
 
 

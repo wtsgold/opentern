@@ -453,6 +453,7 @@ impl App {
             } else if w::button(ui,w::Kind::Primary,sc.profile.is_some() && !sc.setup.timeframes.is_empty(),Some(crate::icons::ph::FUNNEL),tr("Scan market")).clicked() { start = true; }
             if let Some(error) = &sc.error { ui.colored_label(t.neg,trm(error)); }
             if !sc.status.is_empty() { ui.label(trm(&sc.status)); }
+            if busy { for (service,seconds) in opentern_data::rate_limit::waiting(){ui.colored_label(t.warn,trf!("{service} rate limit: retrying in {seconds}s…"));} }
             if sc.total > 0 || sc.finished {
                 ui.label(trf!("Scanned {done}/{total} · {matches} matches", done=sc.done,total=sc.total,matches=sc.matches.len()));
             }

@@ -42,13 +42,27 @@ class Packages(unittest.TestCase):
         package.pack(self.binary, second, False)
         self.assertEqual(self.archive.read_bytes(), second.read_bytes())
         manifest, files = package.verify(second)
-        self.assertEqual(set(files), package.PAYLOAD)
+        expected = package.PAYLOAD | ({package.WEBVIEW_LOADER} if package.WEBVIEW_LOADER.lower() in package.pe_imports(files['opentern.exe']) else set())
+        self.assertEqual(set(files), expected)
         self.assertEqual(files["opentern.exe"], self.binary.read_bytes())
         self.assertIsNone(manifest["native_verification"])
 
     def test_tampered_executable_is_rejected(self):
         self.rewrite(lambda files: files.update({"opentern.exe": files["opentern.exe"] + b"changed"}))
         with self.assertRaisesRegex(AssertionError, "checksum"):
+            package.verify(self.archive)
+
+    def test_required_browser_loader_cannot_be_removed_with_its_checksum(self):
+        with zipfile.ZipFile(self.archive) as archive:
+            if package.WEBVIEW_LOADER not in archive.namelist():
+                self.skipTest("this executable statically links its browser loader")
+        def change(files):
+            files.pop(package.WEBVIEW_LOADER)
+            manifest = json.loads(files['manifest.json'])
+            manifest['sha256'].pop(package.WEBVIEW_LOADER)
+            files['manifest.json'] = json.dumps(manifest).encode()
+        self.rewrite(change)
+        with self.assertRaisesRegex(AssertionError, 'required runtime loader'):
             package.verify(self.archive)
 
     def test_traversal_and_private_files_are_rejected_before_extraction(self):

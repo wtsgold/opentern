@@ -147,7 +147,8 @@ pub fn spawn(job: Job, wake: Arc<dyn Fn() + Send + Sync>) -> Result<Session, Str
         .stack_size(32 << 20)
         .spawn(move || {
             let run = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                let (symbols, warnings) = catalogue(&job, &stop)?;
+                let (symbols, warnings) =
+                    opentern_data::rate_limit::with_cancel(stop.clone(), || catalogue(&job, &stop))?;
                 if !send(
                     &tx,
                     Event::Catalogue {
@@ -173,7 +174,9 @@ pub fn spawn(job: Job, wake: Arc<dyn Fn() + Send + Sync>) -> Result<Session, Str
                                     let i = next.fetch_add(1, Ordering::Relaxed);
                                     let Some(symbol) = symbols.get(i) else { break };
                                     let checked_at = jiff::Timestamp::now().as_millisecond();
-                                    let result = evaluate_pair(job, symbol, checked_at, stop);
+                                    let result = opentern_data::rate_limit::with_cancel(stop.clone(), || {
+                                        evaluate_pair(job, symbol, checked_at, stop)
+                                    });
                                     if stop.load(Ordering::Relaxed) {
                                         break;
                                     }

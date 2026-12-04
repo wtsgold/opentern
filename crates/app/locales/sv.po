@@ -910,6 +910,9 @@ msgstr "Diagraminställningar"
 msgid "Chart type"
 msgstr "Diagramtyp"
 
+msgid "Charts"
+msgstr "Diagram"
+
 msgid "Charts download their prices again when you open them. Older minute and hour bars may not come back: data sources only keep recent ones (Yahoo: about a week of 1-minute bars, 60 days of 15-minute). Muhurat and other special sessions recorded live won't come back either."
 msgstr "Diagrammen laddar ner sina priser igen när du öppnar dem. Äldre minut- och timstaplar kommer kanske inte tillbaka: datakällor sparar bara de senaste (Yahoo: ungefär en vecka av 1-minutsstaplar, 60 dagar av 15-minuters). Muhurat och andra särskilda handelsdagar som spelats in live kommer inte heller tillbaka."
 
@@ -1212,6 +1215,10 @@ msgid "Couldn't move it: {e}"
 msgstr "Det gick inte att flytta: {e}"
 
 #, message
+msgid "Couldn't open World Monitor: {e}"
+msgstr "Kunde inte öppna World Monitor: {e}"
+
+#, message
 msgid "Couldn't open the clipboard: {e}"
 msgstr "Det gick inte att öppna urklipp: {e}"
 
@@ -1272,6 +1279,10 @@ msgstr "Det gick inte att spara: {e}"
 #, message
 msgid "Couldn't set Opentern to start at login: {e}"
 msgstr "Det gick inte att låta Opentern starta vid inloggning: {e}"
+
+#, message
+msgid "Couldn't start World Monitor: {e}"
+msgstr "Kunde inte starta World Monitor: {e}"
 
 msgid "Couldn't start the run."
 msgstr "Det gick inte att starta körningen."
@@ -1703,6 +1714,9 @@ msgstr "E-post"
 #, message
 msgid "Email server, login or recipient is missing."
 msgstr ""
+
+msgid "Embedded World Monitor requires Windows or macOS."
+msgstr "Inbäddad World Monitor kräver Windows eller macOS."
 
 msgid "Emperor Naruhito's Birthday"
 msgstr "Kejsar Naruhitos födelsedag"
@@ -2342,6 +2356,9 @@ msgstr "Indata"
 msgid "Inputs"
 msgstr "Indata"
 
+msgid "Install World Monitor or select its local installation folder."
+msgstr "Installera World Monitor eller välj dess lokala installationsmapp."
+
 msgid "Install {0}"
 msgstr "Installera {0}"
 
@@ -2633,6 +2650,9 @@ msgstr "Laddar {0} symboler…"
 
 msgid "Loading…"
 msgstr "Laddar…"
+
+msgid "Local"
+msgstr "Lokalt"
 
 msgid "Lock all drawings"
 msgstr "Lås alla ritningar"
@@ -4290,6 +4310,10 @@ msgstr "Republikens dag"
 msgid "Republic Proclamation Day"
 msgstr "Republikens utropande"
 
+#, message
+msgid "Request cancelled."
+msgstr "Begäran avbröts."
+
 msgid "Reset"
 msgstr "Återställ"
 
@@ -4615,6 +4639,9 @@ msgstr "Sekunder"
 
 msgid "Secret key"
 msgstr "Hemlig nyckel"
+
+msgid "Select World Monitor folder"
+msgstr "Välj World Monitor-mapp"
 
 msgid "Select a Pine indicator from your indicators folder."
 msgstr "Välj en Pine-indikator från indikatormappen."
@@ -4967,6 +4994,9 @@ msgstr "Startade en hjälpare: {0}"
 msgid "Started a replay at {0}"
 msgstr "Startade en repris vid {0}"
 
+msgid "Starting World Monitor…"
+msgstr "Startar World Monitor…"
+
 msgid "Starting capital"
 msgstr "Startkapital"
 
@@ -5302,6 +5332,9 @@ msgstr ""
 #, message
 msgid "The SMTP server rejected the message ({code}). Check the recipient and server policy."
 msgstr ""
+
+msgid "The World Monitor installation is incomplete."
+msgstr "World Monitor-installationen är ofullständig."
 
 msgid "The account was reset."
 msgstr "Kontot återställdes."
@@ -6048,6 +6081,12 @@ msgstr "Woodies CCI"
 msgid "Working"
 msgstr "Arbetar"
 
+msgid "World Monitor"
+msgstr "World Monitor"
+
+msgid "World Monitor couldn't start. Check its local installation."
+msgstr "World Monitor kunde inte starta. Kontrollera den lokala installationen."
+
 msgid "Write plain text. Placeholders: {{ticker}}, {{exchange}}, {{interval}}, {{close}}, {{time}}, {{timenow}}."
 msgstr ""
 
@@ -6557,6 +6596,13 @@ msgstr "{n}{plus} år"
 
 msgid "{p} runs of {combos} combinations on the chart's {n} bars."
 msgstr "{p} körningar av {combos} kombinationer på diagrammets {n} staplar."
+
+#, message
+msgid "{service} is limiting requests. Retry in {seconds} seconds."
+msgstr "{service} begränsar anropen. Försök igen om {seconds} sekunder."
+
+msgid "{service} rate limit: retrying in {seconds}s…"
+msgstr "{service} begränsar anrop: försöker igen om {seconds}s…"
 
 msgid "{sign}{0} ({1}) {sign}{2}\n{nb} bars, {time}"
 msgstr "{sign}{0} ({1}) {sign}{2}\n{nb} staplar, {time}"

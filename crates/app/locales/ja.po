@@ -910,6 +910,9 @@ msgstr "チャート設定"
 msgid "Chart type"
 msgstr "チャートタイプ"
 
+msgid "Charts"
+msgstr "チャート"
+
 msgid "Charts download their prices again when you open them. Older minute and hour bars may not come back: data sources only keep recent ones (Yahoo: about a week of 1-minute bars, 60 days of 15-minute). Muhurat and other special sessions recorded live won't come back either."
 msgstr "チャートを開くと価格を再ダウンロードします。古い分足・時間足は戻らないことがあります。データ元は直近分しか保持しません(Yahoo: 1分足は約1週間、15分足は60日)。ライブで記録したムフーラト等の特別セッションも戻りません。"
 
@@ -1212,6 +1215,10 @@ msgid "Couldn't move it: {e}"
 msgstr "移動できません: {e}"
 
 #, message
+msgid "Couldn't open World Monitor: {e}"
+msgstr "World Monitor を開けませんでした: {e}"
+
+#, message
 msgid "Couldn't open the clipboard: {e}"
 msgstr "クリップボードを開けません: {e}"
 
@@ -1272,6 +1279,10 @@ msgstr "保存できません: {e}"
 #, message
 msgid "Couldn't set Opentern to start at login: {e}"
 msgstr "ログイン時にOpenternを起動する設定ができません: {e}"
+
+#, message
+msgid "Couldn't start World Monitor: {e}"
+msgstr "World Monitor を起動できませんでした: {e}"
 
 msgid "Couldn't start the run."
 msgstr "実行を開始できません。"
@@ -1703,6 +1714,9 @@ msgstr "メール"
 #, message
 msgid "Email server, login or recipient is missing."
 msgstr ""
+
+msgid "Embedded World Monitor requires Windows or macOS."
+msgstr "埋め込みの World Monitor には Windows または macOS が必要です。"
 
 msgid "Emperor Naruhito's Birthday"
 msgstr "天皇誕生日"
@@ -2342,6 +2356,9 @@ msgstr "入力"
 msgid "Inputs"
 msgstr "入力"
 
+msgid "Install World Monitor or select its local installation folder."
+msgstr "World Monitor をインストールするか、ローカルのインストール先を選択してください。"
+
 msgid "Install {0}"
 msgstr "{0}をインストール"
 
@@ -2633,6 +2650,9 @@ msgstr "{0}銘柄を読み込み中…"
 
 msgid "Loading…"
 msgstr "読み込み中…"
+
+msgid "Local"
+msgstr "ローカル"
 
 msgid "Lock all drawings"
 msgstr "すべての描画をロック"
@@ -4290,6 +4310,10 @@ msgstr "共和国記念日"
 msgid "Republic Proclamation Day"
 msgstr "共和制宣言記念日"
 
+#, message
+msgid "Request cancelled."
+msgstr "リクエストをキャンセルしました。"
+
 msgid "Reset"
 msgstr "リセット"
 
@@ -4615,6 +4639,9 @@ msgstr "秒"
 
 msgid "Secret key"
 msgstr "シークレットキー"
+
+msgid "Select World Monitor folder"
+msgstr "World Monitor フォルダーを選択"
 
 msgid "Select a Pine indicator from your indicators folder."
 msgstr "インジケーターフォルダーから Pine インジケーターを選択してください。"
@@ -4967,6 +4994,9 @@ msgstr "ヘルパーを起動しました: {0}"
 msgid "Started a replay at {0}"
 msgstr "{0}からリプレイを開始しました"
 
+msgid "Starting World Monitor…"
+msgstr "World Monitor を起動中…"
+
 msgid "Starting capital"
 msgstr "開始資金"
 
@@ -5302,6 +5332,9 @@ msgstr ""
 #, message
 msgid "The SMTP server rejected the message ({code}). Check the recipient and server policy."
 msgstr ""
+
+msgid "The World Monitor installation is incomplete."
+msgstr "World Monitor のインストールが不完全です。"
 
 msgid "The account was reset."
 msgstr "口座をリセットしました。"
@@ -6048,6 +6081,12 @@ msgstr "ウッディーズCCI"
 msgid "Working"
 msgstr "作業中"
 
+msgid "World Monitor"
+msgstr "World Monitor"
+
+msgid "World Monitor couldn't start. Check its local installation."
+msgstr "World Monitor を起動できませんでした。ローカルのインストールを確認してください。"
+
 msgid "Write plain text. Placeholders: {{ticker}}, {{exchange}}, {{interval}}, {{close}}, {{time}}, {{timenow}}."
 msgstr ""
 
@@ -6557,6 +6596,13 @@ msgstr "{n}{plus}年"
 
 msgid "{p} runs of {combos} combinations on the chart's {n} bars."
 msgstr "チャートの{n}本で、{combos}通りのうち{p}回実行。"
+
+#, message
+msgid "{service} is limiting requests. Retry in {seconds} seconds."
+msgstr "{service} がリクエストを制限しています。{seconds} 秒後に再試行してください。"
+
+msgid "{service} rate limit: retrying in {seconds}s…"
+msgstr "{service} の制限: {seconds} 秒後に再試行…"
 
 msgid "{sign}{0} ({1}) {sign}{2}\n{nb} bars, {time}"
 msgstr "{sign}{0} ({1}) {sign}{2}\n{nb}本、{time}"

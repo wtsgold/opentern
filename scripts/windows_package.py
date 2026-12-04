@@ -7,18 +7,57 @@ from pathlib import Path
 import struct
 import subprocess
 import tempfile
+import tarfile
+import tomllib
 import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
 APP_ID = (ROOT / "packaging/windows/app-id.txt").read_text().strip()
 PAYLOAD = {"opentern.exe", "opentern.ico", "LICENSE.txt", "README.md", "THIRD-PARTY-LICENSES.txt"}
 NAMES = PAYLOAD | {"manifest.json"}
+WEBVIEW_LOADER = "WebView2Loader.dll"
 if not __debug__:
     raise RuntimeError("Package verification requires Python without -O")
 
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def pe_imports(data):
+    pe = struct.unpack_from("<I", data, 0x3C)[0]
+    sections = struct.unpack_from("<H", data, pe + 6)[0]
+    opt_size = struct.unpack_from("<H", data, pe + 20)[0]
+    opt, table = pe + 24, pe + 24 + opt_size
+    def offset(rva):
+        for i in range(sections):
+            size, address, raw_size, raw = struct.unpack_from("<IIII", data, table + i * 40 + 8)
+            if address <= rva < address + max(size, raw_size):
+                return raw + rva - address
+        raise ValueError("import outside PE sections")
+    rva = struct.unpack_from("<I", data, opt + 112 + 8)[0]
+    if not rva:
+        return set()
+    cursor, result = offset(rva), set()
+    while any(struct.unpack_from("<IIIII", data, cursor)):
+        name = offset(struct.unpack_from("<I", data, cursor + 12)[0])
+        result.add(data[name:data.index(b"\0", name)].decode("ascii").lower())
+        cursor += 20
+    return result
+
+
+def loader_bytes(arch):
+    meta = json.loads(subprocess.check_output(["cargo", "metadata", "--locked", "--format-version", "1"], cwd=ROOT))
+    crate = next(p for p in meta["packages"] if p["name"] == "webview2-com-sys")
+    folder = Path(crate["manifest_path"]).parent
+    name = ("x64" if arch == "x64" else "arm64") + "/" + WEBVIEW_LOADER
+    package_name = crate["name"] + "-" + crate["version"]
+    archive = folder.parents[2] / "cache" / folder.parent.name / (package_name + ".crate")
+    locked = next(p for p in tomllib.loads((ROOT / "Cargo.lock").read_text(encoding="utf-8"))["package"]
+                  if p["name"] == crate["name"] and p["version"] == crate["version"])
+    assert sha(archive.read_bytes()) == locked["checksum"], "WebView2 loader crate checksum mismatch"
+    with tarfile.open(archive) as package:
+        return package.extractfile(package_name + "/" + name).read()
 
 
 def source_fingerprint():
@@ -100,15 +139,25 @@ def pe_icons(data, ico):
 
 def verify(path):
     with zipfile.ZipFile(path) as archive:
-        assert len(archive.namelist()) == len(NAMES), "unexpected/duplicate package entries"
-        assert set(archive.namelist()) == NAMES, "package file allowlist mismatch"
-        files = {name: archive.read(name) for name in NAMES}
+        names = archive.namelist()
+        expected = NAMES | ({WEBVIEW_LOADER} if WEBVIEW_LOADER in names else set())
+        assert len(names) == len(expected), "unexpected/duplicate package entries"
+        assert set(names) == expected, "package file allowlist mismatch"
+        files = {name: archive.read(name) for name in expected}
     manifest = json.loads(files.pop("manifest.json"))
     assert manifest["schema"] == 1 and manifest["app_id"] == APP_ID, "package identity mismatch"
-    assert set(manifest["sha256"]) == PAYLOAD, "checksum allowlist mismatch"
+    assert set(manifest["sha256"]) == set(files), "checksum allowlist mismatch"
     for name, data in files.items():
         assert sha(data) == manifest["sha256"][name], f"checksum mismatch: {name}"
     assert pe_icons(files["opentern.exe"], files["opentern.ico"]) == manifest["architecture"]
+    needs_loader = WEBVIEW_LOADER.lower() in pe_imports(files["opentern.exe"])
+    assert (WEBVIEW_LOADER in files) == needs_loader, "required runtime loader missing or unexpected"
+    if needs_loader:
+        dll = files[WEBVIEW_LOADER]
+        assert dll[:2] == b"MZ", "invalid runtime loader"
+        pe = struct.unpack_from("<I", dll, 0x3C)[0]
+        assert dll[pe:pe+4] == b"PE\0\0", "invalid runtime loader PE"
+        assert struct.unpack_from("<H", dll, pe+4)[0] == (0x8664 if manifest["architecture"] == "x64" else 0xAA64), "runtime loader architecture mismatch"
     return manifest, files
 
 
@@ -119,6 +168,8 @@ def pack(binary, output, native):
              "README.md": (ROOT / "README.md").read_bytes(),
              "THIRD-PARTY-LICENSES.txt": (ROOT / "THIRD-PARTY-LICENSES.txt").read_bytes()}
     arch = pe_icons(files["opentern.exe"], files["opentern.ico"])
+    if WEBVIEW_LOADER.lower() in pe_imports(files["opentern.exe"]):
+        files[WEBVIEW_LOADER] = loader_bytes(arch)
     manifest = {"schema": 1, "app_id": APP_ID, "architecture": arch,
                 "source_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
                 "source_dirty": bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT)),
@@ -130,6 +181,8 @@ def pack(binary, output, native):
             # machine-local runtime file next to the build output.
             exe = Path(temp) / "opentern.exe"
             exe.write_bytes(files["opentern.exe"])
+            if WEBVIEW_LOADER in files:
+                (Path(temp) / WEBVIEW_LOADER).write_bytes(files[WEBVIEW_LOADER])
             report = Path(temp) / "verification.json"
             subprocess.run([str(exe), "--verify-package", str(report)], check=True, timeout=45)
             result = json.loads(report.read_text())

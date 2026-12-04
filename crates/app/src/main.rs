@@ -69,6 +69,7 @@ mod whatsnew;
 mod widgets;
 #[cfg(windows)]
 mod windows_icon;
+mod world_monitor;
 
 use opentern_core::Store;
 use std::path::PathBuf;
@@ -108,6 +109,15 @@ fn main() -> eframe::Result<()> {
                 .and_then(|path| windows_icon::verify_package(std::path::Path::new(&path)));
             if let Err(e) = result {
                 eprintln!("opentern: package verification: {e}");
+                std::process::exit(1);
+            }
+            return Ok(());
+        }
+        if std::env::args().nth(1).as_deref() == Some("--verify-world-monitor") {
+            let folder = std::env::args().nth(2).expect("World Monitor installation folder");
+            let report = std::env::args().nth(3).expect("report path");
+            if let Err(e) = world_monitor::verify_native(std::path::Path::new(&folder), std::path::Path::new(&report)) {
+                eprintln!("opentern: World Monitor verification: {e}");
                 std::process::exit(1);
             }
             return Ok(());

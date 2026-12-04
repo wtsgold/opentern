@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Pace public market requests per service across chart/scanner workers and
+  shared mirrors. Honor HTTP 429/418 Retry-After with bounded retries and a
+  visible scan cooldown; stopping a scan cancels waits instead of hammering
+  every remaining pair. Preserve genuine network/data failures in scan results.
+- Add a World Monitor globe button to the right rail. Host the independently
+  licensed dashboard locally inside the workspace, preserving charts and alerts;
+  support upstream world/finance/technology/commodity/energy views, Chinese UI,
+  source downloads, native resizing and release of resources when switching away.
+  Provide a pinned optional-installation script and loopback-only authenticated host.
 - Add a Multi-timeframe scan panel below Agent on the right rail. Scan every
   active spot pair on selected exchanges with a user's Pine indicator and inputs;
   require the selected signal on every selected interval's latest closed candle.

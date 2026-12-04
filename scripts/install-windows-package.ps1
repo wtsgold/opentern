@@ -75,7 +75,7 @@ try {
     }
     $iconName = 'opentern-icon-' + $manifest.sha256.'opentern.ico'.Substring(0,16) + '.ico'
     $icon = Join-Path $InstallDirectory $iconName
-    foreach ($name in @('opentern.exe','opentern.ico','LICENSE.txt','README.md','THIRD-PARTY-LICENSES.txt','manifest.json')) {
+    foreach ($name in @($manifest.sha256.PSObject.Properties.Name) + @('manifest.json')) {
         $target = Join-Path $InstallDirectory $name
         Backup-Target $target
         Copy-Item -LiteralPath (Join-Path $stage $name) -Destination $target -Force

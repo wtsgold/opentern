@@ -92,6 +92,8 @@ pub(crate) fn agent() -> ureq::Agent {
 #[derive(Debug)]
 enum Fail {
     Status(u16),
+    Limited(String, u64),
+    Cancelled,
     /// Connected but no answer in time.
     Slow,
     /// No connection (or a network that intercepts the host).
@@ -101,11 +103,20 @@ enum Fail {
 
 /// A GET with an optional time limit of its own.
 fn fetch_json(agent: &ureq::Agent, url: &str, limit: Option<Duration>) -> std::result::Result<serde_json::Value, Fail> {
-    let mut req = agent.get(url);
-    if let Some(d) = limit {
-        req = req.config().timeout_global(Some(d)).build();
-    }
-    let mut resp = req.call().map_err(|e| match e {
+    for attempt in 0..3 {
+        if !crate::rate_limit::acquire(url) {
+            return Err(Fail::Cancelled);
+        }
+        let mut req = agent.get(url);
+        if let Some(d) = limit {
+            req = req.config().timeout_global(Some(d)).build();
+        }
+        let mut resp = req
+            .config()
+            .http_status_as_error(false)
+            .build()
+            .call()
+            .map_err(|e| match e {
         ureq::Error::StatusCode(c) => Fail::Status(c),
         ureq::Error::Timeout(_) | ureq::Error::BodyStalled => Fail::Slow,
         ureq::Error::Io(_)
@@ -118,14 +129,34 @@ fn fetch_json(agent: &ureq::Agent, url: &str, limit: Option<Duration>) -> std::r
         | ureq::Error::Protocol(_) => Fail::Connect,
         e => Fail::Other(e.to_string()),
     })?;
-    let text = resp
-        .body_mut()
-        .with_config()
-        .limit(64 * 1024 * 1024)
-        .read_to_string()
-        .map_err(|_| Fail::Slow)?;
-    mark_ok();
-    serde_json::from_str(&text).map_err(|e| Fail::Other(format!("Unexpected reply from the data service: {e}")))
+        let status = resp.status().as_u16();
+        if matches!(status, 429 | 418) {
+            mark_ok();
+            let seconds = crate::rate_limit::limited(
+                url,
+                resp.headers().get("retry-after").and_then(|h| h.to_str().ok()),
+                status,
+            );
+            if attempt == 2 {
+                return Err(Fail::Limited(crate::rate_limit::name(url), seconds));
+            }
+            continue;
+        }
+        if status >= 400 {
+            return Err(Fail::Status(status));
+        }
+        let text = resp
+            .body_mut()
+            .with_config()
+            .limit(64 * 1024 * 1024)
+            .read_to_string()
+            .map_err(|_| Fail::Slow)?;
+        mark_ok();
+        crate::rate_limit::succeeded(url);
+        return serde_json::from_str(&text)
+            .map_err(|e| Fail::Other(format!("Unexpected reply from the data service: {e}")));
+    }
+    unreachable!("each request either succeeds or returns the final retry error")
 }
 
 pub(crate) fn get_json(agent: &ureq::Agent, url: &str) -> Result<serde_json::Value> {
@@ -149,6 +180,11 @@ pub(crate) fn get_json_refusal(
         ),
         Fail::Slow | Fail::Connect => (Error::Offline, false),
         Fail::Other(m) => (Error::Bad(m), false),
+        Fail::Limited(service, seconds) => (
+            Error::Down(format!("{service} is limiting requests. Retry in {seconds} seconds.")),
+            true,
+        ),
+        Fail::Cancelled => (Error::Bad("Request cancelled.".into()), true),
     })
 }
 
@@ -186,6 +222,12 @@ fn yahoo_get(
             Err(Fail::Status(c)) if c < 500 && c != 429 => {
                 return Err(Error::Bad(format!("Yahoo answered with an error ({c}).")));
             }
+            Err(Fail::Limited(service, seconds)) => {
+                return Err(Error::Down(format!(
+                    "{service} is limiting requests. Retry in {seconds} seconds."
+                )));
+            }
+            Err(Fail::Cancelled) => return Err(Error::Bad("Request cancelled.".into())),
             Err(f) => last = f,
         }
     }
@@ -196,6 +238,10 @@ fn yahoo_get(
         Fail::Connect if net_ok() => Error::Down("Couldn't reach Yahoo.".into()),
         Fail::Connect => Error::Offline,
         Fail::Other(m) => Error::Bad(m),
+        Fail::Limited(service, seconds) => {
+            Error::Down(format!("{service} is limiting requests. Retry in {seconds} seconds."))
+        }
+        Fail::Cancelled => Error::Bad("Request cancelled.".into()),
     })
 }
 
@@ -478,6 +524,53 @@ pub(crate) fn split_pair(t: &str) -> Option<(&str, &str)> {
 mod yahoo_host_tests {
     use super::*;
     use std::io::{Read, Write};
+
+    #[test]
+    fn rate_limit_waits_for_retry_after_then_recovers_without_changing_host() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        let requests = std::sync::Arc::new(AtomicUsize::new(0));
+        let seen = requests.clone();
+        let server = std::thread::spawn(move || {
+            for (i, stream) in listener.incoming().take(2).enumerate() {
+                let mut c = stream.unwrap();
+                let mut buf = [0; 4096];
+                let _ = c.read(&mut buf);
+                seen.fetch_add(1, Ordering::Relaxed);
+                let response = if i == 0 {
+                    "HTTP/1.1 429 Too Many Requests\r\nRetry-After: 1\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}"
+                } else {
+                    "HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}"
+                };
+                c.write_all(response.as_bytes()).unwrap();
+            }
+        });
+        let started = std::time::Instant::now();
+        get_json(&agent(), &url).unwrap();
+        assert!(started.elapsed() >= Duration::from_secs(1));
+        assert_eq!(requests.load(Ordering::Relaxed), 2);
+        server.join().unwrap();
+    }
+
+    #[test]
+    fn rate_limit_cooldown_can_be_cancelled_without_another_http_request() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", listener.local_addr().unwrap());
+        let cancel = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let stop = cancel.clone();
+        let server = std::thread::spawn(move || {
+            let (mut c, _) = listener.accept().unwrap();
+            let mut buf = [0; 4096];
+            let _ = c.read(&mut buf);
+            stop.store(true, Ordering::Relaxed);
+            c.write_all(b"HTTP/1.1 429 Too Many Requests\r\nRetry-After: 60\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}").unwrap();
+        });
+        let start = std::time::Instant::now();
+        let error = crate::rate_limit::with_cancel(cancel, || get_json(&agent(), &url)).unwrap_err();
+        assert!(error.to_string().contains("cancelled"));
+        assert!(start.elapsed() < Duration::from_secs(2));
+        server.join().unwrap();
+    }
 
     /// A local server answering every request with `status` and `body`
     /// after `wait`.

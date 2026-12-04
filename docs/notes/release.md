@@ -13,6 +13,14 @@ uses the optimized development build; `-CargoRunner`, `-BinaryPath`,
 Release mode retains the updater's x64/ARM64 archive names and Inno installer.
 No packaging/install step strips or patches the compiled executable.
 
+GNU Windows builds import `WebView2Loader.dll`; MSVC builds link it statically.
+The packager inspects PE imports, includes the DLL only when required, extracts
+the matching architecture from the Cargo.lock-verified crate archive, and records
+its checksum. Verification rejects a missing/extra/wrong-architecture loader.
+Native icon checks run from an isolated folder containing the actual archive
+payload, and installation copies every verified manifest member. This prevents
+a development PATH from hiding a loader missing from the installed program.
+
 `windows_package.py` verifies the GUI PE subsystem and every embedded icon
 image against the source ICO (including 16/32/48/256 sizes). Native builds also
 run `--verify-package`, which checks a hidden window's small/large icon handles

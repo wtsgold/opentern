@@ -910,6 +910,9 @@ msgstr "Настройки графика"
 msgid "Chart type"
 msgstr "Тип графика"
 
+msgid "Charts"
+msgstr "Графики"
+
 msgid "Charts download their prices again when you open them. Older minute and hour bars may not come back: data sources only keep recent ones (Yahoo: about a week of 1-minute bars, 60 days of 15-minute). Muhurat and other special sessions recorded live won't come back either."
 msgstr "Графики заново загрузят цены при открытии. Старые минутные и часовые бары могут не вернуться: источники хранят только недавние (Yahoo: около недели минутных баров, 60 дней 15-минутных). Записанные вживую сессии Мухурат и другие особые сессии тоже не вернутся."
 
@@ -1212,6 +1215,10 @@ msgid "Couldn't move it: {e}"
 msgstr "Не удалось переместить: {e}"
 
 #, message
+msgid "Couldn't open World Monitor: {e}"
+msgstr "Не удалось открыть World Monitor: {e}"
+
+#, message
 msgid "Couldn't open the clipboard: {e}"
 msgstr "Не удалось открыть буфер обмена: {e}"
 
@@ -1272,6 +1279,10 @@ msgstr "Не удалось сохранить: {e}"
 #, message
 msgid "Couldn't set Opentern to start at login: {e}"
 msgstr "Не удалось включить запуск Opentern при входе: {e}"
+
+#, message
+msgid "Couldn't start World Monitor: {e}"
+msgstr "Не удалось запустить World Monitor: {e}"
 
 msgid "Couldn't start the run."
 msgstr "Не удалось начать прогон."
@@ -1703,6 +1714,9 @@ msgstr "Почта"
 #, message
 msgid "Email server, login or recipient is missing."
 msgstr ""
+
+msgid "Embedded World Monitor requires Windows or macOS."
+msgstr "Встроенный World Monitor требует Windows или macOS."
 
 msgid "Emperor Naruhito's Birthday"
 msgstr "День рождения императора Нарухито"
@@ -2342,6 +2356,9 @@ msgstr "Ввод"
 msgid "Inputs"
 msgstr "Параметры"
 
+msgid "Install World Monitor or select its local installation folder."
+msgstr "Установите World Monitor или выберите его локальную папку."
+
 msgid "Install {0}"
 msgstr "Установить {0}"
 
@@ -2633,6 +2650,9 @@ msgstr "Загрузка символов: {0}…"
 
 msgid "Loading…"
 msgstr "Загрузка…"
+
+msgid "Local"
+msgstr "Локально"
 
 msgid "Lock all drawings"
 msgstr "Закрепить все рисунки"
@@ -4290,6 +4310,10 @@ msgstr "День Республики"
 msgid "Republic Proclamation Day"
 msgstr "День провозглашения Республики"
 
+#, message
+msgid "Request cancelled."
+msgstr "Запрос отменён."
+
 msgid "Reset"
 msgstr "Сбросить"
 
@@ -4615,6 +4639,9 @@ msgstr "Секунды"
 
 msgid "Secret key"
 msgstr "Секретный ключ"
+
+msgid "Select World Monitor folder"
+msgstr "Выбрать папку World Monitor"
 
 msgid "Select a Pine indicator from your indicators folder."
 msgstr "Выберите Pine-индикатор из папки индикаторов."
@@ -4967,6 +4994,9 @@ msgstr "Запущен помощник: {0}"
 msgid "Started a replay at {0}"
 msgstr "Воспроизведение начато с {0}"
 
+msgid "Starting World Monitor…"
+msgstr "Запуск World Monitor…"
+
 msgid "Starting capital"
 msgstr "Начальный капитал"
 
@@ -5302,6 +5332,9 @@ msgstr ""
 #, message
 msgid "The SMTP server rejected the message ({code}). Check the recipient and server policy."
 msgstr ""
+
+msgid "The World Monitor installation is incomplete."
+msgstr "Установка World Monitor неполна."
 
 msgid "The account was reset."
 msgstr "Счёт сброшен."
@@ -6048,6 +6081,12 @@ msgstr "CCI Вуди"
 msgid "Working"
 msgstr "Работает"
 
+msgid "World Monitor"
+msgstr "World Monitor"
+
+msgid "World Monitor couldn't start. Check its local installation."
+msgstr "World Monitor не запустился. Проверьте локальную установку."
+
 msgid "Write plain text. Placeholders: {{ticker}}, {{exchange}}, {{interval}}, {{close}}, {{time}}, {{timenow}}."
 msgstr ""
 
@@ -6557,6 +6596,13 @@ msgstr "{n}{plus} г."
 
 msgid "{p} runs of {combos} combinations on the chart's {n} bars."
 msgstr "Прогонов: {p} из {combos} комбинаций, баров на графике: {n}."
+
+#, message
+msgid "{service} is limiting requests. Retry in {seconds} seconds."
+msgstr "{service} ограничивает запросы. Повторите через {seconds} секунд."
+
+msgid "{service} rate limit: retrying in {seconds}s…"
+msgstr "Лимит {service}: повтор через {seconds} с…"
 
 msgid "{sign}{0} ({1}) {sign}{2}\n{nb} bars, {time}"
 msgstr "{sign}{0} ({1}) {sign}{2}\nбаров: {nb}, {time}"

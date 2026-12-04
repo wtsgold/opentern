@@ -1,0 +1,509 @@
+//! An independent, locally hosted World Monitor dashboard in a native child
+//! webview. There is no privileged bridge from web content into Opentern.
+use crate::{
+    app::App,
+    i18n::{msg, nt, tr, trm},
+    shell::Widget,
+    theme::Theme,
+    widgets as w,
+};
+use serde::Deserialize;
+use std::{
+    path::{Path, PathBuf},
+    time::{Duration, Instant},
+};
+
+const UPSTREAM: &str = "https://github.com/koala73/worldmonitor";
+
+#[derive(Deserialize)]
+struct Installation {
+    schema: u32,
+    node: PathBuf,
+    root: PathBuf,
+    server: PathBuf,
+}
+
+#[derive(Deserialize)]
+struct Ready {
+    url: String,
+    token: String,
+}
+
+impl Ready {
+    fn valid(&self) -> bool {
+        self.url
+            .strip_prefix("http://127.0.0.1:")
+            .is_some_and(|s| s.parse::<u16>().is_ok_and(|n| n > 0))
+            && self.token.len() == 64
+            && self.token.bytes().all(|c| c.is_ascii_hexdigit())
+    }
+    #[cfg(any(target_os = "windows", target_os = "macos"))]
+    fn entry(&self, lang: &str) -> String {
+        format!("{}/dashboard?lang={lang}&_opentern_token={}", self.url, self.token)
+    }
+}
+
+struct Runtime {
+    ready: crossbeam_channel::Receiver<Result<Ready, String>>,
+    // Dropping the sender closes the child's stdin, shutting down this owned
+    // host and its data service. The child is never adopted from another app.
+    _stop: crossbeam_channel::Sender<()>,
+}
+
+fn start(dir: &Path, ctx: egui::Context) -> Result<Runtime, String> {
+    let manifest = dir.join("runtime.json");
+    let data = std::fs::read(&manifest)
+        .map_err(|_| nt!("Install World Monitor or select its local installation folder.").to_string())?;
+    let install: Installation =
+        serde_json::from_slice(&data).map_err(|_| nt!("The World Monitor installation is incomplete.").to_string())?;
+    if install.schema != 1
+        || !install.node.is_file()
+        || !install.root.join("dist/dashboard.html").is_file()
+        || !install.server.is_file()
+    {
+        return Err(nt!("The World Monitor installation is incomplete.").into());
+    }
+    let (tx, rx) = crossbeam_channel::bounded(1);
+    let (stop, stopped) = crossbeam_channel::bounded::<()>(0);
+    let dir = dir.to_path_buf();
+    std::thread::Builder::new()
+        .name("world-monitor-host".into())
+        .spawn(move || {
+            use std::{
+                io::{BufRead, BufReader, Read},
+                process::{Command, Stdio},
+            };
+            let result = (|| {
+                let log = std::fs::OpenOptions::new()
+                    .create(true)
+                    .append(true)
+                    .open(dir.join("host.log"))
+                    .map_err(|e| e.to_string())?;
+                let mut command = Command::new(&install.node);
+                command
+                    .arg(&install.server)
+                    .arg(&manifest)
+                    .current_dir(&install.root)
+                    .stdin(Stdio::piped())
+                    .stdout(Stdio::piped())
+                    .stderr(log);
+                #[cfg(windows)]
+                {
+                    use std::os::windows::process::CommandExt;
+                    command.creation_flags(0x08000000);
+                }
+                let mut child = command.spawn().map_err(|e| {
+                    let e = e.to_string();
+                    msg!("Couldn't start World Monitor: {e}")
+                })?;
+                let input = child.stdin.take();
+                let stdout = child.stdout.take().expect("piped child output");
+                let mut line = String::new();
+                // Node emits just one bounded ready record; errors stay local and
+                // never expose its per-session token in diagnostics or the UI.
+                let read = BufReader::new(stdout).take(4096).read_line(&mut line);
+                let ready = read
+                    .ok()
+                    .filter(|n| *n > 0)
+                    .and_then(|_| serde_json::from_str::<Ready>(&line).ok())
+                    .filter(Ready::valid);
+                match ready {
+                    Some(ready) => {
+                        let _ = tx.send(Ok(ready));
+                        ctx.request_repaint();
+                    }
+                    None => {
+                        drop(input);
+                        let _ = child.kill();
+                        let _ = child.wait();
+                        return Err(nt!("World Monitor couldn't start. Check its local installation.").into());
+                    }
+                }
+                loop {
+                    match stopped.recv_timeout(Duration::from_millis(500)) {
+                        Ok(()) | Err(crossbeam_channel::RecvTimeoutError::Disconnected) => break,
+                        Err(crossbeam_channel::RecvTimeoutError::Timeout) => {}
+                    }
+                    if child.try_wait().ok().flatten().is_some() {
+                        return Err(nt!("World Monitor couldn't start. Check its local installation.").into());
+                    }
+                }
+                drop(input);
+                let began = Instant::now();
+                loop {
+                    if child.try_wait().ok().flatten().is_some() {
+                        break;
+                    }
+                    if began.elapsed() > Duration::from_secs(3) {
+                        let _ = child.kill();
+                        let _ = child.wait();
+                        break;
+                    }
+                    std::thread::sleep(Duration::from_millis(30));
+                }
+                Ok::<(), String>(())
+            })();
+            if let Err(e) = result {
+                let _ = tx.send(Err(e));
+                ctx.request_repaint();
+            }
+        })
+        .map_err(|e| e.to_string())?;
+    Ok(Runtime { ready: rx, _stop: stop })
+}
+
+#[derive(Default)]
+pub struct Monitor {
+    rect: Option<egui::Rect>,
+    loaded: bool,
+    folder: Option<PathBuf>,
+    runtime: Option<Runtime>,
+    ready: Option<Ready>,
+    error: Option<String>,
+    reload: bool,
+    #[cfg(any(target_os = "windows", target_os = "macos"))]
+    language: String,
+    #[cfg(any(target_os = "windows", target_os = "macos"))]
+    view: Option<wry::WebView>,
+    #[cfg(any(target_os = "windows", target_os = "macos"))]
+    context: Option<wry::WebContext>,
+    shown: bool,
+}
+
+impl Monitor {
+    pub fn begin_frame(&mut self) {
+        self.rect = None;
+    }
+    fn release(&mut self) {
+        #[cfg(any(target_os = "windows", target_os = "macos"))]
+        {
+            self.view = None;
+            self.context = None;
+        }
+        self.shown = false;
+        self.ready = None;
+        self.runtime = None;
+    }
+    fn reset(&mut self) {
+        self.release();
+        self.error = None;
+    }
+}
+
+impl App {
+    fn world_monitor_folder(&self) -> PathBuf {
+        self.world_monitor
+            .folder
+            .clone()
+            .unwrap_or_else(|| self.store.dir().join("integrations/world-monitor"))
+    }
+    pub(crate) fn world_monitor_header(&mut self, ui: &mut egui::Ui, t: &Theme) {
+        if !self.world_monitor.loaded {
+            self.world_monitor.folder = self.store.value("world_monitor_folder").map(PathBuf::from);
+            self.world_monitor.loaded = true;
+        }
+        ui.horizontal_centered(|ui| {
+            if w::secondary(ui, tr("Charts")).clicked() {
+                self.layout.widget = Some(Widget::Watchlist);
+            }
+            ui.label(egui::RichText::new("World Monitor").strong());
+            ui.label(egui::RichText::new(tr("Local")).color(t.text2));
+            if w::secondary(ui, tr("Reload")).clicked() {
+                self.world_monitor.reload = true;
+                if self.world_monitor.error.is_some() {
+                    self.world_monitor.reset();
+                }
+            }
+            if w::secondary(ui, tr("Source code")).clicked() {
+                let source = self
+                    .world_monitor
+                    .ready
+                    .as_ref()
+                    .map(|r| format!("{}/opentern-source?_opentern_token={}", r.url, r.token))
+                    .unwrap_or_else(|| UPSTREAM.into());
+                ui.ctx().open_url(egui::OpenUrl::new_tab(source));
+            }
+        });
+    }
+
+    pub(crate) fn world_monitor_page(&mut self, ui: &mut egui::Ui, t: &Theme) {
+        self.world_monitor.rect = Some(ui.available_rect_before_wrap());
+        ui.vertical_centered(|ui| {
+            ui.add_space(30.0);
+            if let Some(e) = &self.world_monitor.error {
+                ui.colored_label(t.neg, trm(e));
+                if w::secondary(ui, tr("Select World Monitor folder")).clicked()
+                    && let Some(folder) = rfd::FileDialog::new().pick_folder()
+                {
+                    self.world_monitor.folder = Some(folder.clone());
+                    let _ = self.store.set_value("world_monitor_folder", &folder.to_string_lossy());
+                    self.world_monitor.reset();
+                }
+                if w::secondary(ui, tr("Try again")).clicked() {
+                    self.world_monitor.reset();
+                }
+            } else if !self.world_monitor.shown {
+                ui.spinner();
+                ui.label(tr("Starting World Monitor…"));
+            }
+        });
+    }
+
+    pub(crate) fn sync_world_monitor(&mut self, frame: &eframe::Frame) {
+        let selected = self.layout.widget == Some(Widget::WorldMonitor);
+        if !selected {
+            self.world_monitor.release();
+            return;
+        }
+        let dir = self.world_monitor_folder();
+        let ctx = self.egui_ctx.clone();
+        let blocked = self.modal.is_some() || self.settings.is_some() || egui::Popup::is_any_open(&ctx);
+        let lang = crate::i18n::current().code();
+        let lang = if lang == "zh-Hans" { "zh" } else { lang };
+        let dark = self.t().dark;
+        let m = &mut self.world_monitor;
+        if m.runtime.is_none() && m.error.is_none() {
+            match start(&dir, ctx.clone()) {
+                Ok(r) => m.runtime = Some(r),
+                Err(e) => m.error = Some(e),
+            }
+        }
+        if let Some(runtime) = &m.runtime {
+            match runtime.ready.try_recv() {
+                Ok(Ok(ready)) => m.ready = Some(ready),
+                Ok(Err(e)) => {
+                    m.error = Some(e);
+                    m.release();
+                }
+                Err(crossbeam_channel::TryRecvError::Disconnected) if m.ready.is_none() => {
+                    m.error = Some(nt!("World Monitor couldn't start. Check its local installation.").into())
+                }
+                _ => {
+                    ctx.request_repaint_after(Duration::from_millis(100));
+                }
+            }
+        }
+        #[cfg(any(target_os = "windows", target_os = "macos"))]
+        {
+            let Some(ready) = &m.ready else {
+                return;
+            };
+            let Some(rect) = m.rect.filter(|r| r.width() > 2.0 && r.height() > 2.0) else {
+                if let Some(v) = &m.view {
+                    let _ = v.set_visible(false);
+                }
+                return;
+            };
+            if blocked {
+                if let Some(v) = &m.view {
+                    let _ = v.set_visible(false);
+                }
+                return;
+            }
+            let scale = ctx.pixels_per_point() as f64;
+            let bounds = wry::Rect {
+                position: wry::dpi::PhysicalPosition::new(
+                    (rect.min.x as f64 * scale).round() as i32,
+                    (rect.min.y as f64 * scale).round() as i32,
+                )
+                .into(),
+                size: wry::dpi::PhysicalSize::new(
+                    (rect.width() as f64 * scale).round() as u32,
+                    (rect.height() as f64 * scale).round() as u32,
+                )
+                .into(),
+            };
+            if m.reload {
+                m.view = None;
+                m.shown = false;
+                m.reload = false;
+            }
+            if m.view.is_none() {
+                if m.context.is_none() {
+                    m.context = Some(wry::WebContext::new(Some(dir.join("webview"))));
+                }
+                let theme = if dark { "dark" } else { "light" };
+                let script = format!("localStorage.setItem('worldmonitor-theme','{theme}');");
+                let origin = ready.url.clone();
+                let external = ctx.clone();
+                let links = ctx.clone();
+                let builder = wry::WebViewBuilder::new_with_web_context(m.context.as_mut().unwrap())
+                    .with_bounds(bounds)
+                    .with_background_color((12, 17, 19, 255))
+                    .with_autoplay(false)
+                    .with_initialization_script(script)
+                    .with_navigation_handler(move |url| {
+                        if url.starts_with(&(origin.clone() + "/")) {
+                            return true;
+                        }
+                        if url.starts_with("https://") || url.starts_with("http://") {
+                            external.open_url(egui::OpenUrl::new_tab(url));
+                        }
+                        false
+                    })
+                    .with_new_window_req_handler(move |url, _| {
+                        if url.starts_with("https://") || url.starts_with("http://") {
+                            links.open_url(egui::OpenUrl::new_tab(url));
+                        }
+                        wry::NewWindowResponse::Deny
+                    })
+                    .with_url(ready.entry(lang));
+                match builder.build_as_child(frame) {
+                    Ok(view) => {
+                        m.view = Some(view);
+                        m.shown = true;
+                        m.language = lang.into();
+                        ctx.request_repaint();
+                    }
+                    Err(e) => {
+                        let e = e.to_string();
+                        m.error = Some(msg!("Couldn't open World Monitor: {e}"));
+                        m.release();
+                        return;
+                    }
+                }
+            }
+            if let Some(view) = &m.view {
+                let _ = view.set_bounds(bounds);
+                let _ = view.set_visible(true);
+                if m.reload || m.language != lang {
+                    let url = serde_json::to_string(&format!("{}/dashboard?lang={lang}", ready.url)).unwrap();
+                    let _ = view.evaluate_script(&format!("location.replace({url});"));
+                    m.reload = false;
+                    m.language = lang.into();
+                }
+            }
+        }
+        #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+        {
+            let _ = (frame, lang, dark);
+            m.error = Some(nt!("Embedded World Monitor requires Windows or macOS.").into());
+            m.release();
+        }
+    }
+}
+
+/// Exercise the real Windows child-webview path in an owned hidden window.
+/// The report contains only geometry and DOM readiness, never the host token.
+#[cfg(windows)]
+#[allow(deprecated)]
+pub fn verify_native(folder: &Path, report: &Path) -> Result<(), String> {
+    use winit::{
+        application::ApplicationHandler,
+        event::WindowEvent,
+        event_loop::{ActiveEventLoop, EventLoop},
+        platform::pump_events::EventLoopExtPumpEvents,
+        window::{Window, WindowId},
+    };
+    struct Pump;
+    impl ApplicationHandler for Pump {
+        fn resumed(&mut self, _: &ActiveEventLoop) {}
+        fn window_event(&mut self, _: &ActiveEventLoop, _: WindowId, _: WindowEvent) {}
+    }
+    let runtime = start(folder, egui::Context::default())?;
+    let ready = runtime
+        .ready
+        .recv_timeout(Duration::from_secs(20))
+        .map_err(|e| e.to_string())??;
+    let mut events = EventLoop::new().map_err(|e| e.to_string())?;
+    let window = events
+        .create_window(
+            Window::default_attributes()
+                .with_visible(false)
+                .with_inner_size(winit::dpi::LogicalSize::new(1400.0, 900.0)),
+        )
+        .map_err(|e| e.to_string())?;
+    let mut context = wry::WebContext::new(Some(folder.join("verify-webview")));
+    let view = wry::WebViewBuilder::new_with_web_context(&mut context)
+        .with_bounds(wry::Rect {
+            position: wry::dpi::LogicalPosition::new(0.0, 44.0).into(),
+            size: wry::dpi::LogicalSize::new(1354.0, 850.0).into(),
+        })
+        .with_initialization_script(
+            "localStorage.setItem('worldmonitor-theme','dark');localStorage.setItem('worldmonitor-variant','full');",
+        )
+        .with_url(ready.entry("zh"))
+        .build_as_child(&window)
+        .map_err(|e| e.to_string())?;
+    let began = Instant::now();
+    let mut last = Instant::now() - Duration::from_secs(2);
+    let (tx, rx) = crossbeam_channel::bounded(4);
+    let mut pump = Pump;
+    while began.elapsed() < Duration::from_secs(60) {
+        events.pump_app_events(Some(Duration::from_millis(20)), &mut pump);
+        if last.elapsed() > Duration::from_millis(500) {
+            last = Instant::now();
+            let tx = tx.clone();
+            view.evaluate_script_with_callback("({title:document.title,language:document.documentElement.lang,panels:document.querySelectorAll('#panelsGrid .panel[data-panel]').length,width:innerWidth,height:innerHeight,sourceLink:!!document.querySelector('#panelsGrid')})",move|s|{let _=tx.try_send(s);}).map_err(|e|e.to_string())?;
+        }
+        while let Ok(text) = rx.try_recv() {
+            let parsed = serde_json::from_str::<serde_json::Value>(&text).ok();
+            let value = parsed.and_then(|v| {
+                if let Some(s) = v.as_str() {
+                    serde_json::from_str(s).ok()
+                } else {
+                    Some(v)
+                }
+            });
+            if let Some(value) = value.filter(|v| {
+                v["panels"].as_u64().unwrap_or(0) > 0 && v["title"].as_str().unwrap_or("").contains("World Monitor")
+            }) {
+                view.set_visible(false).map_err(|e| e.to_string())?;
+                view.set_bounds(wry::Rect {
+                    position: wry::dpi::LogicalPosition::new(0.0, 44.0).into(),
+                    size: wry::dpi::LogicalSize::new(1200.0, 700.0).into(),
+                })
+                .map_err(|e| e.to_string())?;
+                view.set_visible(true).map_err(|e| e.to_string())?;
+                let data = serde_json::json!({"native_child_webview":true,"hidden_test_window":true,"resize_and_visibility":true,"dom":value});
+                std::fs::write(report, serde_json::to_vec_pretty(&data).unwrap()).map_err(|e| e.to_string())?;
+                drop(view);
+                drop(runtime);
+                return Ok(());
+            }
+        }
+    }
+    Err("World Monitor native webview did not finish loading".into())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn loopback_ready_record_rejects_remote_hosts_and_malformed_tokens() {
+        let ready = |url: &str, token: String| Ready { url: url.into(), token };
+        assert!(ready("http://127.0.0.1:12345", "a".repeat(64)).valid());
+        for url in [
+            "http://127.0.0.1:0",
+            "http://127.0.0.1:12345/evil",
+            "https://example.test",
+            "http://127.0.0.1:12345@evil.test",
+        ] {
+            assert!(!ready(url, "a".repeat(64)).valid());
+        }
+        assert!(!ready("http://127.0.0.1:12345", "x".repeat(64)).valid());
+    }
+    #[test]
+    fn dashboard_switch_keeps_chart_and_alerts_and_reserves_full_workspace() {
+        let mut d = crate::drive::Driver::new("world-monitor-layout");
+        let symbol = d.app.chart.symbol.id.clone();
+        let tf = d.app.chart.tf;
+        let alerts = d.app.alerts.list.len();
+        d.app.layout.widget = Some(Widget::WorldMonitor);
+        let texts = d.texts();
+        assert!(texts.iter().any(|t| t == "World Monitor"));
+        let rect = d.app.world_monitor.rect.unwrap();
+        assert!(rect.width() > d.screen.x - 80.0, "{rect:?}");
+        assert_eq!(d.app.chart.symbol.id, symbol);
+        assert_eq!(d.app.chart.tf, tf);
+        assert_eq!(d.app.alerts.list.len(), alerts);
+        assert!(
+            d.app.world_monitor.runtime.is_none(),
+            "headless layout must not start a server"
+        );
+        d.app.layout.widget = Some(Widget::Watchlist);
+        d.frame(vec![]);
+        assert!(d.app.world_monitor.rect.is_none());
+        assert_eq!(d.app.panics, 0);
+    }
+}

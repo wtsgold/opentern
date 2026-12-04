@@ -77,6 +77,7 @@ pub struct App {
     pub editor: crate::editor::Editor,
     pub screener: crate::screener::Screener,
     pub(crate) market_scan: crate::market_scan::Scanner,
+    pub(crate) world_monitor: crate::world_monitor::Monitor,
     pub seasonal: crate::seasonal::Seasonal,
     pub indices: crate::indices::Indices,
     /// The market overview's state (`overview.rs`).
@@ -263,6 +264,7 @@ impl App {
             editor: Default::default(),
             screener: Default::default(),
             market_scan: Default::default(),
+            world_monitor: Default::default(),
             seasonal: Default::default(),
             indices,
             overview,
@@ -1472,6 +1474,7 @@ impl App {
     }
 
     pub(crate) fn frame(&mut self, ui: &mut egui::Ui) {
+        self.world_monitor.begin_frame();
         use crate::diag::{Phase, phase};
         let ctx = ui.ctx().clone();
         self.theme.tick(&ctx);
@@ -1643,7 +1646,7 @@ impl eframe::App for App {
         }
     }
 
-    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+    fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         // Frame pacing (vsync is off, see main.rs): while animating, don't
         // render faster than FRAME_CAP. Idle frames aren't affected.
         if let Some(last) = self.last_frame {
@@ -1656,7 +1659,10 @@ impl eframe::App for App {
         self.last_frame = Some(Instant::now());
         crate::diag::frame_begin();
         // Crash shield: a bug in one frame must never take the app down.
-        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.frame(ui)));
+        let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            self.frame(ui);
+            self.sync_world_monitor(frame);
+        }));
         crate::diag::frame_end();
         if result.is_err() {
             self.recover();

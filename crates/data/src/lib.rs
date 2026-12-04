@@ -25,6 +25,7 @@ pub mod oanda;
 pub mod okx;
 pub mod overview;
 pub mod provider;
+pub mod rate_limit;
 pub mod resample;
 pub mod upstox;
 pub mod yahoo;

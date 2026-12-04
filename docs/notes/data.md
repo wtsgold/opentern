@@ -3,6 +3,14 @@
 Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current: update it in the same commit as the code.
 
 ## How data flows
+`rate_limit.rs` shares request cadence and cooldowns across public data workers
+and mirrors (including Binance and Yahoo). HTTP 429/418 honors Retry-After seconds
+or HTTP dates, otherwise backs off exponentially, with three attempts per call.
+Mirror fallback never bypasses a shared cooldown. Scanner threads install scoped
+cancellation so long waits stop promptly, and the panel shows remaining cooldowns.
+This handles HTTP rate limits; an exchange can still deny a region or require
+credentials, and a persistently unavailable service remains an explicit failure.
+
 Crypto search has an exchange selector (all, Binance, Coinbase, Bybit, OKX,
 Gate, Kraken). `GATEIO:` / `GATE.IO:` normalize to `GATE:` and `OKEX:` to `OKX:`.
 It sends `CRYPTO:<query>` or `EXCHANGE:<query>`; an empty term browses

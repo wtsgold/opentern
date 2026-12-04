@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Keep optional dashboard source ZIP timestamps valid and deterministic across
+  timezones, including locations west of UTC at the ZIP epoch boundary.
+
 - Add Chart home to the right rail, remove the extra global-dashboard toolbar,
   paint navigation hints above the webview and retain its loaded page when
   switching back to charts until Opentern exits.

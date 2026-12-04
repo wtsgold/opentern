@@ -4,6 +4,10 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+// ZIP stores local DOS calendar fields. Construct those fixed fields locally,
+// rather than converting UTC midnight into the previous year in western zones.
+export const sourceArchiveOptions = () => ({level:6,mtime:new Date(1980,0,1,0,0,0)});
+
 export function adaptSource(path, source) {
   const replace = (before, after) => {
     if (!source.includes(before)) throw new Error('Pinned World Monitor source changed: ' + path);

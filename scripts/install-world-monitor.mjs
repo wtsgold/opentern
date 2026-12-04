@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:net';
 import { createHash } from 'node:crypto';
-import { buildLocalDashboard, adaptSource, ADAPTED_PATHS } from '../integrations/world-monitor/local-build.mjs';
+import { buildLocalDashboard, adaptSource, ADAPTED_PATHS, sourceArchiveOptions } from '../integrations/world-monitor/local-build.mjs';
 
 const repo=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const args=process.argv.slice(2);
@@ -58,7 +58,7 @@ for(const path of ADAPTED_PATHS){
 for(const file of integrationFiles)entries['opentern-integration/'+file]=readFileSync(join(repo,'integrations/world-monitor',file));
 entries['opentern-integration/install-world-monitor.mjs']=readFileSync(fileURLToPath(import.meta.url));
 entries['opentern-integration/README.md']=readFileSync(join(repo,'integrations/world-monitor/README.md'));
-writeFileSync(archive,zipSync(entries,{level:6,mtime:new Date('1980-01-01T00:00:00Z')}));
+writeFileSync(archive,zipSync(entries,sourceArchiveOptions()));
 // The integration host is offered separately at /opentern-host-source.
 let port;
 const old=join(target,'runtime.json');

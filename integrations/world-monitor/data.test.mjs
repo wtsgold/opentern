@@ -5,6 +5,8 @@ import { tankerSummary, normalizeShipping, normalizeFaa, createTransportService 
 import { createTranslator, splitText } from './translation.mjs';
 import { createAisMonitor, observationTime } from './ais.mjs';
 import { EventEmitter } from 'node:events';
+import { execFileSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 const now=Date.parse('2026-01-15T12:00:00Z');
 test('tanker counts deduplicate fresh tankers, retain unknown speeds and never turn missing coverage into zero',()=>{
   const ships=[{mmsi:'fixture-a',shipType:80,lat:26,lon:56,speed:0,timestamp:now},{mmsi:'fixture-a',shipType:80,lat:26,lon:56,speed:2,timestamp:now-1000},{mmsi:'fixture-b',shipType:89,lat:26,lon:56,timestamp:now},{mmsi:'fixture-c',shipType:70,lat:26,lon:56,speed:0,timestamp:now},{mmsi:'fixture-d',shipType:80,lat:26,lon:56,speed:0,timestamp:now-3600000}];
@@ -53,4 +55,11 @@ test('AIS joins static vessel types to fresh positions and clears all observatio
   assert.equal(observationTime('2026-01-15 12:00:00.123456789 +0000 UTC'),now+123);
   send('PositionReport',{Latitude:26,Longitude:56,Sog:4},'2025-01-15T12:00:00Z');assert.equal(monitor.snapshot().snapshot.tankerReports[0].speed,0);
   monitor.close();assert.equal(monitor.snapshot().dataAvailable,false);assert.equal(monitor.snapshot().snapshot.tankerReports.length,0);
+});
+test('source archive is valid and identical in western, UTC and eastern timezones', {skip:!process.env.OPENTERN_WORLDMONITOR_ROOT},()=>{
+  const fflate=pathToFileURL(process.env.OPENTERN_WORLDMONITOR_ROOT+'/node_modules/fflate/esm/index.mjs').href;
+  const options=new URL('./local-build.mjs',import.meta.url).href;
+  const script=`import {zipSync,unzipSync} from ${JSON.stringify(fflate)};import {sourceArchiveOptions} from ${JSON.stringify(options)};import {createHash} from 'node:crypto';const bytes=zipSync({'fixture.txt':new TextEncoder().encode('Fixture source 中文')},sourceArchiveOptions());if(new TextDecoder().decode(unzipSync(bytes)['fixture.txt'])!=='Fixture source 中文')throw Error('corrupt');process.stdout.write(createHash('sha256').update(bytes).digest('hex'));`;
+  const hashes=['America/Los_Angeles','UTC','Pacific/Auckland'].map(TZ=>execFileSync(process.execPath,['--input-type=module','--eval',script],{env:{...process.env,TZ},encoding:'utf8'}));
+  assert.equal(new Set(hashes).size,1);
 });

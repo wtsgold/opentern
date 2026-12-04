@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:net';
 import { createHash } from 'node:crypto';
-import { buildLocalDashboard, adaptSource, ADAPTED_PATHS, sourceArchiveOptions } from '../integrations/world-monitor/local-build.mjs';
+import { buildLocalDashboard, adaptSource, ADAPTED_PATHS, EXTRA_SOURCES, sourceArchiveOptions } from '../integrations/world-monitor/local-build.mjs';
 
 const repo=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const args=process.argv.slice(2);
@@ -36,7 +36,7 @@ if(!existsSync(node) || fileHash(process.execPath)!==fileHash(node)) copyFileSyn
 if(process.platform!=='win32') chmodSync(node,0o755);
 const nodeLicense=join(dirname(process.execPath),'LICENSE');
 if(existsSync(nodeLicense)) copyFileSync(nodeLicense,join(target,'NODE-LICENSE.txt'));
-const integrationFiles=['server.mjs','transport.mjs','translation.mjs','ais.mjs','addon.mjs','addon.css','local-build.mjs'];
+const integrationFiles=['server.mjs','transport.mjs','translation.mjs','ais.mjs','addon.mjs','addon.css','local-build.mjs','ships.mjs','whales.mjs','social.mjs','voices.json','polymarket.mjs','ui.mjs','market-panels.mjs','map-ships.mjs','monitor-panel.ts','market-news.mjs','panel-titles.mjs','panel-titles.json'];
 for(const file of integrationFiles) copyFileSync(join(repo,'integrations/world-monitor',file),join(target,file));
 copyFileSync(join(source,'LICENSE'),join(target,'LICENSE'));
 // The AGPL application and this local host's complete corresponding source
@@ -53,6 +53,11 @@ const adapted=JSON.parse(readFileSync(adaptedFile,'utf8'));
 for(const path of ADAPTED_PATHS){
   const expected=adaptSource(path,readFileSync(join(source,path),'utf8').replaceAll('\r\n','\n'));
   if(adapted[path]!==expected)throw new Error('Dashboard build is stale; run with --build');
+  entries[path]=Buffer.from(expected);
+}
+for(const [path,file] of Object.entries(EXTRA_SOURCES)){
+  const expected=readFileSync(join(repo,'integrations/world-monitor',file),'utf8');
+  if(adapted[path]!==expected)throw new Error('Dashboard local component is stale; run with --build');
   entries[path]=Buffer.from(expected);
 }
 for(const file of integrationFiles)entries['opentern-integration/'+file]=readFileSync(join(repo,'integrations/world-monitor',file));

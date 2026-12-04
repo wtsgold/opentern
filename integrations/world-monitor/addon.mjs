@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Opentern's local dashboard controls. Feed text is always inserted as text.
+import '/opentern-markets.mjs';
+import '/opentern-ships.mjs';
+import '/opentern-news-filter.mjs';
+import '/opentern-panel-titles.mjs';
 const copy = {
   en: {
     language:'Language', shipping:'Shipping chokepoints', airports:'Airport delays', details:'Details', close:'Close', refresh:'Refresh', loading:'Loading…', unavailable:'Coverage unavailable', stale:'Stale data', partial:'Partial coverage', source:'Source', observed:'Observed', retrieved:'Retrieved', daily:'Daily snapshot',

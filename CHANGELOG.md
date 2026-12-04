@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Default the local global dashboard to Finance per session, add Chinese alongside
+  English panel titles, link the personal header credit to the fork owner's GitHub,
+  and filter Market news by crypto, stocks, FX/bonds, commodities, macro or other.
+- Add right-side whale-flow, public-figure statement and Polymarket monitoring
+  panels with explicit coverage, independent watchlists and session-only provider
+  credentials. Add stationary-ship map icons/counts based on continuous AIS
+  observations rather than speed alone. Respect public provider cooldowns and
+  retain clearly marked stale readings when refresh fails.
+
 - Keep optional dashboard source ZIP timestamps valid and deterministic across
   timezones, including locations west of UTC at the ZIP epoch boundary.
 

@@ -11,24 +11,33 @@ import { createTransportService, REGIONS } from './transport.mjs';
 import { createTranslator } from './translation.mjs';
 import { createAisMonitor } from './ais.mjs';
 import { createRequire } from 'node:module';
+import { createDwellTracker } from './ships.mjs';
+import { createWhaleService } from './whales.mjs';
+import { createSocialService } from './social.mjs';
+import { createPredictionService } from './polymarket.mjs';
 
 // Capture Node's fetch before the upstream sidecar installs its own SSRF guard.
 // These calls use fixed provider URLs, never a browser-supplied destination.
 const outboundFetch = globalThis.fetch.bind(globalThis);
-async function providerJson(url) {
-  const response = await outboundFetch(url, { headers: { 'user-agent': 'Opentern-LocalDashboard/1.0', accept: 'application/json' }, signal: AbortSignal.timeout(20_000), redirect: 'error' });
-  if (!response.ok) throw Object.assign(new Error('Data provider unavailable'), { status: response.status === 429 ? 429 : 502 });
+async function providerJson(url,options={}) {
+  const response = await outboundFetch(url, { headers: { 'user-agent': 'Opentern-LocalDashboard/1.0', accept: 'application/json',...options.headers }, signal: AbortSignal.timeout(20_000), redirect: 'error' });
+  if (!response.ok) throw Object.assign(new Error('Data provider unavailable'), { status: [401,403,429].includes(response.status) ? response.status : 502, retryAfterMs:Math.min(3600_000,Math.max(60_000,(Number(response.headers.get('retry-after'))||60)*1000)) });
   const reader = response.body.getReader(); let size = 0; const parts = [];
-  try { for (;;) { const {value, done} = await reader.read(); if (done) break; size += value.byteLength; if (size > 2*1024*1024) throw new Error('Provider response too large'); parts.push(Buffer.from(value)); } }
+  try { for (;;) { const {value, done} = await reader.read(); if (done) break; size += value.byteLength; if (size > 10*1024*1024) throw new Error('Provider response too large'); parts.push(Buffer.from(value)); } }
   finally { await reader.cancel().catch(()=>{}); }
   return JSON.parse(Buffer.concat(parts).toString('utf8'));
 }
+async function rankingHtml(){
+  const response=await outboundFetch('https://companiesmarketcap.com/',{headers:{'user-agent':'Opentern-LocalDashboard/1.0',accept:'text/html'},signal:AbortSignal.timeout(15000),redirect:'error'});
+  if(!response.ok)throw new Error('Ranking unavailable');
+  const reader=response.body.getReader();let size=0;const chunks=[];try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>3*1024*1024)throw new Error('Ranking too large');chunks.push(Buffer.from(value));}}finally{await reader.cancel().catch(()=>{});}return Buffer.concat(chunks).toString('utf8');
+}
 
-async function requestJson(req) {
+async function requestJson(req,max=8192) {
   if (!req.headers['content-type']?.startsWith('application/json')) throw Object.assign(new Error('JSON required'), { status: 415 });
-  if (req.headers['transfer-encoding'] || Number(req.headers['content-length'] || 0) > 8192) throw Object.assign(new Error('Request too large'), { status: 413 });
+  if (req.headers['transfer-encoding'] || Number(req.headers['content-length'] || 0) > max) throw Object.assign(new Error('Request too large'), { status: 413 });
   let size = 0; const chunks = [];
-  for await (const chunk of req) { size += chunk.length; if (size > 8192) throw Object.assign(new Error('Request too large'), { status: 413 }); chunks.push(chunk); }
+  for await (const chunk of req) { size += chunk.length; if (size > max) throw Object.assign(new Error('Request too large'), { status: 413 }); chunks.push(chunk); }
   try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { throw Object.assign(new Error('Invalid JSON'), { status: 400 }); }
 }
 
@@ -52,7 +61,7 @@ function sameToken(left, right) {
   return typeof left === 'string' && /^[a-f0-9]{64}$/.test(left) && left.length === right.length && timingSafeEqual(Buffer.from(left), Buffer.from(right));
 }
 
-export async function startHost({root, state, port = 0, parentInput = process.stdin, apiFactory, fetchJson = providerJson, createAisSocket}) {
+export async function startHost({root, state, port = 0, parentInput = process.stdin, apiFactory, fetchJson = providerJson, createAisSocket, fetchRanking=rankingHtml}) {
   const token = randomBytes(32).toString('hex');
   const apiToken = randomBytes(32).toString('hex');
   const signingKey=join(state,'session-secret');
@@ -73,10 +82,12 @@ export async function startHost({root, state, port = 0, parentInput = process.st
     });
     request.on('timeout',()=>request.destroy(new Error('Timeout'))); request.on('error',no); request.end();
   });
-  const ais=createAisMonitor({createSocket:createAisSocket ?? (url=>{
+  const socketFactory=createAisSocket ?? (url=>{
     const WebSocket=createRequire(join(root,'package.json'))('ws');
     return new WebSocket(url,{perMessageDeflate:true,handshakeTimeout:10000,maxPayload:1024*1024});
-  })});
+  });
+  const dwell=createDwellTracker();
+  const ais=createAisMonitor({createSocket:socketFactory,onPosition:ship=>dwell.observe([ship])});
   const transport = createTransportService({fetchJson,
     snapshot:async()=>{
       if(ais.status()!=='not_configured')return ais.snapshot();
@@ -88,6 +99,23 @@ export async function startHost({root, state, port = 0, parentInput = process.st
     },
     aviation:()=>localJson('/api/aviation/v1/list-airport-delays')});
   const translate = createTranslator({fetchJson});
+  const registry=JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)),'voices.json'),'utf8'));
+  const panelTitles=readFileSync(join(dirname(fileURLToPath(import.meta.url)),'panel-titles.json'),'utf8');
+  const profileFile=join(state,'market-watchlist.json');let initialProfiles;
+  try{initialProfiles=JSON.parse(readFileSync(profileFile,'utf8'));}catch{}
+  const whales=createWhaleService({fetchJson,createSocket:socketFactory});
+  const social=createSocialService({fetchJson,ranking:fetchRanking,news:()=>localJson('/api/news/v1/list-feed-digest?variant=finance&lang=en'),registry,initialProfiles,onProfiles:profiles=>writeFileSync(profileFile,JSON.stringify(profiles),{mode:0o600})});
+  const predictionFile=join(state,'prediction-watch.json');let initialWatch=[];try{initialWatch=JSON.parse(readFileSync(predictionFile,'utf8'));if(!Array.isArray(initialWatch))initialWatch=[];}catch{}
+  const predictions=createPredictionService({fetchJson,initialWatch,onWatch:ids=>writeFileSync(predictionFile,JSON.stringify(ids),{mode:0o600})});
+  async function collectShips(){
+    const data=await transport();
+    dwell.observe(data.tankers?.regions?.flatMap(region=>region.vessels ?? []) ?? []);
+    return dwell.snapshot();
+  }
+  const poll=setInterval(()=>{
+    if(dwell.snapshot().enabled)collectShips().catch(()=>{});
+    whales.poll().catch(()=>{});social.poll().catch(()=>{});if(predictions.isActive())predictions().catch(()=>{});
+  },60_000);poll.unref();
   const dist = realpathSync(join(root,'dist'));
   let ownOrigin = '';
   const fail = (res, status, text) => { if (!res.headersSent) res.writeHead(status, {'content-type':'text/plain; charset=utf-8','cache-control':'no-store'}); res.end(text); };
@@ -112,6 +140,14 @@ export async function startHost({root, state, port = 0, parentInput = process.st
           if (url.pathname === '/opentern-api/transport' && req.method === 'GET') data = {...await transport(),aisStatus:ais.status()};
           else if (url.pathname === '/opentern-api/translate' && req.method === 'POST') data = await translate(await requestJson(req));
           else if (url.pathname === '/opentern-api/ais-key' && req.method === 'POST') { const {key}=await requestJson(req);if(key==='')ais.close();else ais.connect(key);transport.invalidate();data={status:ais.status()}; }
+          else if (url.pathname === '/opentern-api/ships' && req.method === 'GET') data=dwell.snapshot().enabled?await collectShips():dwell.snapshot();
+          else if (url.pathname === '/opentern-api/ships' && req.method === 'POST') {dwell.configure(await requestJson(req));data=dwell.snapshot();}
+          else if (url.pathname === '/opentern-api/whales' && req.method === 'GET') {await whales.poll();data=whales.snapshot();}
+          else if (url.pathname === '/opentern-api/whales' && req.method === 'POST') {whales.configure(await requestJson(req,65536));data=whales.snapshot();}
+          else if (url.pathname === '/opentern-api/social' && req.method === 'GET') {await Promise.allSettled([social.poll(),social.pollNews()]);data=social.snapshot();}
+          else if (url.pathname === '/opentern-api/social' && req.method === 'POST') {social.configure(await requestJson(req,65536));data=social.snapshot();}
+          else if (url.pathname === '/opentern-api/polymarket' && req.method === 'GET') data=await predictions();
+          else if (url.pathname === '/opentern-api/polymarket' && req.method === 'POST') data=predictions.configure(await requestJson(req));
           else return fail(res,405,'Method not allowed');
           res.writeHead(200,{'content-type':'application/json; charset=utf-8','cache-control':'no-store'});
           return res.end(JSON.stringify(data));
@@ -140,7 +176,8 @@ export async function startHost({root, state, port = 0, parentInput = process.st
         return;
       }
       if (!['GET','HEAD'].includes(req.method)) return fail(res,405,'Method not allowed');
-      const addons = {'/opentern-addon.mjs':'addon.mjs','/opentern-addon.css':'addon.css'};
+      if(url.pathname==='/opentern-panel-titles'){res.writeHead(200,{'content-type':'application/json; charset=utf-8','cache-control':'no-cache'});return res.end(req.method==='HEAD'?'':panelTitles);}
+      const addons = {'/opentern-addon.mjs':'addon.mjs','/opentern-addon.css':'addon.css','/opentern-markets.mjs':'market-panels.mjs','/opentern-ships.mjs':'map-ships.mjs','/opentern-ui.mjs':'ui.mjs','/opentern-news-filter.mjs':'market-news.mjs','/opentern-panel-titles.mjs':'panel-titles.mjs'};
       if (addons[url.pathname]) {
         const file=join(dirname(fileURLToPath(import.meta.url)),addons[url.pathname]);
         res.writeHead(200,{'content-type':MIME[extname(file)],'cache-control':'no-cache'});
@@ -163,7 +200,7 @@ export async function startHost({root, state, port = 0, parentInput = process.st
         // Public bootstrap fetches intentionally omit cookies. Authenticate
         // same-origin fetches explicitly, never adding the token to remote
         // data providers, article links or redirects.
-        const script=`(()=>{try{const saved=localStorage.getItem('wm-locale-explicit');if(saved){const u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(history.state,'',u);}}catch{}const original=window.fetch.bind(window),origin=location.origin,token=${JSON.stringify(token)};window.fetch=(input,init)=>{const url=new URL(input instanceof Request?input.url:String(input),location.href);if(url.origin!==origin)return original(input,init);const headers=new Headers(init?.headers ?? (input instanceof Request?input.headers:undefined));headers.set('x-opentern-world-monitor',token);return original(input,{...init,headers});};})();`;
+        const script=`(()=>{try{if(!sessionStorage.getItem('ot-finance-default-v1')){localStorage.setItem('worldmonitor-variant','finance');sessionStorage.setItem('ot-finance-default-v1','1');}const saved=localStorage.getItem('wm-locale-explicit');if(saved){const u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(history.state,'',u);}}catch{}navigator.serviceWorker?.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});const original=window.fetch.bind(window),origin=location.origin,token=${JSON.stringify(token)};window.fetch=(input,init)=>{const url=new URL(input instanceof Request?input.url:String(input),location.href);if(url.origin!==origin)return original(input,init);const headers=new Headers(init?.headers ?? (input instanceof Request?input.headers:undefined));headers.set('x-opentern-world-monitor',token);return original(input,{...init,headers});};})();`;
         const html=readFileSync(file,'utf8').replace('<head>','<head><script nonce="wm-static-bootstrap">'+script+'</script><link rel="stylesheet" href="/opentern-addon.css"><script type="module" nonce="wm-static-bootstrap" src="/opentern-addon.mjs"></script>');
         res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});
         return res.end(req.method==='HEAD'?'':html);
@@ -179,7 +216,7 @@ export async function startHost({root, state, port = 0, parentInput = process.st
   await new Promise((ok,no)=>{host.once('error',no);host.listen(port,'127.0.0.1',ok);});
   ownOrigin=`http://127.0.0.1:${host.address().port}`;
   let closed=false;
-  const close=async()=>{if(closed)return;closed=true;ais.close();host.closeAllConnections();await new Promise(ok=>host.close(ok));await api.close();};
+  const close=async()=>{if(closed)return;closed=true;clearInterval(poll);ais.close();whales.close();social.close();host.closeAllConnections();await new Promise(ok=>host.close(ok));await api.close();};
   if (parentInput) {
     const finish=()=>{close().finally(()=>process.exit(0));setTimeout(()=>process.exit(0),1500).unref();};
     parentInput.resume(); parentInput.once('end',finish); parentInput.once('data',finish);

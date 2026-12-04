@@ -1,0 +1,399 @@
+{
+  "asOf": "2026-12-03",
+  "rankingSource": "https://companiesmarketcap.com/",
+  "rankingBasis": "Public-company market capitalization snapshot; not a permanent ranking",
+  "companies": [
+    {
+      "rank": 1,
+      "company": "Apple",
+      "ceo": "John Ternus",
+      "handle": "Apple",
+      "kind": "organization",
+      "source": "https://www.apple.com/leadership/",
+      "ticker": "AAPL"
+    },
+    {
+      "rank": 2,
+      "company": "NVIDIA",
+      "ceo": "Jensen Huang",
+      "handle": "nvidia",
+      "kind": "organization",
+      "source": "https://investor.nvidia.com/governance/management-team/default.aspx",
+      "ticker": "NVDA"
+    },
+    {
+      "rank": 3,
+      "company": "Alphabet",
+      "ceo": "Sundar Pichai",
+      "handle": "sundarpichai",
+      "kind": "person",
+      "source": "https://blog.google/authors/sundar-pichai/",
+      "ticker": "GOOG"
+    },
+    {
+      "rank": 4,
+      "company": "Microsoft",
+      "ceo": "Satya Nadella",
+      "handle": "satyanadella",
+      "kind": "person",
+      "source": "https://news.microsoft.com/source/leadership/",
+      "ticker": "MSFT"
+    },
+    {
+      "rank": 5,
+      "company": "Amazon",
+      "ceo": "Andy Jassy",
+      "handle": "ajassy",
+      "kind": "person",
+      "source": "https://ir.aboutamazon.com/officers-and-directors/default.aspx",
+      "ticker": "AMZN"
+    },
+    {
+      "rank": 6,
+      "company": "TSMC",
+      "ceo": "C. C. Wei",
+      "handle": "TSMC",
+      "kind": "organization",
+      "source": "https://www.tsmc.com/english/aboutTSMC/executives",
+      "ticker": "TSM"
+    },
+    {
+      "rank": 7,
+      "company": "SpaceX",
+      "ceo": "Elon Musk",
+      "handle": "elonmusk",
+      "kind": "person",
+      "source": "https://www.spacex.com/",
+      "ticker": "SPCX"
+    },
+    {
+      "rank": 8,
+      "company": "Saudi Aramco",
+      "ceo": "Amin H. Nasser",
+      "handle": "Aramco",
+      "kind": "organization",
+      "source": "https://www.aramco.com/en/about-us/our-leadership/amin-h-nasser",
+      "ticker": "2222.SR"
+    },
+    {
+      "rank": 9,
+      "company": "Tesla",
+      "ceo": "Elon Musk",
+      "handle": "elonmusk",
+      "kind": "person",
+      "source": "https://ir.tesla.com/corporate/elon-musk",
+      "ticker": "TSLA"
+    },
+    {
+      "rank": 10,
+      "company": "Broadcom",
+      "ceo": "Hock Tan",
+      "handle": "Broadcom",
+      "kind": "organization",
+      "source": "https://www.broadcom.com/company/about-us/executives/hock-e-tan",
+      "ticker": "AVGO"
+    },
+    {
+      "rank": 11,
+      "company": "Anthropic",
+      "ceo": "Dario Amodei",
+      "handle": "AnthropicAI",
+      "kind": "organization",
+      "source": "https://www.anthropic.com/company",
+      "ticker": "ANT"
+    },
+    {
+      "rank": 12,
+      "company": "Meta",
+      "ceo": "Mark Zuckerberg",
+      "handle": "Meta",
+      "kind": "organization",
+      "source": "https://about.meta.com/media-gallery/executives/mark-zuckerberg/",
+      "ticker": "META"
+    },
+    {
+      "rank": 13,
+      "company": "Eli Lilly",
+      "ceo": "David Ricks",
+      "handle": "LillyPad",
+      "kind": "organization",
+      "source": "https://www.lilly.com/leadership",
+      "ticker": "LLY"
+    },
+    {
+      "rank": 14,
+      "company": "Berkshire Hathaway",
+      "ceo": "Greg Abel",
+      "handle": "",
+      "kind": "unconfirmed",
+      "source": "https://www.berkshirehathaway.com/meet01/2026proxystatement.pdf",
+      "ticker": "BRK-B"
+    },
+    {
+      "rank": 15,
+      "company": "Walmart",
+      "ceo": "John Furner",
+      "handle": "Walmart",
+      "kind": "organization",
+      "source": "https://corporate.walmart.com/about/leadership/john-furner/",
+      "ticker": "WMT"
+    },
+    {
+      "rank": 16,
+      "company": "Samsung Electronics",
+      "ceo": "Young Hyun Jun / TM Roh",
+      "handle": "Samsung",
+      "kind": "organization",
+      "source": "https://news.samsung.com/global/samsung-electronics-announces-new-leadership-5",
+      "ticker": "005930.KS"
+    },
+    {
+      "rank": 17,
+      "company": "Micron Technology",
+      "ceo": "Sanjay Mehrotra",
+      "handle": "MicronTech",
+      "kind": "organization",
+      "source": "https://investors.micron.com/board-member/sanjay-mehrotra",
+      "ticker": "MU"
+    },
+    {
+      "rank": 18,
+      "company": "JPMorgan Chase",
+      "ceo": "Jamie Dimon",
+      "handle": "jpmorgan",
+      "kind": "organization",
+      "source": "https://www.jpmorganchase.com/about/leadership/jamie-dimon",
+      "ticker": "JPM"
+    },
+    {
+      "rank": 19,
+      "company": "AMD",
+      "ceo": "Lisa Su",
+      "handle": "LisaSu",
+      "kind": "person",
+      "source": "https://www.amd.com/en/corporate/leadership/lisa-su.html",
+      "ticker": "AMD"
+    },
+    {
+      "rank": 20,
+      "company": "Visa",
+      "ceo": "Ryan McInerney",
+      "handle": "Visa",
+      "kind": "organization",
+      "source": "https://usa.visa.com/about-visa/leadership.html",
+      "ticker": "V"
+    }
+  ],
+  "profiles": [
+    {
+      "group": "tech",
+      "name": "Tim Cook",
+      "handle": "tim_cook",
+      "kind": "person",
+      "source": "https://www.apple.com/leadership/"
+    },
+    {
+      "group": "tech",
+      "name": "Sam Altman",
+      "handle": "sama",
+      "kind": "person",
+      "source": "https://x.com/sama"
+    },
+    {
+      "group": "tech",
+      "name": "Vitalik Buterin",
+      "handle": "VitalikButerin",
+      "kind": "person",
+      "source": "https://vitalik.ca/"
+    },
+    {
+      "group": "finance",
+      "name": "Ray Dalio",
+      "handle": "RayDalio",
+      "kind": "person",
+      "source": "https://www.principles.com/"
+    },
+    {
+      "group": "finance",
+      "name": "Bill Ackman",
+      "handle": "BillAckman",
+      "kind": "person",
+      "source": "https://x.com/BillAckman"
+    },
+    {
+      "group": "finance",
+      "name": "Mohamed El-Erian",
+      "handle": "elerianm",
+      "kind": "person",
+      "source": "https://x.com/elerianm"
+    },
+    {
+      "group": "finance",
+      "name": "Changpeng Zhao",
+      "handle": "cz_binance",
+      "kind": "person",
+      "source": "https://x.com/cz_binance"
+    },
+    {
+      "group": "leaders",
+      "name": "US Presidency",
+      "handle": "WhiteHouse",
+      "kind": "organization",
+      "source": "https://www.whitehouse.gov/"
+    },
+    {
+      "group": "leaders",
+      "name": "Donald Trump",
+      "handle": "realDonaldTrump",
+      "kind": "person",
+      "source": "https://x.com/realDonaldTrump"
+    },
+    {
+      "group": "leaders",
+      "name": "French Presidency",
+      "handle": "Elysee",
+      "kind": "organization",
+      "source": "https://www.elysee.fr/"
+    },
+    {
+      "group": "leaders",
+      "name": "Emmanuel Macron",
+      "handle": "EmmanuelMacron",
+      "kind": "person",
+      "source": "https://www.elysee.fr/"
+    },
+    {
+      "group": "leaders",
+      "name": "UK Government",
+      "handle": "10DowningStreet",
+      "kind": "organization",
+      "source": "https://www.gov.uk/government/organisations/prime-ministers-office-10-downing-street"
+    },
+    {
+      "group": "leaders",
+      "name": "UK Royal Family",
+      "handle": "RoyalFamily",
+      "kind": "organization",
+      "source": "https://www.royal.uk/"
+    },
+    {
+      "group": "leaders",
+      "name": "Indian Prime Minister",
+      "handle": "PMOIndia",
+      "kind": "organization",
+      "source": "https://www.pmindia.gov.in/"
+    },
+    {
+      "group": "leaders",
+      "name": "Indian Presidency",
+      "handle": "rashtrapatibhvn",
+      "kind": "organization",
+      "source": "https://presidentofindia.gov.in/"
+    },
+    {
+      "group": "leaders",
+      "name": "Canadian Prime Minister",
+      "handle": "CanadianPM",
+      "kind": "organization",
+      "source": "https://www.pm.gc.ca/"
+    },
+    {
+      "group": "leaders",
+      "name": "Japan Prime Minister Office",
+      "handle": "JPN_PMO",
+      "kind": "organization",
+      "source": "https://japan.kantei.go.jp/"
+    },
+    {
+      "group": "leaders",
+      "name": "Russian Presidency",
+      "handle": "KremlinRussia_E",
+      "kind": "organization",
+      "source": "http://en.kremlin.ru/"
+    },
+    {
+      "group": "leaders",
+      "name": "Chinese Foreign Ministry",
+      "handle": "MFA_China",
+      "kind": "organization",
+      "source": "https://www.fmprc.gov.cn/eng/"
+    },
+    {
+      "group": "leaders",
+      "name": "South African Presidency",
+      "handle": "PresidencyZA",
+      "kind": "organization",
+      "source": "https://www.thepresidency.gov.za/"
+    },
+    {
+      "group": "leaders",
+      "name": "German Federal Government",
+      "handle": "Bundeskanzler",
+      "kind": "organization",
+      "source": "https://www.bundesregierung.de/"
+    },
+    {
+      "group": "leaders",
+      "name": "Brazilian Presidency",
+      "handle": "Planalto",
+      "kind": "organization",
+      "source": "https://www.gov.br/planalto/"
+    },
+    {
+      "group": "leaders",
+      "name": "Australian Prime Minister",
+      "handle": "AlboMP",
+      "kind": "person",
+      "source": "https://www.pm.gov.au/"
+    },
+    {
+      "group": "leaders",
+      "name": "UAE Presidency",
+      "handle": "MohamedBinZayed",
+      "kind": "person",
+      "source": "https://www.mohamedbinzayed.ae/"
+    },
+    {
+      "group": "leaders",
+      "name": "Turkish Presidency",
+      "handle": "trpresidency",
+      "kind": "organization",
+      "source": "https://www.tccb.gov.tr/en/"
+    },
+    {
+      "group": "leaders",
+      "name": "South Korean Presidency",
+      "handle": "President_KR",
+      "kind": "organization",
+      "source": "https://www.president.go.kr/"
+    },
+    {
+      "group": "fed",
+      "name": "Federal Reserve",
+      "handle": "federalreserve",
+      "kind": "organization",
+      "source": "https://www.federalreserve.gov/"
+    },
+    {
+      "group": "fed",
+      "name": "Federal Reserve New York",
+      "handle": "NewYorkFed",
+      "kind": "organization",
+      "source": "https://www.newyorkfed.org/"
+    },
+    {
+      "group": "fed",
+      "name": "Federal Reserve St Louis",
+      "handle": "stlouisfed",
+      "kind": "organization",
+      "source": "https://www.stlouisfed.org/"
+    },
+    {
+      "group": "fed",
+      "name": "Federal Reserve Atlanta",
+      "handle": "AtlantaFed",
+      "kind": "organization",
+      "source": "https://www.atlantafed.org/"
+    }
+  ]
+}

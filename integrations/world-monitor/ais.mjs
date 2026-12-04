@@ -4,7 +4,7 @@ export function observationTime(value) {
   if(typeof value!=='string')return NaN;
   return Date.parse(value.trim().replace(' ','T').replace(/(\.\d{3})\d+/, '$1').replace(/ \+0000 UTC$/, 'Z').replace(/ UTC$/, 'Z'));
 }
-export function createAisMonitor({ createSocket, now=Date.now }) {
+export function createAisMonitor({ createSocket, now=Date.now, onPosition=()=>{} }) {
   let socket, generation=0, connected=false, lastPosition=0, status='not_configured';
   const ships=new Map();
   function close() { generation++;const old=socket;socket=null;connected=false;old?.terminate();ships.clear();lastPosition=0;status='not_configured'; }
@@ -37,9 +37,10 @@ export function createAisMonitor({ createSocket, now=Date.now }) {
           // messages even if a provider delivers them on a live connection.
           const timestamp=observationTime(metadata.time_utc);
           if(!Number.isFinite(timestamp)||Math.abs(now()-timestamp)>15*60_000)return;
-          Object.assign(ship,{lat,lon,speed:body.Sog,timestamp,name:metadata.ShipName || ship.name});
+          Object.assign(ship,{lat,lon,speed:body.Sog,timestamp,name:metadata.ShipName || ship.name,navStatus:body.NavigationalStatus});
           if(Number.isFinite(body.Type))ship.shipType=body.Type;
           lastPosition=Math.max(lastPosition,timestamp);
+          onPosition({...ship});
         }
         ships.set(id,ship);
         if(ships.size>10_000)ships.delete(ships.keys().next().value);

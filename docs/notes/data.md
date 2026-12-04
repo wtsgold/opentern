@@ -3,6 +3,13 @@
 Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current: update it in the same commit as the code.
 
 ## How data flows
+The optional local World Monitor host owns the stationary AIS tracker, whale
+samples, public-figure watchlist and prediction-market reader independently of
+the chart/scanner workers. Fixed provider routes, bounded caches and explicit
+coverage/status keep missing samples from becoming zero activity. Paid X/Whale
+Alert access is opt-in with session-only keys. See the integration README for
+sampling windows, ownership rules and public-source limitations.
+
 `rate_limit.rs` shares request cadence and cooldowns across public data workers
 and mirrors (including Binance and Yahoo). HTTP 429/418 honors Retry-After seconds
 or HTTP dates, otherwise backs off exponentially, with three attempts per call.

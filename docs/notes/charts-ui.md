@@ -3,6 +3,11 @@
 Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current: update it in the same commit as the code.
 
 ## Phase 4 (done): drawings, layouts, watchlists
+- **Dashboard information panels:** Finance is the first view each session.
+  Market news leads its initial layout and offers market filters without losing
+  the original feed. The three local monitoring panels use normal upstream Panel
+  lifecycle and live in the right information grid. Stationary ships is a left
+  layer with map-projected icons/counts, not another right-side drawer toggle.
 - **Local dashboard follow-up:** Chart home leads the right rail; global mode
   reclaims the native top toolbar. Mirror rail hints above the child webview so
   its scrollbar cannot cover them. Hide and retain the page/owned host on chart

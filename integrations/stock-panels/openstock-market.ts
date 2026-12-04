@@ -11,8 +11,8 @@ async function crypto(){return shared('binance',async()=>{
  const base='https://data-api.binance.vision/api/v3/';
  const [info,ticks]=await Promise.all([json(base+'exchangeInfo'),json(base+'ticker/24hr')]);
  if(!Array.isArray(info.symbols)||!Array.isArray(ticks))throw Error('行情数据格式不完整');
- const names=new Map<string,string>((info.symbols||[]).filter((s:any)=>s.status==='TRADING'&&s.quoteAsset==='USDT'&&s.isSpotTradingAllowed!==false).map((s:any)=>[s.symbol,s.baseAsset]));
- return ticks.filter((t:any)=>names.has(t.symbol)&&finite(t.lastPrice)!>0&&finite(t.quoteVolume)!>0&&finite(t.priceChangePercent)!==null).map((t:any)=>({symbol:'BINANCE:'+t.symbol,name:names.get(t.symbol),price:Number(t.lastPrice),change:Number(t.priceChangePercent),weight:Number(t.quoteVolume),time:Number(t.closeTime),source:'Binance'})).sort((a:Quote,b:Quote)=>b.weight-a.weight);
+ const names=new Map<string,string>((info.symbols||[]).filter((s:any)=>typeof s.symbol==='string'&&typeof s.baseAsset==='string'&&s.status==='TRADING'&&s.quoteAsset==='USDT'&&s.isSpotTradingAllowed!==false).map((s:any)=>[s.symbol,s.baseAsset]));
+ return ticks.filter((t:any)=>names.has(t.symbol)&&finite(t.lastPrice)!>0&&finite(t.quoteVolume)!>0&&finite(t.priceChangePercent)!==null&&finite(t.closeTime)!>0).map((t:any)=>({symbol:'BINANCE:'+t.symbol,name:String(names.get(t.symbol)??t.symbol),price:Number(t.lastPrice),change:Number(t.priceChangePercent),weight:Number(t.quoteVolume),time:Number(t.closeTime),source:'Binance'})).sort((a:Quote,b:Quote)=>b.weight-a.weight);
  });}
 const suffix:Record<string,string>={BSE:'.BO',NSE:'.NS',XETR:'.DE',FWB:'.F',TSX:'.TO',ASX:'.AX',TADAWUL:'.SR',GPW:'.WA'};
 const special:Record<string,string>={'BSE:SENSEX':'^BSESN','XETR:DAX':'^GDAXI','TSX:TSX':'^GSPTSE','ASX:XJO':'^AXJO','TADAWUL:TASI':'^TASI.SR','GPW:WIG20':'WIG20.WA','GPW:WIG':'WIG.WA'};

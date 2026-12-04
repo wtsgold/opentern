@@ -20,7 +20,10 @@ def main():
     server = uvicorn.Server(uvicorn.Config(app, host='127.0.0.1', port=int(port), log_level='warning', timeout_graceful_shutdown=8))
 
     def parent_closed():
-        sys.stdin.buffer.read()
+        # A buffered read holds stdin's Python IO lock while waiting. Use the
+        # raw parent pipe so later native imports can still inspect stdin.
+        while os.read(sys.stdin.fileno(), 4096):
+            pass
         server.should_exit = True
 
     threading.Thread(target=parent_closed, daemon=True).start()

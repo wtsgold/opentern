@@ -45,7 +45,7 @@ export function adapt(root,application){
   edit('database/mongoose.ts',s=>s.replace("dns.setServers(['8.8.8.8']);",'// Use the operating system resolver; the bundled database is local.').replace('MongoDB: Custom DNS settings applied','MongoDB: Local resolver settings applied'));
   edit('lib/constants.ts',s=>s.replace('https://github.com/Open-Dev-Society/OpenStock','https://github.com/wtsgold/wantotrading'));
   edit('app/(root)/stocks/[symbol]/page.tsx',s=>s.replace(/\{isChartEmbeddable\(tvSymbol\) \? \([\s\S]*?\n                    \)\}/,'').replace('Oscillators and moving averages, 1h','Daily indicators'));
-  edit('next.config.ts',s=>s.replace("async redirects() {","async rewrites(){return [{source:'/wanto',destination:'/dashboard'}];},\n    async redirects() {"));
+  edit('next.config.ts',s=>s.replace('ignoreBuildErrors: true','ignoreBuildErrors: false').replace("async redirects() {","async rewrites(){return [{source:'/wanto',destination:'/dashboard'}];},\n    async redirects() {"));
  }
  return [...new Set(files)];
 }

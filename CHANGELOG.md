@@ -2,6 +2,8 @@
 
 ## wantotrading branding
 
+- Keep every right-rail entry accessible at the minimum window height, validate market metadata types, and brand the dashboard loading screen.
+
 - Added independent stock-research and market workspaces on the right rail, with retained sessions.
 - Replaced embedded market widgets with own provider data, weighted heatmaps and daily technicals; excluded the extra K-line board.
 

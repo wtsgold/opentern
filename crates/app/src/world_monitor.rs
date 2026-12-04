@@ -600,6 +600,26 @@ pub fn verify_native(folder: &Path, report: &Path) -> Result<(), String> {
 mod tests {
     use super::*;
     #[test]
+    fn last_stock_workspace_stays_clickable_in_a_short_window() {
+        let mut d = crate::drive::Driver::new("short-stock-rail");
+        d.screen = egui::vec2(900.0, 600.0);
+        let (_, rect, clip) = d
+            .labelled_rects()
+            .into_iter()
+            .find(|(text, rect, _)| {
+                text == crate::icons::ph::GRID_FOUR && rect.center().x > d.screen.x - crate::shell::RAIL_W
+            })
+            .expect("market heatmap icon must be painted");
+        assert!(
+            clip.contains(rect.center()),
+            "navigation icon must stay inside the visible rail"
+        );
+        assert!(rect.max.y < d.screen.y - 65.0, "footer controls need their own space");
+        d.click(rect.center());
+        assert_eq!(d.app.layout.widget, Some(Widget::OpenStock));
+        assert_eq!(d.app.panics, 0);
+    }
+    #[test]
     fn independent_dashboard_panels_keep_their_own_state_and_chart_workspace() {
         let mut d = crate::drive::Driver::new("independent-dashboard-layout");
         let symbol = d.app.chart.symbol.id.clone();

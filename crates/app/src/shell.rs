@@ -987,6 +987,10 @@ impl App {
     fn rail(&mut self, ui: &mut Ui, t: &Theme) {
         ui.vertical_centered(|ui| {
             ui.spacing_mut().item_spacing.y = 4.0;
+            // All workspace entries stay reachable at the minimum window height.
+            let count = (Widget::ALL.len() + 3) as f32;
+            let update_space = if self.updater.prompt() { 38.0 } else { 0.0 };
+            let side = ((ui.available_height() - update_space - (count - 1.0) * 4.0) / count).clamp(24.0, 34.0);
             let home = w::tool_button(
                 ui,
                 t,
@@ -997,7 +1001,7 @@ impl App {
                     Some(Widget::WorldMonitor | Widget::Osiris | Widget::TickStock | Widget::OpenStock)
                 ) && !self.layout.overview
                     && self.settings.is_none(),
-                34.0,
+                side,
             );
             self.world_monitor.rail_hint(&home, tr("Chart home"));
             self.osiris.rail_hint(&home, tr("Chart home"));
@@ -1009,9 +1013,9 @@ impl App {
             for wd in Widget::ALL {
                 let active = self.layout.widget == Some(wd);
                 let resp = if wd == Widget::Claude {
-                    crate::claude::mark::rail_button(ui, t, tr(wd.title()), active, 34.0)
+                    crate::claude::mark::rail_button(ui, t, tr(wd.title()), active, side)
                 } else {
-                    w::tool_button(ui, t, wd.icon(), tr(wd.title()), active, 34.0)
+                    w::tool_button(ui, t, wd.icon(), tr(wd.title()), active, side)
                 };
                 self.world_monitor.rail_hint(&resp, tr(wd.title()));
                 self.osiris.rail_hint(&resp, tr(wd.title()));
@@ -1050,7 +1054,7 @@ impl App {
                 } else {
                     tr("Switch to dark theme")
                 };
-                let theme = w::tool_button(ui, t, if dark { ph::SUN } else { ph::MOON }, tip, false, 34.0);
+                let theme = w::tool_button(ui, t, if dark { ph::SUN } else { ph::MOON }, tip, false, side);
                 self.world_monitor.rail_hint(&theme, tip);
                 self.osiris.rail_hint(&theme, tip);
                 self.tick_stock.rail_hint(&theme, tip);
@@ -1062,7 +1066,7 @@ impl App {
                     .settings
                     .as_ref()
                     .is_some_and(|s| s.cat == crate::settings::Cat::Shortcuts);
-                let shortcuts = w::tool_button(ui, t, ph::KEYBOARD, tr("Keyboard shortcuts"), on, 34.0);
+                let shortcuts = w::tool_button(ui, t, ph::KEYBOARD, tr("Keyboard shortcuts"), on, side);
                 self.world_monitor.rail_hint(&shortcuts, tr("Keyboard shortcuts"));
                 self.osiris.rail_hint(&shortcuts, tr("Keyboard shortcuts"));
                 self.tick_stock.rail_hint(&shortcuts, tr("Keyboard shortcuts"));

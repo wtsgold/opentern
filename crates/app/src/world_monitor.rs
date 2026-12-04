@@ -13,8 +13,6 @@ use std::{
     time::{Duration, Instant},
 };
 
-const UPSTREAM: &str = "https://github.com/koala73/worldmonitor";
-
 #[derive(Deserialize)]
 struct Installation {
     schema: u32,
@@ -160,7 +158,9 @@ pub struct Monitor {
     runtime: Option<Runtime>,
     ready: Option<Ready>,
     error: Option<String>,
-    reload: bool,
+    rail_hint: Option<(String, f32)>,
+    #[cfg(any(target_os = "windows", target_os = "macos"))]
+    painted_hint: Option<(String, f32)>,
     #[cfg(any(target_os = "windows", target_os = "macos"))]
     language: String,
     #[cfg(any(target_os = "windows", target_os = "macos"))]
@@ -173,12 +173,25 @@ pub struct Monitor {
 impl Monitor {
     pub fn begin_frame(&mut self) {
         self.rect = None;
+        self.rail_hint = None;
+    }
+    pub(crate) fn rail_hint(&mut self, response: &egui::Response, text: &str) {
+        if response.hovered() {
+            self.rail_hint = Some((text.to_owned(), response.rect.center().y));
+        }
+    }
+    fn hide(&mut self) {
+        #[cfg(any(target_os = "windows", target_os = "macos"))]
+        if let Some(view) = &self.view {
+            let _ = view.set_visible(false);
+        }
     }
     fn release(&mut self) {
         #[cfg(any(target_os = "windows", target_os = "macos"))]
         {
             self.view = None;
             self.context = None;
+            self.painted_hint = None;
         }
         self.shown = false;
         self.ready = None;
@@ -197,36 +210,11 @@ impl App {
             .clone()
             .unwrap_or_else(|| self.store.dir().join("integrations/world-monitor"))
     }
-    pub(crate) fn world_monitor_header(&mut self, ui: &mut egui::Ui, t: &Theme) {
+    pub(crate) fn world_monitor_page(&mut self, ui: &mut egui::Ui, t: &Theme) {
         if !self.world_monitor.loaded {
             self.world_monitor.folder = self.store.value("world_monitor_folder").map(PathBuf::from);
             self.world_monitor.loaded = true;
         }
-        ui.horizontal_centered(|ui| {
-            if w::secondary(ui, tr("Charts")).clicked() {
-                self.layout.widget = Some(Widget::Watchlist);
-            }
-            ui.label(egui::RichText::new("World Monitor").strong());
-            ui.label(egui::RichText::new(tr("Local")).color(t.text2));
-            if w::secondary(ui, tr("Reload")).clicked() {
-                self.world_monitor.reload = true;
-                if self.world_monitor.error.is_some() {
-                    self.world_monitor.reset();
-                }
-            }
-            if w::secondary(ui, tr("Source code")).clicked() {
-                let source = self
-                    .world_monitor
-                    .ready
-                    .as_ref()
-                    .map(|r| format!("{}/opentern-source?_opentern_token={}", r.url, r.token))
-                    .unwrap_or_else(|| UPSTREAM.into());
-                ui.ctx().open_url(egui::OpenUrl::new_tab(source));
-            }
-        });
-    }
-
-    pub(crate) fn world_monitor_page(&mut self, ui: &mut egui::Ui, t: &Theme) {
         self.world_monitor.rect = Some(ui.available_rect_before_wrap());
         ui.vertical_centered(|ui| {
             ui.add_space(30.0);
@@ -252,7 +240,9 @@ impl App {
     pub(crate) fn sync_world_monitor(&mut self, frame: &eframe::Frame) {
         let selected = self.layout.widget == Some(Widget::WorldMonitor);
         if !selected {
-            self.world_monitor.release();
+            // Keep this session's page, map, scroll and data caches alive.
+            // Monitor and its owned host are dropped when Opentern exits.
+            self.world_monitor.hide();
             return;
         }
         let dir = self.world_monitor_folder();
@@ -313,11 +303,6 @@ impl App {
                 )
                 .into(),
             };
-            if m.reload {
-                m.view = None;
-                m.shown = false;
-                m.reload = false;
-            }
             if m.view.is_none() {
                 if m.context.is_none() {
                     m.context = Some(wry::WebContext::new(Some(dir.join("webview"))));
@@ -366,10 +351,19 @@ impl App {
             if let Some(view) = &m.view {
                 let _ = view.set_bounds(bounds);
                 let _ = view.set_visible(true);
-                if m.reload || m.language != lang {
+                // A child webview paints above egui, including egui tooltips.
+                // Mirror rail hints in its DOM, clear of the page scrollbar.
+                if m.painted_hint != m.rail_hint {
+                    let hint = m
+                        .rail_hint
+                        .as_ref()
+                        .map(|(text, y)| (text, (y - rect.min.y) / rect.height()));
+                    let _ = view.evaluate_script(&rail_hint_script(hint.map(|(text, y)| (text.as_str(), y))));
+                    m.painted_hint = m.rail_hint.clone();
+                }
+                if m.language != lang {
                     let url = serde_json::to_string(&format!("{}/dashboard?lang={lang}", ready.url)).unwrap();
                     let _ = view.evaluate_script(&format!("location.replace({url});"));
-                    m.reload = false;
                     m.language = lang.into();
                 }
             }
@@ -381,6 +375,14 @@ impl App {
             m.release();
         }
     }
+}
+
+#[cfg(any(target_os = "windows", target_os = "macos"))]
+fn rail_hint_script(hint: Option<(&str, f32)>) -> String {
+    let hint = serde_json::to_string(&hint).unwrap();
+    format!(
+        "(()=>{{const hint={hint};let n=document.getElementById('ot-native-rail-hint');if(!hint){{n?.remove();return;}}if(!document.body)return;if(!n){{n=document.createElement('div');n.id='ot-native-rail-hint';n.setAttribute('role','tooltip');n.style.cssText='position:fixed;right:20px;z-index:2147483647;pointer-events:none;padding:7px 10px;border:1px solid #657180;border-radius:6px;background:#202731;color:#f0f4f8;font:13px sans-serif;max-width:240px;';document.body.append(n);}}n.textContent=hint[0];n.style.top=Math.max(5,Math.min(innerHeight-42,hint[1]*innerHeight-15))+'px';}})();"
+    )
 }
 
 /// Exercise the real Windows child-webview path in an owned hidden window.
@@ -416,8 +418,8 @@ pub fn verify_native(folder: &Path, report: &Path) -> Result<(), String> {
     let mut context = wry::WebContext::new(Some(folder.join("verify-webview")));
     let view = wry::WebViewBuilder::new_with_web_context(&mut context)
         .with_bounds(wry::Rect {
-            position: wry::dpi::LogicalPosition::new(0.0, 44.0).into(),
-            size: wry::dpi::LogicalSize::new(1354.0, 850.0).into(),
+            position: wry::dpi::LogicalPosition::new(0.0, 0.0).into(),
+            size: wry::dpi::LogicalSize::new(1354.0, 900.0).into(),
         })
         .with_initialization_script(
             "localStorage.setItem('worldmonitor-theme','dark');localStorage.setItem('worldmonitor-variant','full');",
@@ -429,12 +431,13 @@ pub fn verify_native(folder: &Path, report: &Path) -> Result<(), String> {
     let mut last = Instant::now() - Duration::from_secs(2);
     let (tx, rx) = crossbeam_channel::bounded(4);
     let mut pump = Pump;
+    let mut cycled = false;
     while began.elapsed() < Duration::from_secs(60) {
         events.pump_app_events(Some(Duration::from_millis(20)), &mut pump);
         if last.elapsed() > Duration::from_millis(500) {
             last = Instant::now();
             let tx = tx.clone();
-            view.evaluate_script_with_callback("({title:document.title,language:document.documentElement.lang,panels:document.querySelectorAll('#panelsGrid .panel[data-panel]').length,width:innerWidth,height:innerHeight,sourceLink:!!document.querySelector('#panelsGrid')})",move|s|{let _=tx.try_send(s);}).map_err(|e|e.to_string())?;
+            view.evaluate_script_with_callback("({title:document.title,language:document.documentElement.lang,panels:document.querySelectorAll('#panelsGrid .panel[data-panel]').length,width:innerWidth,height:innerHeight,sourceLink:!!document.querySelector('#ot-source-notice a[download]'),languagePicker:!!document.querySelector('#ot-language'),sessionProbe:window.__openternSessionProbe===true,railHint:document.getElementById('ot-native-rail-hint')?.textContent})",move|s|{let _=tx.try_send(s);}).map_err(|e|e.to_string())?;
         }
         while let Ok(text) = rx.try_recv() {
             let parsed = serde_json::from_str::<serde_json::Value>(&text).ok();
@@ -448,18 +451,32 @@ pub fn verify_native(folder: &Path, report: &Path) -> Result<(), String> {
             if let Some(value) = value.filter(|v| {
                 v["panels"].as_u64().unwrap_or(0) > 0 && v["title"].as_str().unwrap_or("").contains("World Monitor")
             }) {
+                if cycled {
+                    if value["sessionProbe"] != true
+                        || value["railHint"] != "Chart home"
+                        || value["languagePicker"] != true
+                        || value["sourceLink"] != true
+                    {
+                        continue;
+                    }
+                    let data = serde_json::json!({"native_child_webview":true,"hidden_test_window":true,"resize_and_visibility":true,"cached_page_preserved":true,"rail_hint_above_webview":true,"dom":value});
+                    std::fs::write(report, serde_json::to_vec_pretty(&data).unwrap()).map_err(|e| e.to_string())?;
+                    drop(view);
+                    drop(runtime);
+                    return Ok(());
+                }
+                view.evaluate_script("window.__openternSessionProbe=true;")
+                    .map_err(|e| e.to_string())?;
                 view.set_visible(false).map_err(|e| e.to_string())?;
                 view.set_bounds(wry::Rect {
-                    position: wry::dpi::LogicalPosition::new(0.0, 44.0).into(),
+                    position: wry::dpi::LogicalPosition::new(0.0, 0.0).into(),
                     size: wry::dpi::LogicalSize::new(1200.0, 700.0).into(),
                 })
                 .map_err(|e| e.to_string())?;
                 view.set_visible(true).map_err(|e| e.to_string())?;
-                let data = serde_json::json!({"native_child_webview":true,"hidden_test_window":true,"resize_and_visibility":true,"dom":value});
-                std::fs::write(report, serde_json::to_vec_pretty(&data).unwrap()).map_err(|e| e.to_string())?;
-                drop(view);
-                drop(runtime);
-                return Ok(());
+                view.evaluate_script(&rail_hint_script(Some(("Chart home", 0.5))))
+                    .map_err(|e| e.to_string())?;
+                cycled = true;
             }
         }
     }
@@ -491,9 +508,10 @@ mod tests {
         let alerts = d.app.alerts.list.len();
         d.app.layout.widget = Some(Widget::WorldMonitor);
         let texts = d.texts();
-        assert!(texts.iter().any(|t| t == "World Monitor"));
+        assert!(!texts.iter().any(|t| t == "World Monitor" || t == "Source code"));
         let rect = d.app.world_monitor.rect.unwrap();
         assert!(rect.width() > d.screen.x - 80.0, "{rect:?}");
+        assert!(rect.min.y < 2.0, "the dashboard must reclaim the top toolbar: {rect:?}");
         assert_eq!(d.app.chart.symbol.id, symbol);
         assert_eq!(d.app.chart.tf, tf);
         assert_eq!(d.app.alerts.list.len(), alerts);
@@ -501,9 +519,27 @@ mod tests {
             d.app.world_monitor.runtime.is_none(),
             "headless layout must not start a server"
         );
-        d.app.layout.widget = Some(Widget::Watchlist);
+        d.click(egui::pos2(d.screen.x - crate::shell::RAIL_W * 0.5, 23.0));
+        assert_eq!(d.app.layout.widget, Some(Widget::Watchlist));
         d.frame(vec![]);
         assert!(d.app.world_monitor.rect.is_none());
         assert_eq!(d.app.panics, 0);
+    }
+    #[test]
+    fn switching_away_preserves_the_dashboard_session() {
+        let mut monitor = Monitor {
+            ready: Some(Ready {
+                url: "http://127.0.0.1:12345".into(),
+                token: "a".repeat(64),
+            }),
+            shown: true,
+            ..Default::default()
+        };
+        monitor.hide();
+        assert!(monitor.ready.is_some());
+        assert!(monitor.shown);
+        monitor.reset();
+        assert!(monitor.ready.is_none());
+        assert!(!monitor.shown);
     }
 }

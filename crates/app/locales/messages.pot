@@ -904,13 +904,13 @@ msgstr ""
 msgid "Chart basic styles"
 msgstr ""
 
+msgid "Chart home"
+msgstr ""
+
 msgid "Chart settings"
 msgstr ""
 
 msgid "Chart type"
-msgstr ""
-
-msgid "Charts"
 msgstr ""
 
 msgid "Charts download their prices again when you open them. Older minute and hour bars may not come back: data sources only keep recent ones (Yahoo: about a week of 1-minute bars, 60 days of 15-minute). Muhurat and other special sessions recorded live won't come back either."
@@ -2649,9 +2649,6 @@ msgid "Loading {0} symbols…"
 msgstr ""
 
 msgid "Loading…"
-msgstr ""
-
-msgid "Local"
 msgstr ""
 
 msgid "Lock all drawings"

@@ -904,14 +904,14 @@ msgstr "Gráfico"
 msgid "Chart basic styles"
 msgstr "Estilos básicos do gráfico"
 
+msgid "Chart home"
+msgstr "Página inicial dos gráficos"
+
 msgid "Chart settings"
 msgstr "Configurações do gráfico"
 
 msgid "Chart type"
 msgstr "Tipo de gráfico"
-
-msgid "Charts"
-msgstr "Gráficos"
 
 msgid "Charts download their prices again when you open them. Older minute and hour bars may not come back: data sources only keep recent ones (Yahoo: about a week of 1-minute bars, 60 days of 15-minute). Muhurat and other special sessions recorded live won't come back either."
 msgstr "Os gráficos baixam os preços de novo ao abrir. Barras antigas de minutos e horas podem não voltar: as fontes só guardam as recentes (Yahoo: cerca de uma semana de barras de 1 minuto, 60 dias de 15 minutos). Sessões Muhurat e outras especiais gravadas ao vivo também não voltam."
@@ -2650,9 +2650,6 @@ msgstr "Carregando {0} símbolos…"
 
 msgid "Loading…"
 msgstr "Carregando…"
-
-msgid "Local"
-msgstr "Local"
 
 msgid "Lock all drawings"
 msgstr "Bloquear todos os desenhos"

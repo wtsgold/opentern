@@ -207,18 +207,14 @@ impl App {
     /// take the full width or height.
     pub(crate) fn shell(&mut self, ui: &mut Ui) {
         let t = self.t();
-        egui::Panel::top("top-bar")
-            .exact_size(TOP_H)
-            .resizable(false)
-            .show_separator_line(false)
-            .frame(egui::Frame::new().fill(t.sidebar).inner_margin(Margin::symmetric(8, 0)))
-            .show(ui, |ui| {
-                if self.layout.widget == Some(Widget::WorldMonitor) {
-                    self.world_monitor_header(ui, &t);
-                } else {
-                    self.top_bar(ui, &t);
-                }
-            });
+        if self.layout.widget != Some(Widget::WorldMonitor) {
+            egui::Panel::top("top-bar")
+                .exact_size(TOP_H)
+                .resizable(false)
+                .show_separator_line(false)
+                .frame(egui::Frame::new().fill(t.sidebar).inner_margin(Margin::symmetric(8, 0)))
+                .show(ui, |ui| self.top_bar(ui, &t));
+        }
 
         egui::Panel::right("rail")
             .exact_size(RAIL_W)
@@ -967,6 +963,18 @@ impl App {
     fn rail(&mut self, ui: &mut Ui, t: &Theme) {
         ui.vertical_centered(|ui| {
             ui.spacing_mut().item_spacing.y = 4.0;
+            let home = w::tool_button(
+                ui,
+                t,
+                ph::HOUSE,
+                tr("Chart home"),
+                self.layout.widget != Some(Widget::WorldMonitor) && !self.layout.overview && self.settings.is_none(),
+                34.0,
+            );
+            self.world_monitor.rail_hint(&home, tr("Chart home"));
+            if home.clicked() {
+                self.chart_home();
+            }
             for wd in Widget::ALL {
                 let active = self.layout.widget == Some(wd);
                 let resp = if wd == Widget::Claude {
@@ -974,6 +982,7 @@ impl App {
                 } else {
                     w::tool_button(ui, t, wd.icon(), tr(wd.title()), active, 34.0)
                 };
+                self.world_monitor.rail_hint(&resp, tr(wd.title()));
                 // An agent waiting for an answer, or done meanwhile.
                 if wd == Widget::Claude
                     && let Some(c) = self.claude.dot(t)
@@ -1007,14 +1016,18 @@ impl App {
                 } else {
                     tr("Switch to dark theme")
                 };
-                if w::tool_button(ui, t, if dark { ph::SUN } else { ph::MOON }, tip, false, 34.0).clicked() {
+                let theme = w::tool_button(ui, t, if dark { ph::SUN } else { ph::MOON }, tip, false, 34.0);
+                self.world_monitor.rail_hint(&theme, tip);
+                if theme.clicked() {
                     self.toggle_dark(ui.ctx());
                 }
                 let on = self
                     .settings
                     .as_ref()
                     .is_some_and(|s| s.cat == crate::settings::Cat::Shortcuts);
-                if w::tool_button(ui, t, ph::KEYBOARD, tr("Keyboard shortcuts"), on, 34.0).clicked() {
+                let shortcuts = w::tool_button(ui, t, ph::KEYBOARD, tr("Keyboard shortcuts"), on, 34.0);
+                self.world_monitor.rail_hint(&shortcuts, tr("Keyboard shortcuts"));
+                if shortcuts.clicked() {
                     self.open_settings(crate::settings::Cat::Shortcuts);
                 }
                 if self.updater.prompt() {
@@ -1022,6 +1035,13 @@ impl App {
                 }
             });
         });
+    }
+
+    pub(crate) fn chart_home(&mut self) {
+        self.layout.widget = Some(Widget::Watchlist);
+        self.layout.overview = false;
+        self.layout.panel_max = false;
+        self.settings = None;
     }
 
     /// The quiet update prompt: an icon with an accent dot. Click to update;

@@ -3,10 +3,16 @@
 Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current: update it in the same commit as the code.
 
 ## Phase 4 (done): drawings, layouts, watchlists
+- **Local dashboard follow-up:** Chart home leads the right rail; global mode
+  reclaims the native top toolbar. Mirror rail hints above the child webview so
+  its scrollbar cannot cover them. Hide and retain the page/owned host on chart
+  switches until Opentern exits. Language controls, per-item translation, transport
+  layer data/coverage and complete adapted-source packaging are documented in
+  `integrations/world-monitor/README.md`; hosted account/upsell UI is omitted.
 - **World Monitor** on the right rail uses a native child webview (Windows
-  WebView2/macOS WKWebView) over the full workspace below the header. Charts and
+  WebView2/macOS WKWebView) over the full workspace. Charts and
   alerts continue in their existing state. It starts its own local HTTP host on
-  demand and closes that process/view on leaving; native popups/settings hide the
+  demand and retains that process/view until app exit; native popups/settings hide the
   view temporarily. Bounds use physical pixels so OS DPI and egui zoom agree.
   The optional, independently AGPL-licensed application is installed outside the
   repository; see `integrations/world-monitor/README.md`. Its version is pinned,

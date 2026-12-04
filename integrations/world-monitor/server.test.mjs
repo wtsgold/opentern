@@ -16,14 +16,22 @@ test('local host authenticates the view, isolates API tokens and rejects admin a
     const server=createServer((req,res)=>{apiHeaders=req.headers;res.writeHead(200,{'content-type':'application/json'});res.end('{"items":[{"title":"Fixture"}]}');});
     return {start:async()=>{await new Promise(ok=>server.listen(0,'127.0.0.1',ok));return {port:server.address().port};},close:async()=>{server.closeAllConnections();await new Promise(ok=>server.close(ok));}};
   };
-  const host=await startHost({root,state:root,parentInput:null,apiFactory});
+  const host=await startHost({root,state:root,parentInput:null,apiFactory,fetchJson:async()=>({responseStatus:200,responseData:{translatedText:'测试'}})});
   try {
     assert.equal((await fetch(host.url+'/dashboard')).status,403);
+    assert.equal((await fetch(host.url+'/opentern-api/transport')).status,403);
+    assert.equal((await fetch(host.url+'/opentern-api/translate',{method:'POST',body:'{}'})).status,403);
+    assert.equal((await fetch(host.url+'/opentern-api/ais-key',{method:'POST',body:'{}'})).status,403);
     const claim=await fetch(host.url+'/dashboard?_opentern_token='+host.token,{redirect:'manual'});
     assert.equal(claim.status,303);assert.equal(claim.headers.get('location'),'/dashboard');
     const cookie=claim.headers.get('set-cookie').split(';')[0];
     assert.ok(claim.headers.get('set-cookie').includes('HttpOnly'));
     const auth={headers:{cookie}};
+    const translated=await fetch(host.url+'/opentern-api/translate',{method:'POST',headers:{cookie,'content-type':'application/json'},body:JSON.stringify({text:'Fixture title',target:'zh'})});assert.equal(translated.status,200);assert.equal((await translated.json()).text,'测试');
+    assert.equal((await fetch(host.url+'/opentern-api/translate',{method:'POST',headers:{cookie,'content-type':'application/json'},body:'x'.repeat(9000)})).status,413);
+    assert.equal((await fetch(host.url+'/opentern-api/translate',{method:'POST',headers:{cookie,'content-type':'application/json'},body:'[]'})).status,400);
+    assert.equal((await fetch(host.url+'/opentern-addon.mjs',auth)).status,200);
+    assert.equal((await fetch(host.url+'/opentern-api/ais-key',{method:'POST',headers:{cookie,'content-type':'application/json'},body:'{"key":"invalid"}'})).status,400);
     assert.match(await (await fetch(host.url+'/dashboard',auth)).text(),/世界动态/);
     assert.equal((await fetch(host.url+'/dashboard',{headers:{cookie,origin:'https://example.test'}})).status,403);
     assert.equal((await fetch(host.url+'/api/local-env-update',{...auth,method:'POST',body:'{}'})).status,403);

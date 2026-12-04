@@ -904,14 +904,14 @@ msgstr "图表"
 msgid "Chart basic styles"
 msgstr "图表基本样式"
 
+msgid "Chart home"
+msgstr "图表主页"
+
 msgid "Chart settings"
 msgstr "图表设置"
 
 msgid "Chart type"
 msgstr "图表类型"
-
-msgid "Charts"
-msgstr "图表"
 
 msgid "Charts download their prices again when you open them. Older minute and hour bars may not come back: data sources only keep recent ones (Yahoo: about a week of 1-minute bars, 60 days of 15-minute). Muhurat and other special sessions recorded live won't come back either."
 msgstr "图表打开时会重新下载价格。较早的分钟和小时 K 线可能无法恢复：数据源只保留近期数据（Yahoo：1 分钟线约一周，15 分钟线 60 天）。实时记录的 Muhurat 等特别时段也无法恢复。"
@@ -2650,9 +2650,6 @@ msgstr "正在加载 {0} 个品种…"
 
 msgid "Loading…"
 msgstr "加载中…"
-
-msgid "Local"
-msgstr "本地"
 
 msgid "Lock all drawings"
 msgstr "锁定所有绘图"

@@ -904,14 +904,14 @@ msgstr "チャート"
 msgid "Chart basic styles"
 msgstr "チャートの基本スタイル"
 
+msgid "Chart home"
+msgstr "チャートホーム"
+
 msgid "Chart settings"
 msgstr "チャート設定"
 
 msgid "Chart type"
 msgstr "チャートタイプ"
-
-msgid "Charts"
-msgstr "チャート"
 
 msgid "Charts download their prices again when you open them. Older minute and hour bars may not come back: data sources only keep recent ones (Yahoo: about a week of 1-minute bars, 60 days of 15-minute). Muhurat and other special sessions recorded live won't come back either."
 msgstr "チャートを開くと価格を再ダウンロードします。古い分足・時間足は戻らないことがあります。データ元は直近分しか保持しません(Yahoo: 1分足は約1週間、15分足は60日)。ライブで記録したムフーラト等の特別セッションも戻りません。"
@@ -2650,9 +2650,6 @@ msgstr "{0}銘柄を読み込み中…"
 
 msgid "Loading…"
 msgstr "読み込み中…"
-
-msgid "Local"
-msgstr "ローカル"
 
 msgid "Lock all drawings"
 msgstr "すべての描画をロック"

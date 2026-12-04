@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Add Chart home to the right rail, remove the extra global-dashboard toolbar,
+  paint navigation hints above the webview and retain its loaded page when
+  switching back to charts until Opentern exits.
+- Add a top-right dashboard language picker, per-item public-text translation
+  with original-text toggles, and left-side shipping/airport layers with attributed
+  observations, timestamps and explicit gaps. Support optional session-only AIS
+  keys for Iran-area tanker counts. Remove hosted account/upsell placeholders
+  from the local dashboard and include the complete adapted source archive.
+
 - Pace public market requests per service across chart/scanner workers and
   shared mirrors. Honor HTTP 429/418 Retry-After with bounded retries and a
   visible scan cooldown; stopping a scan cancels waits instead of hammering
@@ -9,7 +18,7 @@
 - Add a World Monitor globe button to the right rail. Host the independently
   licensed dashboard locally inside the workspace, preserving charts and alerts;
   support upstream world/finance/technology/commodity/energy views, Chinese UI,
-  source downloads, native resizing and release of resources when switching away.
+  source downloads, native resizing and preserved state when switching away.
   Provide a pinned optional-installation script and loopback-only authenticated host.
 - Add a Multi-timeframe scan panel below Agent on the right rail. Scan every
   active spot pair on selected exchanges with a user's Pine indicator and inputs;

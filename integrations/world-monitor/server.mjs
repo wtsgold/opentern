@@ -7,6 +7,30 @@ import { createReadStream, existsSync, readFileSync, writeFileSync, realpathSync
 import { dirname, extname, isAbsolute, join, relative, resolve } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { pipeline } from 'node:stream/promises';
+import { createTransportService, REGIONS } from './transport.mjs';
+import { createTranslator } from './translation.mjs';
+import { createAisMonitor } from './ais.mjs';
+import { createRequire } from 'node:module';
+
+// Capture Node's fetch before the upstream sidecar installs its own SSRF guard.
+// These calls use fixed provider URLs, never a browser-supplied destination.
+const outboundFetch = globalThis.fetch.bind(globalThis);
+async function providerJson(url) {
+  const response = await outboundFetch(url, { headers: { 'user-agent': 'Opentern-LocalDashboard/1.0', accept: 'application/json' }, signal: AbortSignal.timeout(20_000), redirect: 'error' });
+  if (!response.ok) throw Object.assign(new Error('Data provider unavailable'), { status: response.status === 429 ? 429 : 502 });
+  const reader = response.body.getReader(); let size = 0; const parts = [];
+  try { for (;;) { const {value, done} = await reader.read(); if (done) break; size += value.byteLength; if (size > 2*1024*1024) throw new Error('Provider response too large'); parts.push(Buffer.from(value)); } }
+  finally { await reader.cancel().catch(()=>{}); }
+  return JSON.parse(Buffer.concat(parts).toString('utf8'));
+}
+
+async function requestJson(req) {
+  if (!req.headers['content-type']?.startsWith('application/json')) throw Object.assign(new Error('JSON required'), { status: 415 });
+  if (req.headers['transfer-encoding'] || Number(req.headers['content-length'] || 0) > 8192) throw Object.assign(new Error('Request too large'), { status: 413 });
+  let size = 0; const chunks = [];
+  for await (const chunk of req) { size += chunk.length; if (size > 8192) throw Object.assign(new Error('Request too large'), { status: 413 }); chunks.push(chunk); }
+  try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { throw Object.assign(new Error('Invalid JSON'), { status: 400 }); }
+}
 
 const MIME = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.mjs':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.jpg':'image/jpeg', '.webp':'image/webp', '.ico':'image/x-icon', '.woff2':'font/woff2', '.woff':'font/woff', '.ttf':'font/ttf', '.wasm':'application/wasm', '.zip':'application/zip', '.txt':'text/plain; charset=utf-8' };
 
@@ -28,7 +52,7 @@ function sameToken(left, right) {
   return typeof left === 'string' && /^[a-f0-9]{64}$/.test(left) && left.length === right.length && timingSafeEqual(Buffer.from(left), Buffer.from(right));
 }
 
-export async function startHost({root, state, port = 0, parentInput = process.stdin, apiFactory}) {
+export async function startHost({root, state, port = 0, parentInput = process.stdin, apiFactory, fetchJson = providerJson, createAisSocket}) {
   const token = randomBytes(32).toString('hex');
   const apiToken = randomBytes(32).toString('hex');
   const signingKey=join(state,'session-secret');
@@ -40,6 +64,30 @@ export async function startHost({root, state, port = 0, parentInput = process.st
   const createLocalApiServer = apiFactory ?? (await import(pathToFileURL(join(root,'src-tauri/sidecar/local-api-server.mjs')).href)).createLocalApiServer;
   const api = await createLocalApiServer({port:0, resourceDir:root, dataDir:state, cloudFallback:true, logger:{log(){},warn(){},error(){}}});
   const {port: apiPort} = await api.start();
+  const localJson = path => new Promise((ok,no) => {
+    const request = httpRequest({hostname:'127.0.0.1',port:apiPort,path,headers:{'x-worldmonitor-local-token':apiToken},timeout:10000}, response => {
+      const chunks=[]; let size=0;
+      response.on('data',chunk=>{size+=chunk.length; if(size>2*1024*1024) request.destroy(new Error('Response too large')); else chunks.push(chunk);});
+      response.on('end',()=>{try{if(response.statusCode!==200)throw new Error('Unavailable');ok(JSON.parse(Buffer.concat(chunks).toString('utf8')));}catch{no(new Error('Local dataset unavailable'));}});
+      response.on('error',no);
+    });
+    request.on('timeout',()=>request.destroy(new Error('Timeout'))); request.on('error',no); request.end();
+  });
+  const ais=createAisMonitor({createSocket:createAisSocket ?? (url=>{
+    const WebSocket=createRequire(join(root,'package.json'))('ws');
+    return new WebSocket(url,{perMessageDeflate:true,handshakeTimeout:10000,maxPayload:1024*1024});
+  })});
+  const transport = createTransportService({fetchJson,
+    snapshot:async()=>{
+      if(ais.status()!=='not_configured')return ais.snapshot();
+      // Global snapshots intentionally cap tanker samples. Query each bounded
+      // region instead; never interpret an empty global sample as no ships.
+      const results=await Promise.allSettled(REGIONS.map(({bounds:[w,s,e,n]})=>localJson('/api/maritime/v1/get-vessel-snapshot?'+new URLSearchParams({include_tankers:'true',sw_lat:s,sw_lon:w,ne_lat:n,ne_lon:e}))));
+      const snapshots=results.filter(r=>r.status==='fulfilled' && r.value.dataAvailable && r.value.snapshot).map(r=>r.value.snapshot);
+      return {dataAvailable:snapshots.length>0,snapshot:{snapshotAt:Math.max(0,...snapshots.map(s=>s.snapshotAt)),tankerReports:snapshots.flatMap(s=>s.tankerReports ?? [])}};
+    },
+    aviation:()=>localJson('/api/aviation/v1/list-airport-delays')});
+  const translate = createTranslator({fetchJson});
   const dist = realpathSync(join(root,'dist'));
   let ownOrigin = '';
   const fail = (res, status, text) => { if (!res.headersSent) res.writeHead(status, {'content-type':'text/plain; charset=utf-8','cache-control':'no-store'}); res.end(text); };
@@ -58,6 +106,17 @@ export async function startHost({root, state, port = 0, parentInput = process.st
       if (!sameToken(cookie,token) && !sameToken(req.headers['x-opentern-world-monitor'],token)) return fail(res,403,'Open World Monitor from Opentern');
       res.setHeader('referrer-policy','no-referrer');
       res.setHeader('x-content-type-options','nosniff');
+      if (url.pathname.startsWith('/opentern-api/')) {
+        try {
+          let data;
+          if (url.pathname === '/opentern-api/transport' && req.method === 'GET') data = {...await transport(),aisStatus:ais.status()};
+          else if (url.pathname === '/opentern-api/translate' && req.method === 'POST') data = await translate(await requestJson(req));
+          else if (url.pathname === '/opentern-api/ais-key' && req.method === 'POST') { const {key}=await requestJson(req);if(key==='')ais.close();else ais.connect(key);transport.invalidate();data={status:ais.status()}; }
+          else return fail(res,405,'Method not allowed');
+          res.writeHead(200,{'content-type':'application/json; charset=utf-8','cache-control':'no-store'});
+          return res.end(JSON.stringify(data));
+        } catch(error) { return fail(res,error.status || 502,error.status===429?'Provider quota or request limit reached':'Local data request failed'); }
+      }
       if (url.pathname.startsWith('/api/')) {
         if (/^\/api\/(local-|selfhost-key|register-interest)/.test(url.pathname)) return fail(res,403,'Local administration is not exposed by this host');
         if (!['GET','HEAD','POST','OPTIONS'].includes(req.method)) return fail(res,405,'Method not allowed');
@@ -81,6 +140,12 @@ export async function startHost({root, state, port = 0, parentInput = process.st
         return;
       }
       if (!['GET','HEAD'].includes(req.method)) return fail(res,405,'Method not allowed');
+      const addons = {'/opentern-addon.mjs':'addon.mjs','/opentern-addon.css':'addon.css'};
+      if (addons[url.pathname]) {
+        const file=join(dirname(fileURLToPath(import.meta.url)),addons[url.pathname]);
+        res.writeHead(200,{'content-type':MIME[extname(file)],'cache-control':'no-cache'});
+        return res.end(req.method==='HEAD'?'':readFileSync(file));
+      }
       if (url.pathname === '/opentern-source') {
         const source = join(state,'worldmonitor-source.zip');
         if (!existsSync(source)) return fail(res,404,'Source archive not installed');
@@ -98,8 +163,8 @@ export async function startHost({root, state, port = 0, parentInput = process.st
         // Public bootstrap fetches intentionally omit cookies. Authenticate
         // same-origin fetches explicitly, never adding the token to remote
         // data providers, article links or redirects.
-        const script=`(()=>{const original=window.fetch.bind(window),origin=location.origin,token=${JSON.stringify(token)};window.fetch=(input,init)=>{const url=new URL(input instanceof Request?input.url:String(input),location.href);if(url.origin!==origin)return original(input,init);const headers=new Headers(init?.headers ?? (input instanceof Request?input.headers:undefined));headers.set('x-opentern-world-monitor',token);return original(input,{...init,headers});};})();`;
-        const html=readFileSync(file,'utf8').replace('<head>','<head><script nonce="wm-static-bootstrap">'+script+'</script>');
+        const script=`(()=>{try{const saved=localStorage.getItem('wm-locale-explicit');if(saved){const u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(history.state,'',u);}}catch{}const original=window.fetch.bind(window),origin=location.origin,token=${JSON.stringify(token)};window.fetch=(input,init)=>{const url=new URL(input instanceof Request?input.url:String(input),location.href);if(url.origin!==origin)return original(input,init);const headers=new Headers(init?.headers ?? (input instanceof Request?input.headers:undefined));headers.set('x-opentern-world-monitor',token);return original(input,{...init,headers});};})();`;
+        const html=readFileSync(file,'utf8').replace('<head>','<head><script nonce="wm-static-bootstrap">'+script+'</script><link rel="stylesheet" href="/opentern-addon.css"><script type="module" nonce="wm-static-bootstrap" src="/opentern-addon.mjs"></script>');
         res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});
         return res.end(req.method==='HEAD'?'':html);
       }
@@ -114,7 +179,7 @@ export async function startHost({root, state, port = 0, parentInput = process.st
   await new Promise((ok,no)=>{host.once('error',no);host.listen(port,'127.0.0.1',ok);});
   ownOrigin=`http://127.0.0.1:${host.address().port}`;
   let closed=false;
-  const close=async()=>{if(closed)return;closed=true;host.closeAllConnections();await new Promise(ok=>host.close(ok));await api.close();};
+  const close=async()=>{if(closed)return;closed=true;ais.close();host.closeAllConnections();await new Promise(ok=>host.close(ok));await api.close();};
   if (parentInput) {
     const finish=()=>{close().finally(()=>process.exit(0));setTimeout(()=>process.exit(0),1500).unref();};
     parentInput.resume(); parentInput.once('end',finish); parentInput.once('data',finish);

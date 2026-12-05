@@ -23,3 +23,11 @@ test('excess pending work is rejected instead of growing without bounds',async()
  const f=fixture(),requests=Array.from({length:12},()=>f.client.call({method:'status'})),settled=Promise.allSettled(requests);
  await assert.rejects(f.client.call({method:'status'}),/繁忙/);await f.client.close();assert.equal((await settled).filter(r=>r.status==='rejected').length,12);
 });
+test('US searches exclude foreign listings and unsupported symbols cannot inherit US metadata',async()=>{
+ const f=fixture();
+ for(const symbol of ['YAHOO:0700.HK','VOD.L','XETR:SAP','YAHOO:SAP.DE','FX:EURUSD','BTC-USD'])await assert.rejects(f.client.call({method:'bars',symbol}),/支持范围/);
+ assert.equal(f.spawns.length,0);
+ const result=f.client.call({method:'search',market:'us',query:'example'});
+ f.reply({id:f.queries[0].id,ok:true,data:{symbols:[{id:'NYSE:BABA'},{id:'NASDAQ:AAPL'},{id:'YAHOO:9988.HK'},{id:'NSE:RELIANCE'}]}});
+ assert.deepEqual((await result).symbols.map(s=>s.id),['NYSE:BABA','NASDAQ:AAPL']);await f.client.close();
+});

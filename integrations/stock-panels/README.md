@@ -43,8 +43,10 @@ Only the authenticated research origin can request a chart/Strategy Lab handoff.
 A-share discovery validates the complete Sina directory against its reported
 count before publishing it; the UI displays up to 250 matches, with search for
 the rest. US discovery starts with bundled constituents and supports Yahoo
-symbol search, rather than claiming every US listing is preloaded. Historical
-OHLCV reuses the desktop Yahoo adapter; crypto uses exchange adapters.
+symbol search, rather than claiming every US listing is preloaded.
+US search results are confined to Nasdaq/NYSE/AMEX listings. Unsupported
+foreign ticker suffixes are rejected instead of inheriting USD/New York metadata.
+Historical OHLCV reuses the desktop Yahoo adapter; crypto uses exchange adapters.
 Public snapshots may be delayed. Currency, exchange timezone, source, units
 and fetch time are displayed. Failed refreshes keep the last valid result
 for the same instrument/period, not the previous symbol's prices.

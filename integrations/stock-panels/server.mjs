@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Independent loopback applications; no bridge into the desktop workspace.
+// Independent loopback applications. The public-market worker has no workspace access.
 import {createServer,request} from 'node:http';
 import {createServer as portProbe} from 'node:net';
 import {randomBytes,timingSafeEqual} from 'node:crypto';
@@ -8,6 +8,7 @@ import {join,dirname} from 'node:path';
 import {createRequire} from 'node:module';
 import {spawn} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
+import {createMarketClient} from './market-client.mjs';
 const equal=(a,b)=>typeof a==='string'&&/^[a-f0-9]{64}$/.test(a)&&timingSafeEqual(Buffer.from(a),Buffer.from(b));
 const delay=ms=>new Promise(ok=>setTimeout(ok,ms));
 async function freePort(){const s=portProbe();await new Promise(ok=>s.listen(0,'127.0.0.1',ok));const p=s.address().port;await new Promise(ok=>s.close(ok));return p;}
@@ -15,12 +16,13 @@ export async function startHost(config,{parentInput=process.stdin,handlerFactory
  const {root,application,state}=config;mkdirSync(state,{recursive:true});process.chdir(root);
  process.env.NEXT_TELEMETRY_DISABLED='1';process.env.PYTHONUTF8='1';
  const token=randomBytes(32).toString('hex'),cookieName='wanto_'+application.replaceAll('-','_');let app,child,dbClient,handle,localAccount;
+ const market=createMarketClient(config.marketBinary||process.env.WANTO_MARKET_BINARY,join(state,'market-cache'));
  const host=createServer(async(req,res)=>{try{
   const deny=(status,text)=>{res.writeHead(status,{'content-type':'text/plain; charset=utf-8','cache-control':'no-store'});res.end(text);};
   if(req.headers.host!==new URL(origin).host||req.headers.origin&&req.headers.origin!==origin)return deny(403,'Invalid origin');
   const url=new URL(req.url,origin),claim=url.searchParams.get('_opentern_token');
   if(claim&&equal(claim,token)){
-   url.searchParams.delete('_opentern_token');if(application==='tick-stock-panel'&&url.pathname==='/dashboard')url.pathname='/';
+   url.searchParams.delete('_opentern_token');if(application==='tick-stock-panel'&&url.pathname==='/dashboard')url.pathname='/global-research';
    const cookies=[`${cookieName}=${token}; HttpOnly; SameSite=Strict; Path=/`];
    if(application==='openstock')cookies.push(`NEXT_LOCALE=${url.searchParams.get('lang')?.startsWith('zh')?'zh':'en'}; SameSite=Strict; Path=/`);
    if(application==='openstock'&&localAccount){
@@ -33,7 +35,14 @@ export async function startHost(config,{parentInput=process.stdin,handlerFactory
    res.writeHead(303,{location:url.pathname+url.search,'set-cookie':cookies,'referrer-policy':'no-referrer','cache-control':'no-store'});return res.end();
   }
   const cookie=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(cookieName+'='))?.slice(cookieName.length+1);
-  if(!equal(cookie,token))return deny(403,'Open this page from wantotrading');
+  if(!equal(cookie,token)&&!(url.pathname==='/wanto-market-data'&&equal(req.headers['x-wanto-market-token'],token)))return deny(403,'Open this page from wantotrading');
+  if(url.pathname==='/wanto-market-data'){
+   if(req.method!=='POST')return deny(405,'POST required');
+   let body='';for await(const chunk of req){body+=chunk;if(body.length>65536)return deny(413,'Market request too large');}
+   let query;try{query=JSON.parse(body);}catch{return deny(400,'Invalid JSON');}
+   try{const data=await market.call(query);res.writeHead(200,{'content-type':'application/json; charset=utf-8','cache-control':'no-store'});return res.end(JSON.stringify(data));}
+   catch(error){res.writeHead(503,{'content-type':'application/json; charset=utf-8','retry-after':'5'});return res.end(JSON.stringify({error:error.message}));}
+  }
   res.setHeader('referrer-policy','no-referrer');res.setHeader('x-content-type-options','nosniff');
   if(url.pathname==='/wanto-license'){res.writeHead(200,{'content-type':'text/plain; charset=utf-8'});return res.end(readFileSync(join(root,'LICENSE')));}
   if(url.pathname==='/wanto-source'){res.writeHead(200,{'content-type':'application/zip','content-disposition':'attachment; filename="wantotrading-source.zip"'});return res.end(readFileSync(join(state,'source.zip')));}
@@ -52,7 +61,7 @@ export async function startHost(config,{parentInput=process.stdin,handlerFactory
  if(handlerFactory){handle=await handlerFactory();}
  else if(application==='tick-stock-panel'){
   const backendPort=await freePort();
-  child=spawn(config.python,[join(dirname(config.server),'tick-runner.py'),root,join(state,'data'),String(backendPort)],{windowsHide:true,stdio:['pipe','ignore','pipe'],env:{...process.env,DATA_DIR:join(state,'data'),POLARS_MAX_THREADS:'2',NUMBA_NUM_THREADS:'2',UVICORN_PORT:String(backendPort)}});
+  child=spawn(config.python,[join(dirname(config.server),'tick-runner.py'),root,join(state,'data'),String(backendPort)],{windowsHide:true,stdio:['pipe','ignore','pipe'],env:{...process.env,DATA_DIR:join(state,'data'),POLARS_MAX_THREADS:'2',NUMBA_NUM_THREADS:'2',UVICORN_PORT:String(backendPort),WANTO_MARKET_ORIGIN:origin,WANTO_MARKET_TOKEN:token}});
   child.stderr.on('data',()=>{});let failed=false;child.on('error',()=>{failed=true;});
   let ready=false;for(let i=0;i<120;i++){if(failed||child.exitCode!==null)throw Error('Stock research backend could not start');try{const r=await fetch(`http://127.0.0.1:${backendPort}/health`,{signal:AbortSignal.timeout(500)});if(r.ok){ready=true;break;}}catch{}await delay(500);}if(!ready)throw Error('Stock research startup timed out');
   handle=(req,res)=>new Promise(resolve=>{const p=request({hostname:'127.0.0.1',port:backendPort,path:req.url,method:req.method,headers:req.headers},up=>{res.writeHead(up.statusCode,up.headers);up.pipe(res);up.once('end',resolve);});p.on('error',()=>{if(!res.headersSent)res.writeHead(502);res.end('研究数据服务暂时不可用');resolve();});req.pipe(p);res.once('close',()=>p.destroy());});
@@ -72,8 +81,8 @@ export async function startHost(config,{parentInput=process.stdin,handlerFactory
   // User-supplied provider keys are session-only; never copied into archives.
   const next=require('next');app=next({dev:false,dir:root,hostname:'127.0.0.1',port:host.address().port});await app.prepare();handle=app.getRequestHandler();
  }else throw Error('Unknown application');
- }catch(error){host.closeAllConnections();host.close();child?.stdin?.end();if(child&&child.exitCode===null)child.kill();throw error;}
- let closing=false;const close=async()=>{if(closing)return;closing=true;host.closeAllConnections();await new Promise(ok=>host.close(ok));await app?.close();if(application==='openstock'&&dbClient){try{await dbClient.db('admin').command({shutdown:1,force:false});}catch{}await dbClient.close();}else child?.stdin?.end();if(child&&child.exitCode===null)await Promise.race([new Promise(ok=>child.once('exit',ok)),delay(10000)]);if(child&&child.exitCode===null)child.kill();};
+ }catch(error){host.closeAllConnections();host.close();await market.close();child?.stdin?.end();if(child&&child.exitCode===null)child.kill();throw error;}
+ let closing=false;const close=async()=>{if(closing)return;closing=true;host.closeAllConnections();await new Promise(ok=>host.close(ok));await market.close();await app?.close();if(application==='openstock'&&dbClient){try{await dbClient.db('admin').command({shutdown:1,force:false});}catch{}await dbClient.close();}else child?.stdin?.end();if(child&&child.exitCode===null)await Promise.race([new Promise(ok=>child.once('exit',ok)),delay(10000)]);if(child&&child.exitCode===null)child.kill();};
  if(parentInput){parentInput.resume();parentInput.once('end',()=>close().finally(()=>process.exit(0)));}
  return {url:origin,token,close};
 }

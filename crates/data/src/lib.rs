@@ -7,6 +7,7 @@ pub mod binance;
 pub mod builder;
 pub mod bybit;
 pub mod cache;
+pub mod china;
 pub mod coinbase;
 pub mod creds;
 pub mod demo;
@@ -27,6 +28,7 @@ pub mod overview;
 pub mod provider;
 pub mod rate_limit;
 pub mod resample;
+pub mod research;
 pub mod upstox;
 pub mod yahoo;
 

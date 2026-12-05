@@ -132,12 +132,29 @@ pub type SpecialDay = (i16, i8, i8, Hm, Hm, Option<(Hm, Hm)>);
 
 impl Market {
     pub fn of(sym: &Symbol) -> Market {
-        Market::of_id(&sym.id).unwrap_or_else(|| Market::from_parts(sym.exchange(), sym.kind))
+        Market::of_id(&sym.id).unwrap_or_else(|| {
+            let market = Market::from_parts(sym.exchange(), sym.kind);
+            // Generic Yahoo US tickers still carry exchange metadata.
+            if market == Market::Other && sym.currency == "USD" && sym.timezone == "America/New_York" {
+                Market::Us
+            } else {
+                market
+            }
+        })
     }
 
     /// The listed indices (`crate::INDICES`) whose prefix doesn't say
     /// where they trade (`TVC:`).
     fn of_id(id: &str) -> Option<Market> {
+        let raw = id.strip_prefix("YAHOO:").unwrap_or(id);
+        if let Some((code, suffix)) = raw.rsplit_once('.')
+            && code.len() == 6
+            && code.bytes().all(|c| c.is_ascii_digit())
+            && matches!(suffix, "SH" | "SS" | "SZ" | "BJ")
+        {
+            // Mainland exchanges share regular hours, lunch and closure dates.
+            return Some(Market::Exchange(Venue::Shanghai));
+        }
         Some(match id {
             "TVC:RUT" | "TVC:US03MY" | "TVC:US05Y" | "TVC:US10Y" | "TVC:US30Y" | "TVC:MOVE" => Market::Us,
             // The dollar index is a futures price: nearly round the clock.
@@ -822,6 +839,24 @@ pub fn closed_between(m: Market, from: i64, to: i64) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn public_research_tickers_keep_their_market_session_and_lunch() {
+        for id in ["YAHOO:600519.SS", "000001.SZ", "YAHOO:920000.BJ"] {
+            let market = Market::of(&Symbol::bare(id));
+            assert_eq!(market, Market::Exchange(Venue::Shanghai));
+            assert_eq!(state(market, ms("2026-11-24T02:00:00Z")), State::Open);
+            assert_eq!(
+                state(market, ms("2026-11-24T04:00:00Z")),
+                State::Closed(Some(ms("2026-11-24T05:00:00Z")))
+            );
+        }
+        let mut us = Symbol::bare("YAHOO:AAPL");
+        us.currency = "USD".into();
+        us.timezone = "America/New_York".into();
+        assert_eq!(Market::of(&us), Market::Us);
+        assert_eq!(Market::of(&Symbol::bare("BINANCE:BTCUSDT")), Market::Crypto);
+    }
 
     #[test]
     fn world_exchanges_keep_their_hours() {

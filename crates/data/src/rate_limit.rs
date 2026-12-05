@@ -57,6 +57,7 @@ fn service(url: &str) -> (String, Duration) {
         "api.exchange.coinbase.com" => ("Coinbase", 400),
         "api.kraken.com" => ("Kraken", 1100),
         "query1.finance.yahoo.com" | "query2.finance.yahoo.com" => ("Yahoo", 1100),
+        "vip.stock.finance.sina.com.cn" | "hq.sinajs.cn" => ("Sina", 300),
         _ => return (host, Duration::ZERO),
     };
     (name.into(), Duration::from_millis(ms))

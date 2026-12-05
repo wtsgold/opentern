@@ -9,6 +9,24 @@ export function adapt(root,application){
  const put=(path,content)=>{mkdirSync(dirname(join(root,path)),{recursive:true});writeFileSync(join(root,path),content);files.push(path);};
  const edit=(path,fn)=>put(path,fn(original(path)));
  if(application==='tick-stock-panel'){
+  put('backend/app/plugins/wantotrading/__init__.py','');
+  put('backend/app/plugins/wantotrading/provider.py',readFileSync(join(local,'native-provider.py'),'utf8'));
+  put('backend/tests/test_wantotrading_provider.py',readFileSync(join(local,'native-provider-test.py'),'utf8'));
+  put('backend/app/plugins/wantotrading/plugin.yaml',`name: wantotrading
+display_name: "wantotrading 内置公开行情"
+runtime: none
+entry: app.plugins.wantotrading.provider:WantotradingProvider
+check: app.plugins.wantotrading.provider:availability
+datasets: [daily, minute, realtime, depth5, adj_factor]
+description: "无需密钥。A股目录与五档快照来自新浪，历史K线和公司行动复用主程序Yahoo源；分钟历史有限，不提供付费L2及完整财务报表。"
+homepage: "https://github.com/wtsgold/wantotrading"
+`);
+  edit('backend/app/services/preferences.py',s=>s.replace('import copy','import copy\nimport os').replaceAll('"tickflow") or "tickflow"','("wantotrading" if os.getenv("WANTO_MARKET_TOKEN") else "tickflow")) or "tickflow"'));
+  put('frontend/src/custom/wantotrading/extension.tsx',readFileSync(join(local,'research-ui.tsx'),'utf8'));
+  edit('frontend/src/lib/api.ts',s=>s.replace('export const api = {',`export const api = {
+  nativeMarket: <T>(body: Record<string, unknown>, signal?: AbortSignal) => request<T>('/wanto-market-data', {method:'POST',body:JSON.stringify(body),signal,quiet:true,timeoutMs:65000}),`));
+  edit('frontend/src/lib/queryKeys.ts',s=>s.replace('export const QK = {',`export const QK = {
+  nativeResearch: (method: string, args: Record<string, unknown>) => ['native-research',method,args] as const,`));
   const tracked=execFileSync('git',['-C',root,'ls-files','-z'],{encoding:'utf8'}).split('\0').filter(p=>/^frontend\/src\/.+\.tsx$/.test(p));
   for(const path of tracked){const s=original(path),next=s.replaceAll('Tick Stock Panel','wantotrading').replaceAll('TSP ·','wantotrading ·');if(next!==s)put(path,next);}
   for(const path of ['frontend/index.html','frontend/src/components/Layout.tsx','frontend/src/components/Logo.tsx','frontend/src/pages/Auth.tsx','frontend/src/pages/Branding.tsx','backend/app/main.py'])edit(path,s=>s.replaceAll('Tick Stock Panel','wantotrading'));
@@ -24,6 +42,15 @@ export function adapt(root,application){
   // storage keys or required third-party attribution.
   const tracked=execFileSync('git',['-C',root,'ls-files','-z'],{encoding:'utf8'}).split('\0').filter(p=>/^(components|messages)\/.+\.(tsx|json)$/.test(p));
   for(const path of tracked){if(files.includes(path))continue;const s=original(path),next=s.replaceAll('OpenStock Cloud','wantotrading 本地警报').replaceAll('OpenStock','wantotrading').replaceAll('/assets/images/logo.png','/wantotrading-wordmark.svg');if(s!==next)put(path,next);}
+  const sidebarPath='components/shell/Sidebar.tsx';
+  let sidebar=readFileSync(join(root,sidebarPath),'utf8');
+  const adStart=sidebar.indexOf('            <div className="flex flex-col gap-1.5">');
+  const adEnd=sidebar.indexOf('            <div className="flex items-center gap-2.5 border-t',adStart);
+  if(adStart<0||adEnd<adStart)throw Error('Pinned sponsor layout changed');
+  sidebar=sidebar.slice(0,adStart)+sidebar.slice(adEnd);
+  sidebar=sidebar.replace('import { SIDEBAR_SPONSOR_SLOTS, sidebarSponsors } from "@/lib/sponsors";','').replace('import SponsorLink from "@/components/sponsors/SponsorLink";','').replace('    const partners = sidebarSponsors();','').replace('    const openSlots = SIDEBAR_SPONSOR_SLOTS - partners.length;','');
+  put(sidebarPath,sidebar);
+  put('components/sponsors/SponsorsBand.tsx','export default function SponsorsBand(){return null;}\n');
   const merge=(a,b)=>{for(const [k,v]of Object.entries(b))a[k]=v&&typeof v==='object'?merge(a[k]||{},v):v;return a;};
   const english=JSON.parse(original('messages/en.json').replaceAll('OpenStock','wantotrading'));
   merge(english,{Dashboard:{sub:'{market} · Provider and timestamp shown in each panel',stockHeatmapTitle:'Stock heatmap',heatmapSub:'Stocks: equal area. Crypto: 24h turnover. Colours: price change.',leadersSub:'Configured market groups',pulseSubTradingView:'wantotrading market data'}});

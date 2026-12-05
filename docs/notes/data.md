@@ -1,5 +1,15 @@
 # Notes: data providers, prices and market data
 
+The independently installed stock-research workspace uses a read-only native
+`--market-data-worker` (JSON lines over owned pipes). It reuses Hub history,
+providers/resampling/rate limits in its own cache. Sina supplies the validated
+A-share directory and dated five-price snapshots. Requests are bounded and
+whitelisted; no workspace, keys, alert, script or order access. The host has
+same-origin session auth; a backend-only token is accepted solely by its market
+endpoint. See `integrations/stock-panels/README.md` for price/volume/timezone
+normalization and real free-data limitations. A-share backtesting remains in
+the dedicated engine, not the desktop lab's generic settlement model.
+
 Moved out of `CLAUDE.md` (Nov 2026) to keep the briefing short. Keep it current: update it in the same commit as the code.
 
 ## How data flows

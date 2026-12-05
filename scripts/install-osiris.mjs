@@ -19,10 +19,15 @@ if(args.includes('--build')){
  page=page.replace('const [mapReady, setMapReady] = useState(false);',`const [mapReady, setMapReady] = useState(false);
   const localMapGate=useRef<Promise<void>|null>(null),releaseLocalMap=useRef<(()=>void)|null>(null);
   if(!localMapGate.current)localMapGate.current=new Promise<void>(resolve=>{releaseLocalMap.current=resolve;});
-  useEffect(()=>{if(mapReady)releaseLocalMap.current?.();},[mapReady]);`)
+  useEffect(()=>{if(mapReady)releaseLocalMap.current?.();},[mapReady]);
+  useEffect(()=>{document.documentElement.dataset.wantoIntelReady='1';window.dispatchEvent(new Event('wantotrading:intel-ready'));},[]);`)
  .replace("if (skipWhenHidden && typeof document !== 'undefined' && document.hidden) return false;","if (skipWhenHidden && typeof document !== 'undefined' && document.hidden) return false;\n    await localMapGate.current;")
  .replace('if (!activeLayers.cctv) return;','if (!mapReady || !activeLayers.cctv) return;').replace('}, [activeLayers.cctv]);','}, [activeLayers.cctv,mapReady]);');
  if(!page.includes('await localMapGate.current;'))throw Error('Pinned OSIRIS feed gate changed');
+ const geoStart=page.indexOf('    // Once the user interacts, a late IP-location response');
+ const geoEnd=page.indexOf('\n  }, []);',geoStart);
+ if(geoStart<0||geoEnd<geoStart)throw Error('Pinned automatic city zoom changed');
+ page=page.slice(0,geoStart)+'    // Local intelligence opens on the globe. Fly only after an explicit user action.\n'+page.slice(geoEnd);
  page=page.replaceAll('OSIRIS','wantotrading').replace('text-4xl md:text-5xl font-bold tracking-[0.5em]','text-2xl md:text-4xl font-bold tracking-[0.1em]').replace('tracking-[0.4em] text-[#D4AF37]','tracking-[0.08em] text-[#D4AF37]');
  writeFileSync(join(root,'src/app/page.tsx'),page);
  const middleware=original('src/middleware.ts');writeFileSync(join(root,'src/middleware.ts'),"import {NextResponse} from 'next/server';\nexport function middleware(){return NextResponse.next();}\n"+middleware.slice(middleware.indexOf('export const config =')));
@@ -38,6 +43,6 @@ if(!existsSync(join(root,'opentern-build.json'))||JSON.parse(readFileSync(join(r
 mkdirSync(join(target,'bin'),{recursive:true});const node=join(target,'bin',process.platform==='win32'?'node.exe':'node'),hash=p=>createHash('sha256').update(readFileSync(p)).digest('hex');if(!existsSync(node)||hash(node)!==hash(process.execPath))copyFileSync(process.execPath,node);
 if(process.platform!=='win32')chmodSync(node,0o755);
 if(existsSync(join(dirname(process.execPath),'LICENSE')))copyFileSync(join(dirname(process.execPath),'LICENSE'),join(target,'NODE-LICENSE.txt'));
-const files=['server.mjs','addon.mjs','upstream.json'];for(const file of files)copyFileSync(join(local,file),join(target,file));copyFileSync(join(root,'LICENSE'),join(target,'LICENSE'));
+const files=['server.mjs','addon.mjs','locale.mjs','upstream.json'];for(const file of files)copyFileSync(join(local,file),join(target,file));copyFileSync(join(root,'LICENSE'),join(target,'LICENSE'));
 let port;try{port=JSON.parse(readFileSync(join(target,'runtime.json'),'utf8')).port;}catch{}if(!port){const probe=createServer();await new Promise(ok=>probe.listen(0,'127.0.0.1',ok));port=probe.address().port;await new Promise(ok=>probe.close(ok));}
 writeFileSync(join(target,'runtime.json'),JSON.stringify({schema:1,application:'osiris',checkout:source,entry_marker:'.next/BUILD_ID',root,node,server:join(target,'server.mjs'),port,revision:pin.revision,license:pin.license,files:Object.fromEntries(files.map(f=>[f,hash(join(target,f))]))},null,2)+'\n');console.log('Installed local OSIRIS in '+target);

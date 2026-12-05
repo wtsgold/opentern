@@ -1,5 +1,6 @@
 //! Independent, locally hosted dashboards in separate native child
-//! webview. There is no privileged bridge from web content into wantotrading.
+//! webview. Research can request public data and a chart handoff, never orders,
+//! credentials, scripts or workspace files.
 use crate::{
     app::App,
     i18n::{msg, nt, tr, trf, trm},
@@ -10,6 +11,7 @@ use crate::{
 use serde::Deserialize;
 use std::{
     path::{Path, PathBuf},
+    sync::{Arc, Mutex},
     time::{Duration, Instant},
 };
 
@@ -37,7 +39,7 @@ impl Dashboard {
     #[cfg(any(target_os = "windows", target_os = "macos"))]
     fn path(self) -> &'static str {
         if matches!(self, Self::TickStock) {
-            "/"
+            "/global-research"
         } else {
             "/dashboard"
         }
@@ -136,6 +138,10 @@ fn start(dir: &Path, ctx: egui::Context) -> Result<Runtime, String> {
                 command
                     .arg(&install.server)
                     .arg(&manifest)
+                    .env(
+                        "WANTO_MARKET_BINARY",
+                        std::env::current_exe().map_err(|e| e.to_string())?,
+                    )
                     .current_dir(&install.root)
                     .stdin(Stdio::piped())
                     .stdout(Stdio::piped())
@@ -207,6 +213,7 @@ fn start(dir: &Path, ctx: egui::Context) -> Result<Runtime, String> {
 
 #[derive(Default)]
 pub struct Monitor {
+    navigation: Arc<Mutex<Option<MarketNavigation>>>,
     rect: Option<egui::Rect>,
     loaded: bool,
     folder: Option<PathBuf>,
@@ -225,7 +232,60 @@ pub struct Monitor {
     shown: bool,
 }
 
+#[derive(Clone)]
+pub(crate) struct MarketNavigation {
+    pub symbol: opentern_core::Symbol,
+    pub interval: opentern_core::Timeframe,
+    pub backtest: bool,
+}
+
+#[cfg(any(target_os = "windows", target_os = "macos", test))]
+fn parse_market_navigation(message: &str) -> Option<MarketNavigation> {
+    if message.len() > 512 {
+        return None;
+    }
+    let value: serde_json::Value = serde_json::from_str(message).ok()?;
+    let object = value.as_object()?;
+    if object
+        .keys()
+        .any(|key| !["action", "symbol", "interval", "view"].contains(&key.as_str()))
+        || value["action"] != "open-market-chart"
+        || !matches!(value["view"].as_str(), Some("chart" | "backtest"))
+    {
+        return None;
+    }
+    let symbol = opentern_data::research::symbol(value["symbol"].as_str()?).ok()?;
+    // A-share settlement and lot rules live in the dedicated research engine.
+    if value["view"] == "backtest" && symbol.currency == "CNY" {
+        return None;
+    }
+    let interval = opentern_core::Timeframe::parse(value["interval"].as_str()?).filter(|tf| tf.count <= 10080)?;
+    Some(MarketNavigation {
+        symbol,
+        interval,
+        backtest: value["view"] == "backtest",
+    })
+}
+
+#[cfg(any(target_os = "windows", target_os = "macos", test))]
+fn queue_market_navigation(queue: &Mutex<Option<MarketNavigation>>, message: &str, source: &str, origin: &str) -> bool {
+    if source != origin && !source.starts_with(&(origin.to_owned() + "/")) {
+        return false;
+    }
+    let Some(navigation) = parse_market_navigation(message) else {
+        return false;
+    };
+    if let Ok(mut pending) = queue.lock() {
+        *pending = Some(navigation);
+        return true;
+    }
+    false
+}
+
 impl Monitor {
+    pub(crate) fn take_navigation(&self) -> Option<MarketNavigation> {
+        self.navigation.lock().ok().and_then(|mut pending| pending.take())
+    }
     pub fn begin_frame(&mut self) {
         self.rect = None;
         self.rail_hint = None;
@@ -401,11 +461,26 @@ impl App {
                 let origin = ready.url.clone();
                 let external = ctx.clone();
                 let links = ctx.clone();
+                let chart_origin = ready.url.clone();
+                let chart_queue = m.navigation.clone();
+                let chart_wake = ctx.clone();
                 let builder = wry::WebViewBuilder::new_with_web_context(m.context.as_mut().unwrap())
                     .with_bounds(bounds)
                     .with_background_color((12, 17, 19, 255))
                     .with_autoplay(false)
                     .with_initialization_script(script)
+                    .with_ipc_handler(move |request| {
+                        if matches!(kind, Dashboard::TickStock)
+                            && queue_market_navigation(
+                                &chart_queue,
+                                request.body(),
+                                &request.uri().to_string(),
+                                &chart_origin,
+                            )
+                        {
+                            chart_wake.request_repaint();
+                        }
+                    })
                     .with_navigation_handler(move |url| {
                         if url.starts_with(&(origin.clone() + "/")) {
                             return true;
@@ -512,7 +587,13 @@ pub fn verify_native(folder: &Path, report: &Path) -> Result<(), String> {
         )
         .map_err(|e| e.to_string())?;
     let mut context = wry::WebContext::new(Some(folder.join("verify-webview")));
+    let navigation = Arc::new(Mutex::new(None));
+    let ipc_navigation = navigation.clone();
+    let ipc_origin = ready.url.clone();
     let view = wry::WebViewBuilder::new_with_web_context(&mut context)
+        .with_ipc_handler(move |request| {
+            let _ = queue_market_navigation(&ipc_navigation, request.body(), &request.uri().to_string(), &ipc_origin);
+        })
         .with_bounds(wry::Rect {
             position: wry::dpi::LogicalPosition::new(0.0, 0.0).into(),
             size: wry::dpi::LogicalSize::new(1354.0, 900.0).into(),
@@ -522,7 +603,7 @@ pub fn verify_native(folder: &Path, report: &Path) -> Result<(), String> {
         )
         .with_url(ready.entry(
             if application == "tick-stock-panel" {
-                "/"
+                "/global-research"
             } else {
                 "/dashboard"
             },
@@ -572,6 +653,14 @@ pub fn verify_native(folder: &Path, report: &Path) -> Result<(), String> {
                     {
                         continue;
                     }
+                    if application == "tick-stock-panel"
+                        && !navigation.lock().ok().is_some_and(|n| {
+                            n.as_ref()
+                                .is_some_and(|n: &MarketNavigation| n.symbol.id == "NASDAQ:AAPL")
+                        })
+                    {
+                        continue;
+                    }
                     let data = serde_json::json!({"native_child_webview":true,"hidden_test_window":true,"resize_and_visibility":true,"cached_page_preserved":true,"rail_hint_above_webview":true,"dom":value});
                     std::fs::write(report, serde_json::to_vec_pretty(&data).unwrap()).map_err(|e| e.to_string())?;
                     drop(view);
@@ -580,6 +669,10 @@ pub fn verify_native(folder: &Path, report: &Path) -> Result<(), String> {
                 }
                 view.evaluate_script("window.__openternSessionProbe=true;")
                     .map_err(|e| e.to_string())?;
+                if application == "tick-stock-panel" {
+                    view.evaluate_script(r#"window.ipc.postMessage(JSON.stringify({action:'open-market-chart',symbol:'NASDAQ:AAPL',interval:'15m',view:'chart'}));"#)
+                        .map_err(|e| e.to_string())?;
+                }
                 view.set_visible(false).map_err(|e| e.to_string())?;
                 view.set_bounds(wry::Rect {
                     position: wry::dpi::LogicalPosition::new(0.0, 0.0).into(),
@@ -599,6 +692,66 @@ pub fn verify_native(folder: &Path, report: &Path) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn research_navigation_is_origin_bound_and_only_opens_public_chart_views() {
+        let queue = Mutex::new(None);
+        let message = r#"{"action":"open-market-chart","symbol":"NASDAQ:AAPL","interval":"15m","view":"backtest"}"#;
+        assert!(!queue_market_navigation(
+            &queue,
+            message,
+            "https://example.test/",
+            "http://127.0.0.1:1234"
+        ));
+        assert!(!queue_market_navigation(
+            &queue,
+            message,
+            "http://127.0.0.1:1234.evil.test/",
+            "http://127.0.0.1:1234"
+        ));
+        assert!(!queue_market_navigation(
+            &queue,
+            r#"{"action":"trade","symbol":"NASDAQ:AAPL","interval":"15m","view":"chart"}"#,
+            "http://127.0.0.1:1234/",
+            "http://127.0.0.1:1234"
+        ));
+        assert!(queue_market_navigation(
+            &queue,
+            message,
+            "http://127.0.0.1:1234/global-research",
+            "http://127.0.0.1:1234"
+        ));
+        let navigation = queue.into_inner().unwrap().unwrap();
+        assert!(
+            parse_market_navigation(
+                r#"{"action":"open-market-chart","symbol":"600519.SH","interval":"1D","view":"backtest"}"#
+            )
+            .is_none()
+        );
+        assert_eq!(navigation.symbol.id, "NASDAQ:AAPL");
+        assert!(navigation.backtest);
+        assert_eq!(navigation.interval, opentern_core::Timeframe::parse("15m").unwrap());
+    }
+    #[test]
+    fn research_chart_handoff_changes_the_chart_and_lab_without_changing_alerts() {
+        let mut d = crate::drive::Driver::new("research-chart-handoff");
+        let alerts = d.app.alerts.list.len();
+        d.app.layout.widget = Some(Widget::TickStock);
+        let message = r#"{"action":"open-market-chart","symbol":"NASDAQ:AAPL","interval":"15m","view":"backtest"}"#;
+        assert!(queue_market_navigation(
+            &d.app.tick_stock.navigation,
+            message,
+            "http://127.0.0.1:1234/global-research",
+            "http://127.0.0.1:1234"
+        ));
+        d.frame(vec![]);
+        assert_eq!(d.app.chart.symbol.id, "NASDAQ:AAPL");
+        assert_eq!(d.app.chart.tf, opentern_core::Timeframe::parse("15m").unwrap());
+        assert_eq!(d.app.layout.tab, Some(crate::shell::Tab::Lab));
+        assert_eq!(d.app.layout.widget, Some(Widget::Watchlist));
+        assert_eq!(d.app.alerts.list.len(), alerts);
+        assert!(d.app.tick_stock.take_navigation().is_none());
+        assert_eq!(d.app.panics, 0);
+    }
     #[test]
     fn last_stock_workspace_stays_clickable_in_a_short_window() {
         let mut d = crate::drive::Driver::new("short-stock-rail");

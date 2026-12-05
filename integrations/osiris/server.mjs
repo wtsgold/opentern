@@ -17,6 +17,7 @@ export async function startHost({root,port=0,parentInput=process.stdin,handlerFa
   res.setHeader('referrer-policy','no-referrer');res.setHeader('x-content-type-options','nosniff');
   if(/^\/api\/(github-webhook|scanner|mcp|sdk)(\/|$)/.test(url.pathname))return deny(403,'Not enabled in this local integration');
   if(url.pathname==='/opentern-health'){res.writeHead(200,{'content-type':'application/json'});return res.end('{"application":"osiris","local":true}');}
+  if(url.pathname==='/opentern-locale.mjs'){res.writeHead(200,{'content-type':'text/javascript; charset=utf-8','cache-control':'no-store'});return res.end(readFileSync(new URL('./locale.mjs',import.meta.url)));}
   if(url.pathname==='/opentern-addon.mjs'){res.writeHead(200,{'content-type':'text/javascript; charset=utf-8'});return res.end(readFileSync(new URL('./addon.mjs',import.meta.url)));}
   if(url.pathname==='/opentern-license'){res.writeHead(200,{'content-type':'text/plain; charset=utf-8'});return res.end(readFileSync(join(root,'LICENSE')));}
   await handle(req,res);

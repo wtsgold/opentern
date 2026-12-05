@@ -13,6 +13,12 @@
 
 ## Unreleased
 
+- Hide market-heatmap advertising slots; keep source and license credits.
+- Start intelligence at a global globe view and retain a Chinese/English picker.
+- Add free public crypto, US and A-share research through the desktop data
+  adapters, with market-aware chart/backtest navigation, source metadata and
+  an A-share provider for existing research workflows.
+
 - Add an independently hosted OSIRIS entry on the right rail, with a pinned MIT
   source build, local authentication, public basemap, and retained page state.
   Keep it separate from World Monitor, chart data and alert settings.

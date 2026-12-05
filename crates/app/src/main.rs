@@ -95,6 +95,17 @@ OPTIONS:
 const LICENSES: &str = include_str!("../../../THIRD-PARTY-LICENSES.txt");
 
 fn main() -> eframe::Result<()> {
+    if std::env::args().nth(1).as_deref() == Some("--market-data-worker") {
+        let result = std::env::args()
+            .nth(2)
+            .ok_or_else(|| "Missing market cache folder".to_string())
+            .and_then(|dir| opentern_data::research::run_stdio(std::path::Path::new(&dir)).map_err(|e| e.to_string()));
+        if let Err(error) = result {
+            eprintln!("Market data worker: {error}");
+            std::process::exit(1);
+        }
+        return Ok(());
+    }
     #[cfg(windows)]
     {
         // Set the shell identity before creating any windows or starting threads.

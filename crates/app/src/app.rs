@@ -1488,6 +1488,16 @@ impl App {
         self.osiris.begin_frame();
         self.tick_stock.begin_frame();
         self.open_stock.begin_frame();
+        if let Some(navigation) = self.tick_stock.take_navigation() {
+            self.open_symbol(navigation.symbol);
+            self.set_interval(navigation.interval);
+            self.layout.widget = Some(crate::shell::Widget::Watchlist);
+            self.layout.overview = false;
+            if navigation.backtest {
+                self.layout.tab = Some(Tab::Lab);
+                self.last_tab = Tab::Lab;
+            }
+        }
         use crate::diag::{Phase, phase};
         let ctx = ui.ctx().clone();
         self.theme.tick(&ctx);

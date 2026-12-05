@@ -85,6 +85,26 @@ class WantotradingProvider:
     def close(self):
         pass
 
+    def test_dataset(self, dataset, symbols=None):
+        codes = (symbols or ["600000.SH"])[:3]
+        now = datetime.now(CN).replace(tzinfo=None)
+        if dataset == "daily":
+            data = self.get_daily(codes, now - timedelta(days=14), now)
+        elif dataset == "minute":
+            data = self.get_minute(codes, now - timedelta(days=3), now)
+        elif dataset == "adj_factor":
+            data = self.get_adj_factors(codes, now - timedelta(days=365), now)
+        elif dataset == "realtime":
+            data = pl.DataFrame(self.get_realtime_symbols(codes))
+        elif dataset == "depth5":
+            data = pl.DataFrame([{"symbol": s, **book} for s, book in self.get_depth_batch(codes).items()])
+        else:
+            raise ProviderRequestError("内置公开源未提供此数据集")
+        preview = [{k: v.isoformat() if isinstance(v, (date, datetime)) else v for k, v in row.items()}
+                   for row in data.head(3).to_dicts()]
+        return {"provider": self.name, "dataset": dataset, "rows": data.height,
+                "columns": data.columns, "preview": preview}
+
     def get_instruments(self, asset_type="stock") -> list[dict]:
         if asset_type != "stock":
             raise ProviderRequestError("内置完整目录目前覆盖 A 股；ETF 可在全市场研究直接输入代码")
@@ -168,7 +188,9 @@ class WantotradingProvider:
     def get_depth_batch(self, symbols):
         return {r["symbol"]: {"bids": [[p, v / 100] for p, v in r["bids"]],
                               "asks": [[p, v / 100] for p, v in r["asks"]],
-                              "quote_ts": r["quote_ts"], "source": r["source"]} for r in self._quotes(symbols)}
+                              "bid_volumes": [v / 100 for _, v in r["bids"]],
+                              "ask_volumes": [v / 100 for _, v in r["asks"]],
+                              "quote_ts": r["quote_ts"], "timestamp": r["quote_ts"], "source": r["source"]} for r in self._quotes(symbols)}
 
     def get_adj_factors(self, symbols, start_time, end_time, asset_type="stock", on_chunk_done=None):
         rows = []

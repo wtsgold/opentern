@@ -47,6 +47,8 @@ def test_quotes_preserve_source_time_decimal_change_and_depth_units(monkeypatch)
     assert q["volume"] == 123.45 and q["change_pct"] == .05
     assert q["quote_ts"] == ms("2026-01-02")
     assert provider.get_depth_batch(["600000.SH"])["600000.SH"]["bids"] == [[10, 1.5]]
+    assert provider.get_depth_batch(["600000.SH"])["600000.SH"]["ask_volumes"] == [2.5]
+    assert provider.get_depth_batch(["600000.SH"])["600000.SH"]["timestamp"] == ms("2026-01-02")
 
 
 def test_adjustment_factor_uses_event_reference_price(monkeypatch):
@@ -83,3 +85,14 @@ def test_default_native_source_preserves_explicit_user_selection(monkeypatch):
     assert preferences.configured_daily_data_provider() == "wantotrading"
     monkeypatch.setattr(preferences, "load", lambda: {"daily_data_provider": "fuyao"})
     assert preferences.configured_daily_data_provider() == "fuyao"
+
+
+def test_settings_test_button_uses_real_provider_contract(monkeypatch):
+    monkeypatch.setattr(p, "rpc", lambda *a, **k: {"volume_unit": "shares", "quotes": [{
+        "symbol": "600000.SH", "volume": 12345, "change_pct": .05, "quote_ts": ms("2026-01-02"),
+        "bids": [[10, 150]], "asks": [[11, 250]], "source": "fixture"}]})
+    provider = p.WantotradingProvider()
+    result = provider.test_dataset("realtime", ["600000.SH"])
+    assert result["rows"] == 1 and result["preview"][0]["volume"] == 123.45
+    with pytest.raises(ProviderRequestError):
+        provider.test_dataset("financial")
